@@ -592,7 +592,7 @@ function analyzePolicyInDetail(rawText) {
     return hit.length > 180 ? hit.slice(0, 177) + "..." : hit;
   };
 
-  let riskPoints = 10;
+  let riskPoints = 8;
   let protectionCredits = 0;
   const findings = [];
   const protections = [];
@@ -600,49 +600,49 @@ function analyzePolicyInDetail(rawText) {
 
   const checks = [
     {
-      title: "Cross-Platform / Family Data Sharing",
+      title: "Cross-Platform / Third-Party / Ad Data Sharing",
       severity: "High Attention",
-      patterns: ["meta companies", "family of companies", "share information", "affiliates", "third party", "third parties"],
-      snippetPatterns: ["meta companies", "share information", "third party", "affiliates"],
-      points: 14,
-      userImpact: "Aapka account/usage data group companies, partners, ya third-party services ke saath share ya process ho sakta hai.",
+      patterns: ["meta companies", "family of companies", "share information", "share your personal information", "affiliates", "third party", "third parties", "advertising networks", "partners"],
+      snippetPatterns: ["share", "third parties", "advertising", "affiliates"],
+      points: 16,
+      userImpact: "Aapka personal ya usage data group companies, ad networks, partners, ya third parties ke saath share ya process ho sakta hai.",
       action: "Dekhein ki kaun si sharing feature chalane ke liye zaroori hai aur kaun si settings se roka ja sakta hai."
     },
     {
-      title: "Financial, Payment & Transaction Records",
-      severity: "Financial Care",
-      patterns: ["payment account", "transaction", "bank account", "credit", "loan", "aadhaar", "pan", "kyc"],
-      snippetPatterns: ["payment account", "transaction", "purchases", "financial"],
-      points: 10,
-      userImpact: "Payments ya transactions use karne par payment details, shipping info, aur transaction records process hote hain.",
-      action: "Payment method aur auto-debit/refund rules checkout se pehle verify karein."
+      title: "Financial, KYC & Sensitive ID Collection",
+      severity: "High Risk",
+      patterns: ["aadhaar", "pan card", "pan", "bank account", "credit", "loan", "payment account", "transaction", "kyc"],
+      snippetPatterns: ["aadhaar", "pan", "bank", "loan", "kyc", "transaction"],
+      points: 16,
+      userImpact: "Sensitive financial ya identity/KYC details collect karne ka zikr hai — inke mis-use ya leak hone par financial nuksan ka khatra rehta hai.",
+      action: "Bina zaroorat aur verified platform ke Aadhaar, PAN, bank, ya financial details kabhi na dein."
     },
     {
-      title: "Device Identifiers, IP & Location Signals",
+      title: "Device Identifiers, IP, Location & Sensitive Permissions",
       severity: "Privacy Care",
-      patterns: ["ip address", "hardware model", "operating system", "cookies", "precise location", "general location"],
-      snippetPatterns: ["ip address", "location", "cookies", "hardware model"],
-      points: 10,
-      userImpact: "Device info, IP address, cookies, ya location (precise/IP-based) ka istemal service, diagnostics, ya customization ke liye hota hai.",
-      action: "Phone aur app settings mein location/permissions sirf zaroorat ke waqt on rakhein."
+      patterns: ["ip address", "hardware model", "operating system", "cookies", "precise location", "general location", "camera", "microphone", "contacts"],
+      snippetPatterns: ["cookies", "ip address", "location", "camera", "microphone", "contacts"],
+      points: 14,
+      userImpact: "Device info, IP/cookies, location, ya camera/microphone/contacts jaise permissions ka zikr hai.",
+      action: "Phone aur app settings mein permissions sirf zaroorat ke waqt hi allow karein."
     },
     {
-      title: "Data Retention, Server Storage & Account Deletion",
+      title: "Indefinite Retention, Account Deletion & Legal Rules",
       severity: "Retention Check",
-      patterns: ["undelivered messages", "30 days", "retain", "retention", "delete my account", "delete your"],
-      snippetPatterns: ["undelivered", "30 days", "delete your whatsapp account", "retain"],
-      points: 8,
-      userImpact: "Undelivered/forwarded data temporary server storage, legal retention, aur account delete ke baad groups/doosre users ke paas bachi copy ka zikr hai.",
-      action: "Sirf app hatane ke bajay in-app delete option use karein, aur samjhein ki bheje gaye messages/groups ka asar kya hota hai."
+      patterns: ["indefinitely", "undelivered messages", "30 days", "retain", "retention", "delete my account", "delete your", "law enforcement", "legal obligations"],
+      snippetPatterns: ["retain", "indefinitely", "delete", "law enforcement"],
+      points: 12,
+      userImpact: "Data kab tak store/retain rahega, account delete ke baad kya bachega, aur legal requests ke niyam bataye gaye hain.",
+      action: "Retention aur account deletion ki sharton ko dhyan se padhein."
     },
     {
-      title: "Policy Changes, Legal Requests & Global Transfer",
+      title: "Policy Updates & Business Merger / Transfer",
       severity: "Terms Notice",
-      patterns: ["law enforcement", "legal obligations", "merger", "acquisition", "transfer", "amend"],
-      snippetPatterns: ["law enforcement", "merger", "transfer", "amend"],
-      points: 6,
-      userImpact: "Kanooni maang, business transfer/merger, global servers, ya policy updates ke rules laagu hote hain.",
-      action: "Bade policy updates aur legal/cross-border data rules par nazar rakhein."
+      patterns: ["merger", "acquisition", "business transfer", "transfer", "amend", "update our privacy policy", "without prior notice"],
+      snippetPatterns: ["merger", "acquisition", "transfer", "amend", "notice"],
+      points: 10,
+      userImpact: "Company merger/sale ya bina pehle notice diye policy badalne ke niyam aaye hain.",
+      action: "Bade policy changes aur ownership transfer ki sharton par dhyan dein."
     }
   ];
 
@@ -663,39 +663,44 @@ function analyzePolicyInDetail(rawText) {
   });
 
   if (lower.includes("end-to-end encryption")) {
-    protectionCredits += 10;
-    protections.push("End-to-end encryption ka zikr mila (messages ko company aur third parties se encrypt rakhne ka daava).");
+    protectionCredits += 8;
+    protections.push("End-to-end encryption ka zikr mila.");
   }
   if (lower.includes("delete my account") || lower.includes("delete your")) {
-    protectionCredits += 6;
-    protections.push("Account delete karne ka option/process policy mein diya gaya hai.");
+    protectionCredits += 5;
+    protections.push("Account delete option ka zikr mila.");
   }
   if (lower.includes("settings") || lower.includes("block")) {
-    protectionCredits += 4;
-    protections.push("User settings aur block/permission controls ka zikr mila.");
+    protectionCredits += 3;
+    protections.push("Settings/block controls ka zikr mila.");
   }
 
-  const finalScore = Math.max(5, Math.min(85, riskPoints - protectionCredits));
+  let finalScore = Math.max(5, Math.min(92, riskPoints - protectionCredits));
+
+  // Agar 3 ya usse zyada khatarnak clauses mile hain, toh score kam se kam 65 (High Risk / Red) rakhein
+  if (findings.length >= 3 && finalScore < 65) {
+    finalScore = 65;
+  }
 
   if (findings.length === 0) {
     return {
       score: 12,
       findings: [
         {
-          title: "General Policy Text",
-          severity: "Low Signal",
+          title: "No High-Risk Clauses Detected",
+          severity: "Safe Signal",
           evidence: cleanText.slice(0, 160),
-          userImpact: "Is text mein high-risk data sharing ya financial trap ke strong keywords turant nahi mile.",
-          action: "Poori policy aur app permissions check karte rahein."
+          userImpact: "Is policy text mein third-party data sale, financial/KYC trap, ya aggressive tracking ke red flags nahi mile.",
+          action: "Normal privacy habits aur app permissions check karte rahein."
         }
       ],
       tldr: [
-        "Is policy text mein koi bada risk signal nahi mila; normal settings check karte rahein."
+        "Safe / Low Risk: Is text mein koi khatarnak privacy ya financial trap nahi mila."
       ]
     };
   }
 
-  const summaryHeader = `Balanced Policy Breakdown — Risk clauses se +${riskPoints - 10} aur user/encryption safeguards se -${protectionCredits} adjust karke final score ${finalScore}/100 bana hai.`;
+  const summaryHeader = `Policy Breakdown — Risk clauses se +${riskPoints - 8} aur safeguards se -${protectionCredits} ke baad final score ${finalScore}/100 (${finalScore >= 60 ? "High Risk" : finalScore >= 30 ? "Moderate" : "Safe"}).`;
   const fullTldr = [summaryHeader, ...tldr];
   if (protections.length > 0) {
     fullTldr.push(`Safeguards / Controls Mila: ${protections.join(" | ")}`);
