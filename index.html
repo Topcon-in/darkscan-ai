@@ -541,6 +541,20 @@ async function renderDomainReportIntoScanner(rawInput) {
   const existingCard = document.getElementById("domainSafetyReportCard");
   if (existingCard) existingCard.remove();
 
+    const trimmed = (rawInput || "").trim();
+  const looksLikeUrlOrDomain =
+    trimmed.length > 0 &&
+    trimmed.length < 150 &&
+    !/\s/.test(trimmed) &&
+    (trimmed.startsWith("http://") ||
+      trimmed.startsWith("https://") ||
+      trimmed.includes("play.google.com") ||
+      trimmed.includes("apps.apple.com") ||
+      /\.[a-z]{2,}(\/|$)/i.test(trimmed));
+
+  if (!looksLikeUrlOrDomain) {
+    return null;
+  }
   const appInfo = extractAppPackageInfo(rawInput);
   const report = await inspectDomainSafety(rawInput);
 
