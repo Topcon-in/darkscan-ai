@@ -209,184 +209,133 @@
 <!-- Final Deep Heuristic & Realistic Scanner Engine -->
     <script>
         function runAnalysis() {
-            const inputField = document.getElementById('targetInput');
-            const inputVal = inputField ? inputField.value.trim() : '';
-            
-            if (!inputVal) {
-                alert('Please enter a website/app link or paste Terms/Policy text to analyze!');
-                return;
-            }
+  const inputField = document.getElementById("targetInput");
+  const inputVal = inputField ? inputField.value.trim() : "";
 
-            const resultsContainer = document.getElementById('resultsContainer');
-            const loadingState = document.getElementById('loadingState');
+  if (!inputVal) {
+    alert("Please enter a website/app link or paste Terms/Policy text to analyze!");
+    return;
+  }
 
-            resultsContainer.classList.add('hidden');
-            loadingState.classList.remove('hidden');
+  const resultsContainer = document.getElementById("resultsContainer");
+  const loadingState = document.getElementById("loadingState");
+  resultsContainer.classList.add("hidden");
+  loadingState.classList.remove("hidden");
 
-            setTimeout(function() {
-                loadingState.classList.add('hidden');
-                resultsContainer.classList.remove('hidden');
-                resultsContainer.scrollIntoView({ behavior: 'smooth' });
+  setTimeout(async function () {
+    loadingState.classList.add("hidden");
+    resultsContainer.classList.remove("hidden");
+    resultsContainer.scrollIntoView({ behavior: "smooth" });
 
-                const text = inputVal.toLowerCase();
-                let score = 10;
-                let traps = [];
-                let tldr = [];
+    const trimmed = inputVal.trim();
+    const isShortUrlOrDomain =
+      trimmed.length > 0 &&
+      trimmed.length < 150 &&
+      !/\s/.test(trimmed) &&
+      (trimmed.startsWith("http://") ||
+        trimmed.startsWith("https://") ||
+        trimmed.includes("play.google.com") ||
+        trimmed.includes("apps.apple.com") ||
+        /\.[a-z]{2,}(\/|$)/i.test(trimmed));
 
-                // Check if input is just a short URL/Link rather than full policy text
-                const isUrlOnly = (text.startsWith('http://') || text.startsWith('https://') || text.includes('.com') || text.includes('.in') || text.includes('.org') || text.includes('play.google.com')) && text.length < 150;
+    let score = 15;
+    let traps = [];
+    let tldr = [];
 
-                if (isUrlOnly) {
-                    // Trusted & Popular Platforms Check
-                    if (text.includes('whatsapp.com') || text.includes('google.com') || text.includes('github.com') || text.includes('microsoft.com') || text.includes('apple.com')) {
-                        score = 18;
-                        traps.push({
-                            title: "Verified Major Platform Architecture",
-                            desc: "End-to-end encryption or enterprise security standards apply, though standard metadata and device telemetry are collected."
-                        });
-                        tldr.push("Core communications or services on this verified domain are generally secure.");
-                        tldr.push("Review your account's Privacy & Security settings to limit optional telemetry sharing.");
-                    } else if (text.includes('sproutgigs.com') || text.includes('upwork.com') || text.includes('fiverr.com')) {
-                        score = 25;
-                        traps.push({
-                            title: "Legitimate Freelance / Microtask Marketplace",
-                            desc: "Standard KYC verification, withdrawal thresholds, and platform service fees apply."
-                        });
-                        tldr.push("This is an established freelance platform; review withdrawal fee percentages before cashing out.");
-                        tldr.push("Do not share sensitive personal passwords outside the official platform interface.");
-                    } else if (text.includes('play.google.com') || text.includes('apps.apple.com')) {
-                        score = 42;
-                        traps.push({
-                            title: "Mobile App Store Listing Detected",
-                            desc: "Direct store links cannot expose hidden in-app SDKs. Paste the app's 'Data Safety' or 'Privacy Policy' text for a deep clause scan."
-                        });
-                        tldr.push("Check the 'Data Safety' section on the store page for third-party ad tracking.");
-                        tldr.push("Verify in-app subscription cancellation steps inside your Play Store / App Store settings.");
-                    } else {
-                        score = 35;
-                        traps.push({
-                            title: "URL Domain Structure Scan Only",
-                            desc: "Because this scanner runs 100% client-side for your privacy, it does not scrape external servers. Paste the site's Privacy Policy or Checkout Terms for a deep line-by-line scan."
-                        });
-                        tldr.push("For accurate dark pattern detection, copy and paste the actual Terms of Service or Checkout text.");
-                        tldr.push("Ensure the site uses HTTPS and avoid saving payment cards without clear cancellation options.");
-                    }
-                } else {
-                    // DEEP TEXT ANALYSIS (6 Real Categories)
-                    const rules = [
-                        {
-                            keywords: ['auto-renew', 'automatic renewal', 'automatically renew', 'recurring charge', 'recurring billing', 'billed automatically'],
-                            points: 28,
-                            title: "Forced Continuity / Auto-Renewal Trap",
-                            desc: "Explicit clauses found that automatically charge your payment method on a recurring cycle unless cancelled beforehand."
-                        },
-                        {
-                            keywords: ['sell your data', 'sell personal information', 'monetize', 'advertising partners', 'third-party advertisers', 'targeted advertising'],
-                            points: 25,
-                            title: "Data Monetization & Ad-Network Sharing",
-                            desc: "Policy permits sharing or licensing your personal data and behavioral profile with external marketing or ad partners."
-                        },
-                        {
-                            keywords: ['non-refundable', 'no refunds', 'all sales are final', 'cannot be refunded', 'forfeit'],
-                            points: 20,
-                            title: "Strict No-Refund / Lock-In Policy",
-                            desc: "Payments or unused subscription periods are strictly non-refundable even if you cancel early."
-                        },
-                        {
-                            keywords: ['contact support to cancel', 'written notice', '30 days prior', 'cancellation fee', 'early termination'],
-                            points: 22,
-                            title: "Roach Motel (High-Friction Cancellation)",
-                            desc: "Cancelling your account or subscription requires contacting customer support, advance notice, or paying an exit fee."
-                        },
-                        {
-                            keywords: ['binding arbitration', 'waive your right', 'class action waiver', 'jury trial'],
-                            points: 15,
-                            title: "Forced Arbitration / Legal Rights Waiver",
-                            desc: "Terms restrict your ability to take legal disputes to court or participate in class-action claims."
-                        },
-                        {
-                            keywords: ['cookies', 'web beacons', 'telemetry', 'ip address', 'device identifier', 'tracking technologies'],
-                            points: 10,
-                            title: "Standard Behavioral & Device Tracking",
-                            desc: "Uses cookies, IP logging, and device fingerprinting to track user sessions across pages."
-                        }
-                    ];
+    if (isShortUrlOrDomain) {
+      const lower = trimmed.toLowerCase();
+      if (
+        lower.includes("whatsapp.com") ||
+        lower.includes("google.com") ||
+        lower.includes("github.com") ||
+        lower.includes("microsoft.com") ||
+        lower.includes("apple.com")
+      ) {
+        score = 18;
+        traps.push({
+          title: "Verified Major Platform Architecture",
+          desc: "Established platform with standard security and telemetry. Paste specific Terms or Privacy Policy text for clause-level checks."
+        });
+        tldr.push("Established platform domain; review account privacy settings and permissions regularly.");
+      } else if (lower.includes("play.google.com") || lower.includes("apps.apple.com")) {
+        score = 35;
+        traps.push({
+          title: "Mobile App Store Link Detected",
+          desc: "Store URLs alone do not show full policy text. Paste the app's Privacy Policy or Data Safety text below for detailed clause analysis."
+        });
+        tldr.push("Check store permissions, auto-renewing subscriptions, and refund rules before installing/paying.");
+      } else {
+        score = 25;
+        traps.push({
+          title: "Domain & Link Safety Check",
+          desc: "Live DNS, domain age, and tracking parameters are shown below in Link & Domain Byora. Paste full policy text for deep clause analysis."
+        });
+        tldr.push("Verify domain authenticity and avoid entering sensitive credentials on unfamiliar links.");
+      }
+    } else {
+      const detailed = analyzePolicyInDetail(trimmed);
+      score = detailed.score;
+      traps = detailed.findings.map((f) => ({
+        title: `${f.title} (Matched: ${f.matched})`,
+        desc: `${f.userImpact} — Action: ${f.action}`
+      }));
+      tldr = detailed.tldr;
+    }
 
-                    rules.forEach(function(rule) {
-                        const matchedWord = rule.keywords.find(function(kw) { return text.includes(kw); });
-                        if (matchedWord) {
-                            score += rule.points;
-                            traps.push({
-                                title: rule.title + ' (Matched: "' + matchedWord + '")',
-                                desc: rule.desc
-                            });
-                        }
-                    });
+    const borderCard = document.getElementById("scoreCardBorder");
+    const scoreEl = document.getElementById("scoreValue");
+    const titleEl = document.getElementById("verdictTitle");
+    const descEl = document.getElementById("verdictDesc");
 
-                    if (score > 100) score = 98;
+    if (scoreEl) scoreEl.innerText = score + "/100";
 
-                    if (traps.length === 0) {
-                        score = 12;
-                        traps.push({
-                            title: "Clean Policy / No Predatory Clauses Found",
-                            desc: "Deep keyword scan did not detect hidden auto-renewals, forced arbitration, or aggressive data-selling traps in this text."
-                        });
-                        tldr.push("The provided text appears transparent and free of common dark pattern triggers.");
-                        tldr.push("Always double-check final checkout screens before confirming any payment.");
-                    } else {
-                        tldr.push("Detected " + traps.length + " specific legal or privacy risk clause(s) inside the pasted text.");
-                        if (score >= 60) {
-                            tldr.push("High caution advised: Read billing, refund, and data-sharing sections carefully before agreeing.");
-                        } else {
-                            tldr.push("Moderate commercial terms present; adjust your account privacy preferences after signing up.");
-                        }
-                    }
-                }
+    if (score >= 60) {
+      if (borderCard) borderCard.className = "glass-card rounded-2xl p-6 md:p-8 border-l-4 border-rose-500";
+      if (titleEl) titleEl.innerText = "High Privacy / Financial Trap Risk";
+      if (descEl) descEl.innerText = "Multiple data sharing, retention, permission, or commercial clauses detected.";
+      if (scoreEl) scoreEl.className = "text-2xl font-black text-rose-500";
+    } else if (score >= 30) {
+      if (borderCard) borderCard.className = "glass-card rounded-2xl p-6 md:p-8 border-l-4 border-amber-500";
+      if (titleEl) titleEl.innerText = "Moderate Risk / Standard Commercial Terms";
+      if (descEl) descEl.innerText = "Contains data collection, sharing, or policy clauses that need user attention.";
+      if (scoreEl) scoreEl.className = "text-2xl font-black text-amber-400";
+    } else {
+      if (borderCard) borderCard.className = "glass-card rounded-2xl p-6 md:p-8 border-l-4 border-emerald-500";
+      if (titleEl) titleEl.innerText = "Low Risk / Verified or Clean";
+      if (descEl) descEl.innerText = "No severe dark patterns or predatory clauses detected.";
+      if (scoreEl) scoreEl.className = "text-2xl font-black text-emerald-400";
+    }
 
-                // Update UI Cards & Colors
-                const borderCard = document.getElementById('scoreCardBorder');
-                const scoreEl = document.getElementById('scoreValue');
-                const titleEl = document.getElementById('verdictTitle');
-                const descEl = document.getElementById('verdictDesc');
+    const trapsListEl = document.getElementById("trapsList");
+    if (trapsListEl) {
+      trapsListEl.innerHTML = traps
+        .map(
+          (t) =>
+            '<div class="bg-black/40 border border-gray-800/80 p-4 rounded-xl flex items-start space-x-3">' +
+            '<span class="text-indigo-400 mt-0.5 font-bold">></span>' +
+            "<div>" +
+            '<h5 class="text-sm font-bold text-gray-200">' +
+            t.title +
+            "</h5>" +
+            '<p class="text-xs text-gray-400 mt-1 leading-relaxed">' +
+            t.desc +
+            "</p>" +
+            "</div>" +
+            "</div>"
+        )
+        .join("");
+    }
 
-                scoreEl.innerText = score + "/100";
+    const tldrListEl = document.getElementById("tldrList");
+    if (tldrListEl) {
+      tldrListEl.innerHTML = tldr.map((item) => "<li>" + item + "</li>").join("");
+    }
 
-                if (score >= 60) {
-                    borderCard.className = "glass-card rounded-2xl p-6 md:p-8 border-l-4 border-rose-500";
-                    titleEl.innerText = "🚨 High Privacy / Financial Trap Risk";
-                    descEl.innerText = "Multiple restrictive clauses, auto-billing, or data-sharing triggers found.";
-                    scoreEl.className = "text-2xl font-black text-rose-500";
-                } else if (score >= 30) {
-                    borderCard.className = "glass-card rounded-2xl p-6 md:p-8 border-l-4 border-amber-500";
-                    titleEl.innerText = "⚠️ Moderate Risk / Standard Commercial Terms";
-                    descEl.innerText = "Contains standard tracking or platform terms that require basic user awareness.";
-                    scoreEl.className = "text-2xl font-black text-amber-400";
-                } else {
-                    borderCard.className = "glass-card rounded-2xl p-6 md:p-8 border-l-4 border-emerald-500";
-                    titleEl.innerText = "✅ Low Risk / Verified or Clean";
-                    descEl.innerText = "No severe dark patterns or predatory clauses detected.";
-                    scoreEl.className = "text-2xl font-black text-emerald-400";
-                }
-
-                document.getElementById('trapsList').innerHTML = traps.map(function(t) {
-                    return '<div class="bg-black/40 border border-gray-800/80 p-4 rounded-xl flex items-start space-x-3">' +
-                        '<span class="text-indigo-400 mt-0.5 font-bold">🔎</span>' +
-                        '<div>' +
-                            '<h5 class="text-sm font-bold text-gray-200">' + t.title + '</h5>' +
-                            '<p class="text-xs text-gray-400 mt-1 leading-relaxed">' + t.desc + '</p>' +
-                        '</div>' +
-                    '</div>';
-                }).join('');
-
-                document.getElementById('tldrList').innerHTML = tldr.map(function(item) {
-                    return '<li>' + item + '</li>';
-                }).join('');
-const scanInputEl = document.getElementById("targetInput");
-if (scanInputEl && scanInputEl.value && scanInputEl.value.includes(".")) {
-    renderDomainReportIntoScanner(scanInputEl.value);
-}
-            }, 800);
-        }
+    if (isShortUrlOrDomain && typeof renderDomainReportIntoScanner === "function") {
+      await renderDomainReportIntoScanner(trimmed);
+    }
+  }, 500);
+}    
 
         function showMainScanner() {
             const el = document.getElementById('mainAppView') || document.getElementById('scanner');
