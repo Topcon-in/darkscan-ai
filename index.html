@@ -381,7 +381,10 @@
                 document.getElementById('tldrList').innerHTML = tldr.map(function(item) {
                     return '<li>' + item + '</li>';
                 }).join('');
-
+const scanInputEl = document.getElementById("targetInput");
+if (scanInputEl && scanInputEl.value && scanInputEl.value.includes(".")) {
+    renderDomainReportIntoScanner(scanInputEl.value);
+}
             }, 800);
         }
 
@@ -389,6 +392,152 @@
             const el = document.getElementById('mainAppView') || document.getElementById('scanner');
             if (el) el.scrollIntoView({ behavior: 'smooth' });
         }
+        async function inspectDomainSafety(rawInput) {
+  const cleanDomain = rawInput
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/\/.*$/, "")
+    .replace(/^www\./, "");
+
+  if (!cleanDomain || !cleanDomain.includes(".")) {
+    return { error: "Please enter a valid domain name (e.g., example.com)." };
+  }
+
+  let riskScore = 0;
+  const signals = [];
+  const dnsSummary = { aRecords: [], mxRecords: [], hasSpf: false };
+
+  // 1. DNS Lookup via Google DNS-over-HTTPS
+  try {
+    const [aRes, mxRes, txtRes] = await Promise.all([
+      fetch(`https://dns.google/resolve?name=${encodeURIComponent(cleanDomain)}&type=A`).then(r => r.json()),
+      fetch(`https://dns.google/resolve?name=${encodeURIComponent(cleanDomain)}&type=MX`).then(r => r.json()),
+      fetch(`https://dns.google/resolve?name=${encodeURIComponent(cleanDomain)}&type=TXT`).then(r => r.json())
+    ]);
+
+    dnsSummary.aRecords = (aRes.Answer || []).filter(x => x.type === 1).map(x => x.data);
+    dnsSummary.mxRecords = (mxRes.Answer || []).filter(x => x.type === 15).map(x => x.data);
+    const txtValues = (txtRes.Answer || []).map(x => x.data || "");
+    dnsSummary.hasSpf = txtValues.some(v => v.toLowerCase().includes("v=spf1"));
+
+    if (dnsSummary.aRecords.length === 0) {
+      riskScore += 35;
+      signals.push("No active IPv4 (A) record found — domain may be inactive or parked.");
+    }
+    if (dnsSummary.mxRecords.length === 0) {
+      riskScore += 10;
+      signals.push("No mail (MX) records configured.");
+    }
+    if (!dnsSummary.hasSpf) {
+      riskScore += 10;
+      signals.push("No SPF record detected (higher email spoofing risk).");
+    }
+  } catch {
+    riskScore += 15;
+    signals.push("Could not verify live DNS records.");
+  }
+
+  // 2. Domain Age via RDAP
+  let registrationDate = null;
+  let ageDays = null;
+  try {
+    const rdapRes = await fetch(`https://rdap.org/domain/${encodeURIComponent(cleanDomain)}`);
+    if (rdapRes.ok) {
+      const rdapData = await rdapRes.json();
+      const regEvent = (rdapData.events || []).find(e => e.eventAction === "registration");
+      if (regEvent && regEvent.eventDate) {
+        registrationDate = regEvent.eventDate.split("T")[0];
+        ageDays = Math.floor((Date.now() - new Date(regEvent.eventDate).getTime()) / 86400000);
+        if (ageDays < 30) {
+          riskScore += 40;
+          signals.push(`Very newly registered domain (${ageDays} days old) — common in phishing/scams.`);
+        } else if (ageDays < 180) {
+          riskScore += 20;
+          signals.push(`Relatively new domain (${ageDays} days old).`);
+        }
+      }
+    }
+  } catch {
+    signals.push("RDAP registration age unavailable for this TLD.");
+  }
+
+  // 3. Suspicious TLD, Keywords & Brand Lookalike Check
+  const riskyTlds = [".tk", ".ml", ".ga", ".cf", ".gq", ".top", ".xyz", ".click", ".zip"];
+  const suspiciousWords = ["login", "verify", "update", "wallet", "kyc", "refund", "claim", "secure", "support"];
+  const watchedBrands = ["google", "paypal", "amazon", "instagram", "whatsapp", "netflix", "sbi", "hdfc", "icici"];
+
+  if (riskyTlds.some(tld => cleanDomain.endsWith(tld))) {
+    riskScore += 20;
+    signals.push("Uses a TLD frequently abused in spam or phishing campaigns.");
+  }
+  if (suspiciousWords.some(word => cleanDomain.includes(word))) {
+    riskScore += 20;
+    signals.push("Domain name contains high-risk urgency/credential keywords.");
+  }
+  const matchedBrand = watchedBrands.find(brand => cleanDomain.includes(brand) && !cleanDomain.startsWith(brand + "."));
+  if (matchedBrand) {
+    riskScore += 25;
+    signals.push(`Possible lookalike domain referencing "${matchedBrand}" — verify official URL carefully.`);
+  }
+
+  riskScore = Math.min(100, riskScore);
+  const verdict =
+    riskScore >= 55 ? "UNSAFE / HIGH RISK" :
+    riskScore >= 25 ? "MODERATE RISK" :
+    "SAFE";
+
+  return {
+    domain: cleanDomain,
+    verdict,
+    riskScore,
+    registrationDate: registrationDate || "Not available",
+    ageDays,
+    dnsSummary,
+    signals: signals.length ? signals : ["Healthy DNS setup and no obvious domain red flags detected."]
+  };
+}
+        async function renderDomainReportIntoScanner(rawInput) {
+  const report = await inspectDomainSafety(rawInput);
+  const trapsListEl = document.getElementById("trapsList");
+  if (!trapsListEl || report.error) return report;
+
+  const badgeStyle =
+    report.verdict.includes("UNSAFE")
+      ? "bg-red-500/15 text-red-400 border-red-500/40"
+      : report.verdict.includes("MODERATE")
+      ? "bg-amber-500/15 text-amber-400 border-amber-500/40"
+      : "bg-emerald-500/15 text-emerald-400 border-emerald-500/40";
+
+  const ipText = report.dnsSummary.aRecords.length
+    ? report.dnsSummary.aRecords.join(", ")
+    : "None found";
+
+  const ageText =
+    report.ageDays !== null
+      ? `${report.ageDays} days (Reg: ${report.registrationDate})`
+      : report.registrationDate;
+
+  const domainCardHtml = `
+    <div id="domainSafetyReportCard" class="bg-black/50 border border-gray-800 p-4 rounded-xl space-y-2 mb-3">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <span class="text-sm font-bold text-white">🌐 Domain Check: ${report.domain}</span>
+        <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${badgeStyle}">${report.verdict} (${report.riskScore}/100)</span>
+      </div>
+      <div class="text-xs text-gray-300 space-y-1">
+        <div><strong class="text-gray-400">Domain Age:</strong> ${ageText}</div>
+        <div><strong class="text-gray-400">IPv4 (A) Records:</strong> ${ipText}</div>
+        <div><strong class="text-gray-400">Mail (MX) / SPF:</strong> ${report.dnsSummary.mxRecords.length > 0 ? "MX Active" : "No MX"} • ${report.dnsSummary.hasSpf ? "SPF Protected" : "No SPF"}</div>
+      </div>
+      <ul class="text-xs text-gray-400 list-disc pl-4 space-y-1 pt-1">
+        ${report.signals.map(s => `<li>${s}</li>`).join("")}
+      </ul>
+    </div>
+  `;
+
+  trapsListEl.insertAdjacentHTML("afterbegin", domainCardHtml);
+  return report;
+}
     </script>
 </body>
 </html>
