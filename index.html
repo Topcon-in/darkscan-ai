@@ -423,19 +423,19 @@ if (scanInputEl && scanInputEl.value && scanInputEl.value.includes(".")) {
 
     if (dnsSummary.aRecords.length === 0) {
       riskScore += 35;
-      signals.push("No active IPv4 (A) record found — domain may be inactive or parked.");
+      signals.push("No active IPv4 (A) record found — domain may be inactive, parked, or misconfigured (aam user ke liye load/trust issue).");
     }
     if (dnsSummary.mxRecords.length === 0) {
       riskScore += 10;
-      signals.push("No mail (MX) records configured.");
+      signals.push("No mail (MX) records configured — official support email setup nahi dikh raha.");
     }
     if (!dnsSummary.hasSpf) {
       riskScore += 10;
-      signals.push("No SPF record detected (higher email spoofing risk).");
+      signals.push("No SPF record detected — fake/spoofed emails aane ka risk badh sakta hai.");
     }
   } catch {
     riskScore += 15;
-    signals.push("Could not verify live DNS records.");
+    signals.push("Could not verify live DNS records right now.");
   }
 
   // 2. Domain Age via RDAP
@@ -451,10 +451,10 @@ if (scanInputEl && scanInputEl.value && scanInputEl.value.includes(".")) {
         ageDays = Math.floor((Date.now() - new Date(regEvent.eventDate).getTime()) / 86400000);
         if (ageDays < 30) {
           riskScore += 40;
-          signals.push(`Very newly registered domain (${ageDays} days old) — common in phishing/scams.`);
+          signals.push(`Very newly registered domain (${ageDays} days old) — naye scam/phishing domains aksar itne hi purane hote hain.`);
         } else if (ageDays < 180) {
           riskScore += 20;
-          signals.push(`Relatively new domain (${ageDays} days old).`);
+          signals.push(`Relatively new domain (${ageDays} days old) — payment ya personal info dene se pehle extra check karein.`);
         }
       }
     }
@@ -469,16 +469,16 @@ if (scanInputEl && scanInputEl.value && scanInputEl.value.includes(".")) {
 
   if (riskyTlds.some(tld => cleanDomain.endsWith(tld))) {
     riskScore += 20;
-    signals.push("Uses a TLD frequently abused in spam or phishing campaigns.");
+    signals.push("Uses a TLD frequently abused in spam or phishing — aam user ke liye high caution zaroori.");
   }
   if (suspiciousWords.some(word => cleanDomain.includes(word))) {
     riskScore += 20;
-    signals.push("Domain name contains high-risk urgency/credential keywords.");
+    signals.push("Domain name contains urgency/credential keywords — fake login/KYC/refund trap ka risk.");
   }
   const matchedBrand = watchedBrands.find(brand => cleanDomain.includes(brand) && !cleanDomain.startsWith(brand + "."));
   if (matchedBrand) {
     riskScore += 25;
-    signals.push(`Possible lookalike domain referencing "${matchedBrand}" — verify official URL carefully.`);
+    signals.push(`Possible lookalike domain referencing "${matchedBrand}" — aam user ko asli brand samajh kar dhokha ho sakta hai.`);
   }
 
   riskScore = Math.min(100, riskScore);
@@ -497,10 +497,54 @@ if (scanInputEl && scanInputEl.value && scanInputEl.value.includes(".")) {
     signals: signals.length ? signals : ["Healthy DNS setup and no obvious domain red flags detected."]
   };
 }
-        async function renderDomainReportIntoScanner(rawInput) {
-  const report = await inspectDomainSafety(rawInput);
+
+function extractAppPackageInfo(rawInput) {
+  const trimmed = rawInput.trim();
+  const lower = trimmed.toLowerCase();
+  if (!lower.includes("play.google.com") && !lower.includes("apps.apple.com")) {
+    return null;
+  }
+
+  let packageId = null;
+  try {
+    const urlObj = new URL(trimmed.startsWith("http") ? trimmed : "https://" + trimmed);
+    packageId = urlObj.searchParams.get("id");
+  } catch {
+    const match = trimmed.match(/[?&]id=([a-zA-Z0-9._-]+)/);
+    if (match) packageId = match[1];
+  }
+
+  const isPlayStore = lower.includes("play.google.com");
+  const concerns = [
+    "Hidden Auto-Renewal & Trial Charges: Free trial ke baad bina clear reminder ke monthly/yearly charge lag sakta hai.",
+    "Excessive Permissions & Ad SDKs: Camera, location, contacts, ya background tracking se data privacy par asar pad sakta hai.",
+    "Hard-to-Cancel Subscriptions: App uninstall karne se subscription cancel nahi hota — store settings se band karna padta hai."
+  ];
+
+  if (!packageId) {
+    concerns.unshift("Package ID link mein clearly nahi mila — fake/shortened store link hone par satark rahein.");
+  } else if (packageId.split(".").length < 2) {
+    concerns.unshift(`Unusual package identifier ("${packageId}") — developer authenticity check karein.`);
+  }
+
+  return {
+    store: isPlayStore ? "Google Play Store" : "Apple App Store",
+    packageId: packageId || "Not detected in URL",
+    concerns
+  };
+}
+
+async function renderDomainReportIntoScanner(rawInput) {
   const trapsListEl = document.getElementById("trapsList");
-  if (!trapsListEl || report.error) return report;
+  if (!trapsListEl) return null;
+
+  const existingCard = document.getElementById("domainSafetyReportCard");
+  if (existingCard) existingCard.remove();
+
+  const appInfo = extractAppPackageInfo(rawInput);
+  const report = await inspectDomainSafety(rawInput);
+
+  if (!report || report.error) return report;
 
   const badgeStyle =
     report.verdict.includes("UNSAFE")
@@ -518,10 +562,19 @@ if (scanInputEl && scanInputEl.value && scanInputEl.value.includes(".")) {
       ? `${report.ageDays} days (Reg: ${report.registrationDate})`
       : report.registrationDate;
 
+  const appSectionHtml = appInfo
+    ? `<div class="border-t border-gray-800 pt-2 mt-2 space-y-1 text-xs text-indigo-200">
+         <div><strong class="text-indigo-400">App Store:</strong> ${appInfo.store} • <strong class="text-indigo-400">Package ID:</strong> ${appInfo.packageId}</div>
+         <ul class="list-disc pl-4 text-gray-300 space-y-1 pt-1">
+           ${appInfo.concerns.map(c => `<li>${c}</li>`).join("")}
+         </ul>
+       </div>`
+    : "";
+
   const domainCardHtml = `
     <div id="domainSafetyReportCard" class="bg-black/50 border border-gray-800 p-4 rounded-xl space-y-2 mb-3">
       <div class="flex items-center justify-between gap-2 flex-wrap">
-        <span class="text-sm font-bold text-white">🌐 Domain Check: ${report.domain}</span>
+        <span class="text-sm font-bold text-white">🌐 Link & Domain Byora: ${report.domain}</span>
         <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${badgeStyle}">${report.verdict} (${report.riskScore}/100)</span>
       </div>
       <div class="text-xs text-gray-300 space-y-1">
@@ -529,9 +582,11 @@ if (scanInputEl && scanInputEl.value && scanInputEl.value.includes(".")) {
         <div><strong class="text-gray-400">IPv4 (A) Records:</strong> ${ipText}</div>
         <div><strong class="text-gray-400">Mail (MX) / SPF:</strong> ${report.dnsSummary.mxRecords.length > 0 ? "MX Active" : "No MX"} • ${report.dnsSummary.hasSpf ? "SPF Protected" : "No SPF"}</div>
       </div>
-      <ul class="text-xs text-gray-400 list-disc pl-4 space-y-1 pt-1">
+      <div class="text-xs font-semibold text-gray-200 pt-1">Aam Aadmi Ke Liye Risk & Pareshani Ke Karan:</div>
+      <ul class="text-xs text-gray-400 list-disc pl-4 space-y-1">
         ${report.signals.map(s => `<li>${s}</li>`).join("")}
       </ul>
+      ${appSectionHtml}
     </div>
   `;
 
