@@ -688,6 +688,86 @@ async function renderDomainReportIntoScanner(rawInput) {
   trapsListEl.insertAdjacentHTML("afterbegin", domainCardHtml);
   return report;
 }
+        function analyzePolicyInDetail(rawText) {
+  const text = rawText.toLowerCase();
+  let score = 10;
+  const findings = [];
+  const tldr = [];
+
+  const rules = [
+    {
+      title: "Financial, KYC & Sensitive Personal Data",
+      keywords: ["aadhaar", "pan", "bank", "loan", "credit", "salary", "income", "sms", "financial data", "kyc"],
+      points: 24,
+      userImpact: "Aapki financial history, KYC/identity details, bank/transaction ya SMS jaise sensitive data ka zikr hai — loan/account ke dauran ye data lenders, verification systems, aur risk checks ke liye process hota hai.",
+      action: "Dekhein ki kaunsa data mandatory hai aur kaunsa sirf optional/consent-based hai."
+    },
+    {
+      title: "Third-Party, Lenders & Partner Data Sharing",
+      keywords: ["third party", "third parties", "lenders", "partners", "affiliates", "intermediaries", "service providers", "share your data", "disclose"],
+      points: 22,
+      userImpact: "Aapki jaankari company ke alawa partners, lenders, service providers, ya affiliates ke saath share ho sakti hai — isliye baad mein calls, messages, ya offers aane ka risk rehta hai.",
+      action: "Check karein ki sharing sirf service dene ke liye hai ya marketing/partner outreach ke liye bhi."
+    },
+    {
+      title: "Ads, Analytics, AI Tools & Profiling",
+      keywords: ["advertising", "analytics", "google analytics", "promotional", "marketing", "ai bots", "ai systems", "monetize", "personalized"],
+      points: 18,
+      userImpact: "Aapke usage behavior, analytics, ya AI/automated systems ke zariye profile ya promotional outreach banaya ja sakta hai.",
+      action: "App/account settings mein marketing/promotional preferences aur ad permissions check karein."
+    },
+    {
+      title: "Device, App List & Cookie Tracking",
+      keywords: ["cookies", "device data", "ip address", "operating system", "installed application", "package name", "location", "camera", "microphone"],
+      points: 16,
+      userImpact: "Device info, cookies, location/camera permissions, ya installed apps ki jaankari collect ya check ki ja sakti hai.",
+      action: "Phone settings mein sirf zaroori permissions (camera/location/SMS) hi allow karein."
+    },
+    {
+      title: "Data Retention, Legal Hold & Deletion Limits",
+      keywords: ["retain", "retention", "deletion", "erasure", "revoke", "withdraw consent", "legal obligations", "regulatory", "grievance"],
+      points: 14,
+      userImpact: "Account band karne ya data delete maangne ke baad bhi kanooni, regulatory, ya active service/loan ki wajah se kuch data rakha ja sakta hai.",
+      action: "Grievance officer ki email/contact note rakhein aur data deletion ki shartein padhein."
+    },
+    {
+      title: "Policy Changes, Mergers & External Links",
+      keywords: ["amend", "change in privacy policy", "merger", "acquisition", "transfer", "third party websites", "not liable", "disclaim"],
+      points: 10,
+      userImpact: "Company future mein policy badal sakti hai, business transfer ho sakta hai, ya external links par jaane par unki alag policy laagu hoti hai.",
+      action: "Kisi bhi bahari link ya naye update par click karne se pehle terms aur charges dobara check karein."
+    }
+  ];
+
+  rules.forEach((rule) => {
+    const matchedWords = rule.keywords.filter((kw) => text.includes(kw));
+    if (matchedWords.length > 0) {
+      score += rule.points;
+      findings.push({
+        title: rule.title,
+        matched: matchedWords.slice(0, 5).join(", "),
+        userImpact: rule.userImpact,
+        action: rule.action
+      });
+      tldr.push(`${rule.title}: ${rule.userImpact}`);
+    }
+  });
+
+  score = Math.min(98, score);
+
+  if (findings.length === 0) {
+    score = 12;
+    findings.push({
+      title: "No High-Risk Clauses Detected",
+      matched: "General policy text",
+      userImpact: "Is text mein koi bada data-sharing ya financial trap keyword turant match nahi hua.",
+      action: "Phir bhi poori policy aur app permissions dhyan se dekhein."
+    });
+    tldr.push("Is policy text mein koi bada risk signal nahi mila, lekin final terms zaroor check karein.");
+  }
+
+  return { score, findings, tldr };
+}
     </script>
 </body>
 </html>
