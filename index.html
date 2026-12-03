@@ -639,57 +639,62 @@ async function renderDomainReportIntoScanner(rawInput) {
 }
         function analyzePolicyInDetail(rawText) {
   const text = rawText.toLowerCase();
-  let score = 10;
+  let score = 8;
   const findings = [];
   const tldr = [];
 
+  const hasWord = (kw) => {
+    const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`\\b${escaped}\\b`, "i").test(text);
+  };
+
   const rules = [
     {
-      title: "Financial, KYC & Sensitive Personal Data",
-      keywords: ["aadhaar", "pan", "bank", "loan", "credit", "salary", "income", "sms", "financial data", "kyc"],
-      points: 24,
-      userImpact: "Aapki financial history, KYC/identity details, bank/transaction ya SMS jaise sensitive data ka zikr hai — loan/account ke dauran ye data lenders, verification systems, aur risk checks ke liye process hota hai.",
-      action: "Dekhein ki kaunsa data mandatory hai aur kaunsa sirf optional/consent-based hai."
-    },
-    {
-      title: "Third-Party, Lenders & Partner Data Sharing",
-      keywords: ["third party", "third parties", "lenders", "partners", "affiliates", "intermediaries", "service providers", "share your data", "disclose"],
-      points: 22,
-      userImpact: "Aapki jaankari company ke alawa partners, lenders, service providers, ya affiliates ke saath share ho sakti hai — isliye baad mein calls, messages, ya offers aane ka risk rehta hai.",
-      action: "Check karein ki sharing sirf service dene ke liye hai ya marketing/partner outreach ke liye bhi."
-    },
-    {
-      title: "Ads, Analytics, AI Tools & Profiling",
-      keywords: ["advertising", "analytics", "google analytics", "promotional", "marketing", "ai bots", "ai systems", "monetize", "personalized"],
-      points: 18,
-      userImpact: "Aapke usage behavior, analytics, ya AI/automated systems ke zariye profile ya promotional outreach banaya ja sakta hai.",
-      action: "App/account settings mein marketing/promotional preferences aur ad permissions check karein."
-    },
-    {
-      title: "Device, App List & Cookie Tracking",
-      keywords: ["cookies", "device data", "ip address", "operating system", "installed application", "package name", "location", "camera", "microphone"],
-      points: 16,
-      userImpact: "Device info, cookies, location/camera permissions, ya installed apps ki jaankari collect ya check ki ja sakti hai.",
-      action: "Phone settings mein sirf zaroori permissions (camera/location/SMS) hi allow karein."
-    },
-    {
-      title: "Data Retention, Legal Hold & Deletion Limits",
-      keywords: ["retain", "retention", "deletion", "erasure", "revoke", "withdraw consent", "legal obligations", "regulatory", "grievance"],
-      points: 14,
-      userImpact: "Account band karne ya data delete maangne ke baad bhi kanooni, regulatory, ya active service/loan ki wajah se kuch data rakha ja sakta hai.",
-      action: "Grievance officer ki email/contact note rakhein aur data deletion ki shartein padhein."
-    },
-    {
-      title: "Policy Changes, Mergers & External Links",
-      keywords: ["amend", "change in privacy policy", "merger", "acquisition", "transfer", "third party websites", "not liable", "disclaim"],
+      title: "Financial & Payment Data Mention",
+      keywords: ["aadhaar", "pan card", "bank account", "loan", "credit", "payment account", "transaction", "kyc"],
       points: 10,
-      userImpact: "Company future mein policy badal sakti hai, business transfer ho sakta hai, ya external links par jaane par unki alag policy laagu hoti hai.",
-      action: "Kisi bhi bahari link ya naye update par click karne se pehle terms aur charges dobara check karein."
+      userImpact: "Policy mein payment, account, ya financial/KYC details se judi baatein aayi hain — ye aam taur par payment processing, verification, ya financial features ke liye hoti hain.",
+      action: "Payment ya financial feature use karne se pehle fees, charges, aur applicable payment terms check karein."
+    },
+    {
+      title: "Third-Party, Affiliates & Service Providers",
+      keywords: ["third party", "third parties", "partners", "affiliates", "service providers", "meta companies", "share information"],
+      points: 12,
+      userImpact: "Company infrastructure, support, business tools, ya affiliated companies ke saath kuch data share ya process karti hai.",
+      action: "Dekhein ki kaun sa data service chalane ke liye zaroori hai aur kaun sa optional/settings se control ho sakta hai."
+    },
+    {
+      title: "Marketing, Analytics & Personalization",
+      keywords: ["advertising", "analytics", "promotional", "marketing", "personalize", "personalized", "offers"],
+      points: 8,
+      userImpact: "Usage insights, analytics, ya promotional/marketing communications ka zikr hai.",
+      action: "App ya account settings mein notifications, ads/status preferences, aur marketing controls check karein."
+    },
+    {
+      title: "Device, Location & Cookie Signals",
+      keywords: ["cookies", "ip address", "operating system", "hardware model", "location", "camera", "microphone", "contacts"],
+      points: 8,
+      userImpact: "Device details, IP/cookies, ya permission-based features (jaise location, camera, contacts) ka zikr hai.",
+      action: "Phone settings mein sirf unhi permissions ko allow karein jin features ka aap actual mein use karte hain."
+    },
+    {
+      title: "Data Retention, Legal Requests & Account Deletion",
+      keywords: ["retain", "retention", "delete", "deleting", "revoke", "withdraw consent", "legal obligations", "law enforcement"],
+      points: 8,
+      userImpact: "Account delete karne ya kanooni/safety zarooraton ke hisab se data kab tak rakha ya hataya jata hai, iski shartein di gayi hain.",
+      action: "Sirf app uninstall karne ke bajay in-app delete option aur privacy settings ka tarika samajh kar use karein."
+    },
+    {
+      title: "Policy Updates & Business Transfers",
+      keywords: ["amend", "update our privacy policy", "merger", "acquisition", "transfer"],
+      points: 6,
+      userImpact: "Future mein policy update hone ya business merger/transfer ki sthiti mein data rules kaise apply honge, ye bataya gaya hai.",
+      action: "Bade policy updates aane par key changes aur settings ek nazar dekh lein."
     }
   ];
 
   rules.forEach((rule) => {
-    const matchedWords = rule.keywords.filter((kw) => text.includes(kw));
+    const matchedWords = rule.keywords.filter((kw) => hasWord(kw));
     if (matchedWords.length > 0) {
       score += rule.points;
       findings.push({
@@ -702,17 +707,28 @@ async function renderDomainReportIntoScanner(rawInput) {
     }
   });
 
-  score = Math.min(98, score);
+  // Positive safeguards / user controls reduce extreme alarmism
+  const hasEncryption = text.includes("end-to-end encryption");
+  const hasDeleteControl = text.includes("delete your") || text.includes("delete my account");
+  const hasSettingsControl = text.includes("settings");
+
+  if (hasEncryption) score -= 8;
+  if (hasDeleteControl) score -= 6;
+  if (hasSettingsControl) score -= 4;
+
+  score = Math.max(5, Math.min(75, score));
 
   if (findings.length === 0) {
-    score = 12;
+    score = 10;
     findings.push({
-      title: "No High-Risk Clauses Detected",
-      matched: "General policy text",
-      userImpact: "Is text mein koi bada data-sharing ya financial trap keyword turant match nahi hua.",
-      action: "Phir bhi poori policy aur app permissions dhyan se dekhein."
+      title: "Standard Policy Text",
+      matched: "General clauses",
+      userImpact: "Is text mein koi extra-risky data clause turant match nahi hua.",
+      action: "Phir bhi app permissions aur account privacy settings check karte rahein."
     });
-    tldr.push("Is policy text mein koi bada risk signal nahi mila, lekin final terms zaroor check karein.");
+    tldr.push("Is policy text mein koi bada risk signal nahi mila; normal settings check karte rahein.");
+  } else if (hasEncryption || hasDeleteControl) {
+    tldr.unshift("Note: Yeh score scam/virus ka verdict nahi hai, balki policy ke data-sharing aur retention clauses ka balanced index hai — is policy mein user controls/encryption ka zikr bhi mila hai.");
   }
 
   return { score, findings, tldr };
