@@ -423,15 +423,15 @@ if (scanInputEl && scanInputEl.value && scanInputEl.value.includes(".")) {
 
     if (dnsSummary.aRecords.length === 0) {
       riskScore += 35;
-      signals.push("No active IPv4 (A) record found — domain may be inactive, parked, or misconfigured (aam user ke liye load/trust issue).");
+      signals.push("No active IPv4 (A) record found — domain inactive, parked, ya misconfigured ho sakta hai.");
     }
     if (dnsSummary.mxRecords.length === 0) {
       riskScore += 10;
-      signals.push("No mail (MX) records configured — official support email setup nahi dikh raha.");
+      signals.push("No mail (MX) records configured — official support email setup nahi mila.");
     }
     if (!dnsSummary.hasSpf) {
       riskScore += 10;
-      signals.push("No SPF record detected — fake/spoofed emails aane ka risk badh sakta hai.");
+      signals.push("No SPF record detected — spoofed/fake emails aane ka risk badh sakta hai.");
     }
   } catch {
     riskScore += 15;
@@ -454,7 +454,7 @@ if (scanInputEl && scanInputEl.value && scanInputEl.value.includes(".")) {
           signals.push(`Very newly registered domain (${ageDays} days old) — naye scam/phishing domains aksar itne hi purane hote hain.`);
         } else if (ageDays < 180) {
           riskScore += 20;
-          signals.push(`Relatively new domain (${ageDays} days old) — payment ya personal info dene se pehle extra check karein.`);
+          signals.push(`Relatively new domain (${ageDays} days old) — payment ya personal details dene se pehle extra check karein.`);
         }
       }
     }
@@ -469,11 +469,11 @@ if (scanInputEl && scanInputEl.value && scanInputEl.value.includes(".")) {
 
   if (riskyTlds.some(tld => cleanDomain.endsWith(tld))) {
     riskScore += 20;
-    signals.push("Uses a TLD frequently abused in spam or phishing — aam user ke liye high caution zaroori.");
+    signals.push("High-risk TLD detected — spam ya phishing mein aksar use hota hai.");
   }
   if (suspiciousWords.some(word => cleanDomain.includes(word))) {
     riskScore += 20;
-    signals.push("Domain name contains urgency/credential keywords — fake login/KYC/refund trap ka risk.");
+    signals.push("Domain name mein login/KYC/refund/wallet jaise urgency words hain — fake page ka risk.");
   }
   const matchedBrand = watchedBrands.find(brand => cleanDomain.includes(brand) && !cleanDomain.startsWith(brand + "."));
   if (matchedBrand) {
@@ -516,8 +516,8 @@ function extractAppPackageInfo(rawInput) {
 
   const isPlayStore = lower.includes("play.google.com");
   const concerns = [
-    "Hidden Auto-Renewal & Trial Charges: Free trial ke baad bina clear reminder ke monthly/yearly charge lag sakta hai.",
-    "Excessive Permissions & Ad SDKs: Camera, location, contacts, ya background tracking se data privacy par asar pad sakta hai.",
+    "Hidden Auto-Renewal & Trial Charges: Free trial ke baad bina dhyan diye recurring charge lag sakta hai.",
+    "Excessive Permissions & Ad SDKs: Camera, location, contacts, ya background tracking se privacy par asar pad sakta hai.",
     "Hard-to-Cancel Subscriptions: App uninstall karne se subscription cancel nahi hota — store settings se band karna padta hai."
   ];
 
@@ -534,80 +534,7 @@ function extractAppPackageInfo(rawInput) {
   };
 }
 
-async function renderDomainReportIntoScanner(rawInput) {
-  const trapsListEl = document.getElementById("trapsList");
-  if (!trapsListEl) return null;
-
-  const existingCard = document.getElementById("domainSafetyReportCard");
-  if (existingCard) existingCard.remove();
-
-    const trimmed = (rawInput || "").trim();
-  const looksLikeUrlOrDomain =
-    trimmed.length > 0 &&
-    trimmed.length < 150 &&
-    !/\s/.test(trimmed) &&
-    (trimmed.startsWith("http://") ||
-      trimmed.startsWith("https://") ||
-      trimmed.includes("play.google.com") ||
-      trimmed.includes("apps.apple.com") ||
-      /\.[a-z]{2,}(\/|$)/i.test(trimmed));
-
-  if (!looksLikeUrlOrDomain) {
-    return null;
-  }
-  const appInfo = extractAppPackageInfo(rawInput);
-  const report = await inspectDomainSafety(rawInput);
-
-  if (!report || report.error) return report;
-
-  const badgeStyle =
-    report.verdict.includes("UNSAFE")
-      ? "bg-red-500/15 text-red-400 border-red-500/40"
-      : report.verdict.includes("MODERATE")
-      ? "bg-amber-500/15 text-amber-400 border-amber-500/40"
-      : "bg-emerald-500/15 text-emerald-400 border-emerald-500/40";
-
-  const ipText = report.dnsSummary.aRecords.length
-    ? report.dnsSummary.aRecords.join(", ")
-    : "None found";
-
-  const ageText =
-    report.ageDays !== null
-      ? `${report.ageDays} days (Reg: ${report.registrationDate})`
-      : report.registrationDate;
-
-  const appSectionHtml = appInfo
-    ? `<div class="border-t border-gray-800 pt-2 mt-2 space-y-1 text-xs text-indigo-200">
-         <div><strong class="text-indigo-400">App Store:</strong> ${appInfo.store} • <strong class="text-indigo-400">Package ID:</strong> ${appInfo.packageId}</div>
-         <ul class="list-disc pl-4 text-gray-300 space-y-1 pt-1">
-           ${appInfo.concerns.map(c => `<li>${c}</li>`).join("")}
-         </ul>
-       </div>`
-    : "";
-
-  const domainCardHtml = `
-    <div id="domainSafetyReportCard" class="bg-black/50 border border-gray-800 p-4 rounded-xl space-y-2 mb-3">
-      <div class="flex items-center justify-between gap-2 flex-wrap">
-        <span class="text-sm font-bold text-white">🌐 Link & Domain Byora: ${report.domain}</span>
-        <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${badgeStyle}">${report.verdict} (${report.riskScore}/100)</span>
-      </div>
-      <div class="text-xs text-gray-300 space-y-1">
-        <div><strong class="text-gray-400">Domain Age:</strong> ${ageText}</div>
-        <div><strong class="text-gray-400">IPv4 (A) Records:</strong> ${ipText}</div>
-        <div><strong class="text-gray-400">Mail (MX) / SPF:</strong> ${report.dnsSummary.mxRecords.length > 0 ? "MX Active" : "No MX"} • ${report.dnsSummary.hasSpf ? "SPF Protected" : "No SPF"}</div>
-      </div>
-      <div class="text-xs font-semibold text-gray-200 pt-1">Aam Aadmi Ke Liye Risk & Pareshani Ke Karan:</div>
-      <ul class="text-xs text-gray-400 list-disc pl-4 space-y-1">
-        ${report.signals.map(s => `<li>${s}</li>`).join("")}
-      </ul>
-      ${appSectionHtml}
-    </div>
-  `;
-
-  trapsListEl.insertAdjacentHTML("afterbegin", domainCardHtml);
-  return report;
-}
-        function inspectUrlTrackingParams(rawInput) {
+function inspectUrlTrackingParams(rawInput) {
   const trimmed = rawInput.trim();
   const notes = [];
   let extraRisk = 0;
@@ -616,19 +543,21 @@ async function renderDomainReportIntoScanner(rawInput) {
     const urlObj = new URL(trimmed.startsWith("http") ? trimmed : "https://" + trimmed);
     const params = Array.from(urlObj.searchParams.keys()).map(k => k.toLowerCase());
 
-    const adKeys = params.filter(k => k.startsWith("utm_") || k === "gclid" || k === "gbraid" || k === "gad_source" || k === "fbclid");
+    const adKeys = params.filter(k =>
+      k.startsWith("utm_") || k === "gclid" || k === "gbraid" || k === "gad_source" || k === "fbclid"
+    );
     const refKeys = params.filter(k => k.includes("ref") || k.includes("source") || k.includes("btype"));
 
     if (adKeys.length > 0) {
       extraRisk += 5;
-      notes.push(`Ad / Campaign Tracking Detected (${adKeys.slice(0, 4).join(", ")}) — aapka click aur campaign source track ho raha hai.`);
+      notes.push(`Ad / Campaign Tracking Detected (${adKeys.slice(0, 4).join(", ")}) — click aur campaign source track ho raha hai.`);
     }
     if (refKeys.length > 0) {
       extraRisk += 5;
-      notes.push(`Referral / Source Tags Present (${refKeys.slice(0, 4).join(", ")}) — ye link kisi referral, partner, ya specific entry flow se aaya hai.`);
+      notes.push(`Referral / Source Tags Present (${refKeys.slice(0, 4).join(", ")}) — ye link referral ya partner source se aaya hai.`);
     }
   } catch {
-    // Not a full URL with query params
+    // Ignore invalid URL parse
   }
 
   return { extraRisk, notes };
@@ -643,22 +572,22 @@ function syncOverallScoreWithDomain(report) {
   const descEl = document.getElementById("verdictDesc");
 
   if (scoreEl) {
-    scoreEl.innerText = report.riskScore + "/100";
+    scoreEl.innerText = `${report.riskScore}/100`;
   }
 
   if (report.riskScore >= 55) {
     if (borderCard) borderCard.className = "glass-card rounded-2xl p-6 md:p-8 border-l-4 border-rose-500";
-    if (titleEl) titleEl.innerText = "🚨 Unsafe / High Risk Detected";
+    if (titleEl) titleEl.innerText = "Unsafe / High Risk Detected";
     if (descEl) descEl.innerText = "Domain age, naming pattern, ya DNS signals mein high-risk warning mili hai.";
     if (scoreEl) scoreEl.className = "text-2xl font-black text-rose-500";
   } else if (report.riskScore >= 25) {
     if (borderCard) borderCard.className = "glass-card rounded-2xl p-6 md:p-8 border-l-4 border-amber-500";
-    if (titleEl) titleEl.innerText = "⚠️ Moderate Risk / Check Carefully";
-    if (descEl) descEl.innerText = "Kuch tracking tags, missing mail/DNS setup, ya naye/extra checks ki zaroorat wale signals mile hain.";
+    if (titleEl) titleEl.innerText = "Moderate Risk / Check Carefully";
+    if (descEl) descEl.innerText = "Tracking tags, mail/DNS setup, ya extra verification ki zaroorat wale signals mile hain.";
     if (scoreEl) scoreEl.className = "text-2xl font-black text-amber-400";
   } else {
     if (borderCard) borderCard.className = "glass-card rounded-2xl p-6 md:p-8 border-l-4 border-emerald-500";
-    if (titleEl) titleEl.innerText = "✅ Safe / Healthy Domain Signals";
+    if (titleEl) titleEl.innerText = "Safe / Healthy Domain Signals";
     if (descEl) descEl.innerText = "Domain age aur DNS configuration healthy dikh rahe hain; phir bhi final action dhyan se karein.";
     if (scoreEl) scoreEl.className = "text-2xl font-black text-emerald-400";
   }
@@ -671,9 +600,24 @@ async function renderDomainReportIntoScanner(rawInput) {
   const existingCard = document.getElementById("domainSafetyReportCard");
   if (existingCard) existingCard.remove();
 
-  const appInfo = extractAppPackageInfo(rawInput);
-  const trackingInfo = inspectUrlTrackingParams(rawInput);
-  const report = await inspectDomainSafety(rawInput);
+  const trimmed = (rawInput || "").trim();
+  const looksLikeUrlOrDomain =
+    trimmed.length > 0 &&
+    trimmed.length < 150 &&
+    !/\s/.test(trimmed) &&
+    (trimmed.startsWith("http://") ||
+      trimmed.startsWith("https://") ||
+      trimmed.includes("play.google.com") ||
+      trimmed.includes("apps.apple.com") ||
+      /\.[a-z]{2,}(\/|$)/i.test(trimmed));
+
+  if (!looksLikeUrlOrDomain) {
+    return null;
+  }
+
+  const appInfo = extractAppPackageInfo(trimmed);
+  const trackingInfo = inspectUrlTrackingParams(trimmed);
+  const report = await inspectDomainSafety(trimmed);
 
   if (!report || report.error) return report;
 
@@ -688,21 +632,19 @@ async function renderDomainReportIntoScanner(rawInput) {
 
   syncOverallScoreWithDomain(report);
 
-  const badgeStyle =
-    report.verdict.includes("UNSAFE")
-      ? "bg-red-500/15 text-red-400 border-red-500/40"
-      : report.verdict.includes("MODERATE")
-      ? "bg-amber-500/15 text-amber-400 border-amber-500/40"
-      : "bg-emerald-500/15 text-emerald-400 border-emerald-500/40";
+  const badgeStyle = report.verdict.includes("UNSAFE")
+    ? "bg-red-500/15 text-red-400 border-red-500/40"
+    : report.verdict.includes("MODERATE")
+    ? "bg-amber-500/15 text-amber-400 border-amber-500/40"
+    : "bg-emerald-500/15 text-emerald-400 border-emerald-500/40";
 
   const ipText = report.dnsSummary.aRecords.length
     ? report.dnsSummary.aRecords.join(", ")
     : "None found";
 
-  const ageText =
-    report.ageDays !== null
-      ? `${report.ageDays} days (Reg: ${report.registrationDate})`
-      : report.registrationDate;
+  const ageText = report.ageDays !== null
+    ? `${report.ageDays} days (Reg: ${report.registrationDate})`
+    : report.registrationDate;
 
   const appSectionHtml = appInfo
     ? `<div class="border-t border-gray-800 pt-2 mt-2 space-y-1 text-xs text-indigo-200">
@@ -717,8 +659,8 @@ async function renderDomainReportIntoScanner(rawInput) {
     <div class="border-t border-gray-800 pt-2 mt-2 space-y-1 text-xs">
       <div class="font-semibold text-emerald-300">Aam Aadmi Ke Liye Kya Karein Aur Kya Na Karein:</div>
       <ul class="list-disc pl-4 text-gray-300 space-y-1">
-        <li><strong>Karein:</strong> Hamesha official website/store listing check karein aur payment/signup se pehle final charges aur permissions padhein.</li>
-        <li><strong>Na Karein:</strong> Anjaan link par apna password, OTP, PIN, ya sensitive document bina verify kiye na daalein.</li>
+        <li><strong>Karein:</strong> Official site/store listing verify karein aur payment/signup se pehle final charges aur permissions padhein.</li>
+        <li><strong>Na Karein:</strong> Anjaan link par password, OTP, PIN, ya sensitive document bina verify kiye na daalein.</li>
       </ul>
     </div>
   `;
@@ -726,7 +668,7 @@ async function renderDomainReportIntoScanner(rawInput) {
   const domainCardHtml = `
     <div id="domainSafetyReportCard" class="bg-black/50 border border-gray-800 p-4 rounded-xl space-y-2 mb-3">
       <div class="flex items-center justify-between gap-2 flex-wrap">
-        <span class="text-sm font-bold text-white">🌐 Link & Domain Byora: ${report.domain}</span>
+        <span class="text-sm font-bold text-white">Link & Domain Byora: ${report.domain}</span>
         <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${badgeStyle}">${report.verdict} (${report.riskScore}/100)</span>
       </div>
       <div class="text-xs text-gray-300 space-y-1">
