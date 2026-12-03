@@ -553,7 +553,6 @@ function analyzePolicyInDetail(rawText) {
     .filter((s) => s.length > 8);
 
   const negationRegex = /\b(do not|don't|does not|doesn't|never|no|not|without)\b[^.?!]{0,60}/i;
-
   const isNegatedSentence = (sentence) => negationRegex.test(sentence);
 
   const findRiskySnippet = (patterns) => {
@@ -566,8 +565,9 @@ function analyzePolicyInDetail(rawText) {
     return hit.length > 180 ? hit.slice(0, 177) + "..." : hit;
   };
 
-  let riskPoints = 4;
+  let riskPoints = 8;
   let protectionCredits = 0;
+  let highRiskTriggers = 0;
   const findings = [];
   const protections = [];
   const tldr = [];
@@ -575,7 +575,8 @@ function analyzePolicyInDetail(rawText) {
   const checks = [
     {
       title: "Cross-Platform / Third-Party / Ad Data Sharing",
-      severity: "High Attention",
+      severity: "High Risk",
+      isHighTrap: true,
       patterns: [
         "meta companies",
         "family of companies",
@@ -588,53 +589,67 @@ function analyzePolicyInDetail(rawText) {
         "advertising networks",
         "advertisers"
       ],
-      points: 18,
+      points: 22,
       userImpact: "Aapka personal ya usage data group companies, ad networks, partners, ya third parties ke saath share ho sakta hai.",
       action: "Dekhein kaun si sharing zaroori hai aur kaun si settings se band ho sakti hai."
     },
     {
       title: "Financial, KYC & Sensitive ID Collection",
       severity: "High Risk",
+      isHighTrap: true,
       patterns: ["aadhaar", "pan card", "bank account", "credit", "loan", "payment account", "transaction", "kyc"],
-      points: 18,
+      points: 24,
       userImpact: "Sensitive financial ya identity/KYC details collect karne ka zikr hai.",
       action: "Bina verified zaroorat ke Aadhaar, PAN, bank, ya financial details na dein."
     },
     {
-      title: "Device Identifiers, IP, Location & Sensitive Permissions",
-      severity: "Privacy Care",
-      patterns: ["ip address", "hardware model", "operating system", "cookies", "precise location", "general location", "camera", "microphone", "contacts"],
-      points: 14,
-      userImpact: "Device info, IP/cookies, location, ya camera/microphone/contacts jaise permissions ka zikr hai.",
-      action: "Permissions sirf zaroorat ke waqt hi allow karein."
+      title: "Sensitive Device Permissions & Location Tracking",
+      severity: "High Risk",
+      isHighTrap: true,
+      patterns: ["precise location", "camera", "microphone", "contacts", "indefinitely"],
+      points: 18,
+      userImpact: "Camera, microphone, contacts, precise location, ya indefinite data retention jaise high-sensitivity signals mile hain.",
+      action: "Permissions aur retention sharton ko dhyan se check karein."
     },
     {
-      title: "Data Retention, Server Storage & Legal Rules",
-      severity: "Retention Check",
-      patterns: ["indefinitely", "undelivered messages", "retain", "retention", "law enforcement", "legal obligations"],
-      points: 14,
-      userImpact: "Data store/retain karne, account deletion, aur legal requests ke niyam aaye hain.",
-      action: "Data retention aur account deletion ki sharton ko dhyan se padhein."
-    },
-    {
-      title: "Policy Updates & Business Merger / Transfer",
-      severity: "Terms Notice",
-      patterns: ["merger", "acquisition", "business transfer", "amend", "update our privacy policy"],
+      title: "Basic Technical, IP & Cookie Signals",
+      severity: "Moderate",
+      isHighTrap: false,
+      patterns: ["browser type", "ip address", "cookies", "operating system", "hardware model", "general location"],
       points: 10,
-      userImpact: "Merger/acquisition ya policy badalne ke niyam aaye hain.",
-      action: "Policy updates aur ownership transfer ke rules check karein."
+      userImpact: "Basic technical details jaise browser, IP, ya cookies ka istemal service aur usage ke liye bataya gaya hai.",
+      action: "Cookie aur browser privacy settings apni zaroorat ke hisab se rakhein."
+    },
+    {
+      title: "Data Retention & Legal Compliance",
+      severity: "Moderate",
+      isHighTrap: false,
+      patterns: ["retain", "retention", "law enforcement", "legal obligations", "legal compliance"],
+      points: 9,
+      userImpact: "Zaroori records ya kanooni zaroorat ke hisab se data retain karne ka zikr hai.",
+      action: "Retention aur account deletion ki shartein dekhein."
+    },
+    {
+      title: "Policy Updates & Business Transfer",
+      severity: "Moderate",
+      isHighTrap: false,
+      patterns: ["merger", "acquisition", "business transfer", "amend", "update our privacy policy"],
+      points: 8,
+      userImpact: "Policy update ya business transfer/merger ke general niyam bataye gaye hain.",
+      action: "Bade policy changes aane par nazar rakhein."
     }
   ];
 
   checks.forEach((c) => {
-    const hasActiveRisk = sentences.some((s) => {
+    const hasActiveMatch = sentences.some((s) => {
       if (isNegatedSentence(s)) return false;
       const l = s.toLowerCase();
       return c.patterns.some((p) => l.includes(p));
     });
 
-    if (hasActiveRisk) {
+    if (hasActiveMatch) {
       riskPoints += c.points;
+      if (c.isHighTrap) highRiskTriggers += 1;
       const snippet = findRiskySnippet(c.patterns);
       findings.push({
         title: c.title,
@@ -662,8 +677,10 @@ function analyzePolicyInDetail(rawText) {
 
   let finalScore = Math.max(5, Math.min(92, riskPoints - protectionCredits));
 
-  if (findings.length >= 3 && finalScore < 65) {
+  if (highRiskTriggers >= 2 && finalScore < 65) {
     finalScore = 65;
+  } else if (highRiskTriggers === 0 && finalScore >= 60) {
+    finalScore = 45;
   }
 
   if (findings.length === 0) {
@@ -687,7 +704,7 @@ function analyzePolicyInDetail(rawText) {
   }
 
   const label = finalScore >= 60 ? "High Risk" : finalScore >= 25 ? "Moderate" : "Safe";
-  const summaryHeader = `Policy Breakdown — Risk clauses se +${riskPoints - 4} aur safeguards se -${protectionCredits} ke baad final score ${finalScore}/100 (${label}).`;
+  const summaryHeader = `Policy Breakdown — Risk clauses se +${riskPoints - 8} aur safeguards se -${protectionCredits} ke baad final score ${finalScore}/100 (${label}).`;
   const fullTldr = [summaryHeader, ...tldr];
   if (protections.length > 0) {
     fullTldr.push(`Safeguards / Controls Mila: ${protections.join(" | ")}`);
