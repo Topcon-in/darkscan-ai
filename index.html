@@ -238,40 +238,25 @@
         trimmed.includes("apps.apple.com") ||
         /\.[a-z]{2,}(\/|$)/i.test(trimmed));
 
-    let score = 15;
+    let score = 20;
     let traps = [];
     let tldr = [];
 
     if (isShortUrlOrDomain) {
-      const lower = trimmed.toLowerCase();
-      if (
-        lower.includes("whatsapp.com") ||
-        lower.includes("google.com") ||
-        lower.includes("github.com") ||
-        lower.includes("microsoft.com") ||
-        lower.includes("apple.com")
-      ) {
-        score = 18;
-        traps.push({
-          title: "Verified Major Platform Architecture",
-          desc: "Established platform with standard security and telemetry. Paste specific Terms or Privacy Policy text for clause-level checks."
-        });
-        tldr.push("Established platform domain; review account privacy settings and permissions regularly.");
-      } else if (lower.includes("play.google.com") || lower.includes("apps.apple.com")) {
-        score = 35;
-        traps.push({
-          title: "Mobile App Store Link Detected",
-          desc: "Store URLs alone do not show full policy text. Paste the app's Privacy Policy or Data Safety text below for detailed clause analysis."
-        });
-        tldr.push("Check store permissions, auto-renewing subscriptions, and refund rules before installing/paying.");
-      } else {
-        score = 25;
-        traps.push({
-          title: "Domain & Link Safety Check",
-          desc: "Live DNS, domain age, and tracking parameters are shown below in Link & Domain Byora. Paste full policy text for deep clause analysis."
-        });
-        tldr.push("Verify domain authenticity and avoid entering sensitive credentials on unfamiliar links.");
-      }
+      const isStoreLink =
+        trimmed.toLowerCase().includes("play.google.com") ||
+        trimmed.toLowerCase().includes("apps.apple.com");
+
+      score = isStoreLink ? 30 : 20;
+      traps.push({
+        title: isStoreLink ? "App Store Link Detected" : "Website / App Link Check",
+        desc: isStoreLink
+          ? "Store URL se package ID aur general app risks check kiye ja rahe hain. Deep clause analysis ke liye app ki Privacy Policy / Terms text paste karein."
+          : "Domain age, DNS/mail setup, aur URL tracking tags neeche Link & Domain Byora mein dikhaye ja rahe hain. Deep text check ke liye policy text paste karein."
+      });
+      tldr.push(
+        "Link/domain scan sirf visible URL aur DNS/registration signals dekhta hai; kisi bhi site ya app ki asli sharton ke liye uska Terms/Privacy text bhi check karein."
+      );
     } else {
       const detailed = analyzePolicyInDetail(trimmed);
       score = detailed.score;
@@ -301,8 +286,8 @@
       if (scoreEl) scoreEl.className = "text-2xl font-black text-amber-400";
     } else {
       if (borderCard) borderCard.className = "glass-card rounded-2xl p-6 md:p-8 border-l-4 border-emerald-500";
-      if (titleEl) titleEl.innerText = "Low Risk / Verified or Clean";
-      if (descEl) descEl.innerText = "No severe dark patterns or predatory clauses detected.";
+      if (titleEl) titleEl.innerText = "Low Risk / Initial Signals Clear";
+      if (descEl) descEl.innerText = "No severe dark patterns or predatory clauses detected in provided input.";
       if (scoreEl) scoreEl.className = "text-2xl font-black text-emerald-400";
     }
 
@@ -335,7 +320,7 @@
       await renderDomainReportIntoScanner(trimmed);
     }
   }, 500);
-}    
+}  
 
         function showMainScanner() {
             const el = document.getElementById('mainAppView') || document.getElementById('scanner');
