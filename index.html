@@ -574,25 +574,55 @@ async function renderDomainReportIntoScanner(rawInput) {
   trapsListEl.insertAdjacentHTML("afterbegin", domainCardHtml);
   return report;
 }
-
 function analyzePolicyInDetail(rawText) {
   const cleanText = rawText.replace(/\s+/g, " ").trim();
   const lower = cleanText.toLowerCase();
   const sentences = cleanText
     .split(/(?<=[.!?])\s+/)
     .map((s) => s.trim())
-    .filter((s) => s.length > 25);
+    .filter((s) => s.length > 15);
 
-  const findSnippet = (patterns) => {
+  const negationPhrases = [
+    "do not sell",
+    "don't sell",
+    "never sell",
+    "not sell",
+    "do not rent",
+    "don't rent",
+    "never rent",
+    "do not trade",
+    "don't trade",
+    "do not share",
+    "don't share",
+    "never share",
+    "do not collect",
+    "don't collect",
+    "never collect",
+    "not collect",
+    "do not track",
+    "don't track",
+    "never track",
+    "not track",
+    "without prior notice"
+  ];
+
+  const isNegatedSentence = (sentenceLower, keyword) => {
+    const idx = sentenceLower.indexOf(keyword);
+    if (idx === -1) return false;
+    const prefix = sentenceLower.slice(Math.max(0, idx - 65), idx);
+    return negationPhrases.some((neg) => prefix.includes(neg));
+  };
+
+  const findRiskySnippet = (patterns) => {
     const hit = sentences.find((s) => {
       const l = s.toLowerCase();
-      return patterns.some((p) => l.includes(p));
+      return patterns.some((p) => l.includes(p) && !isNegatedSentence(l, p));
     });
     if (!hit) return "";
     return hit.length > 180 ? hit.slice(0, 177) + "..." : hit;
   };
 
-  let riskPoints = 8;
+  let riskPoints = 6;
   let protectionCredits = 0;
   const findings = [];
   const protections = [];
@@ -602,18 +632,26 @@ function analyzePolicyInDetail(rawText) {
     {
       title: "Cross-Platform / Third-Party / Ad Data Sharing",
       severity: "High Attention",
-      patterns: ["meta companies", "family of companies", "share information", "share your personal information", "affiliates", "third party", "third parties", "advertising networks", "partners"],
-      snippetPatterns: ["share", "third parties", "advertising", "affiliates"],
-      points: 16,
+      patterns: [
+        "meta companies",
+        "family of companies",
+        "share information",
+        "share your personal information",
+        "affiliates",
+        "third party",
+        "third parties",
+        "advertising networks",
+        "advertisers"
+      ],
+      points: 18,
       userImpact: "Aapka personal ya usage data group companies, ad networks, partners, ya third parties ke saath share ya process ho sakta hai.",
       action: "Dekhein ki kaun si sharing feature chalane ke liye zaroori hai aur kaun si settings se roka ja sakta hai."
     },
     {
       title: "Financial, KYC & Sensitive ID Collection",
       severity: "High Risk",
-      patterns: ["aadhaar", "pan card", "pan", "bank account", "credit", "loan", "payment account", "transaction", "kyc"],
-      snippetPatterns: ["aadhaar", "pan", "bank", "loan", "kyc", "transaction"],
-      points: 16,
+      patterns: ["aadhaar", "pan card", "bank account", "credit", "loan", "payment account", "transaction", "kyc"],
+      points: 18,
       userImpact: "Sensitive financial ya identity/KYC details collect karne ka zikr hai — inke mis-use ya leak hone par financial nuksan ka khatra rehta hai.",
       action: "Bina zaroorat aur verified platform ke Aadhaar, PAN, bank, ya financial details kabhi na dein."
     },
@@ -621,36 +659,42 @@ function analyzePolicyInDetail(rawText) {
       title: "Device Identifiers, IP, Location & Sensitive Permissions",
       severity: "Privacy Care",
       patterns: ["ip address", "hardware model", "operating system", "cookies", "precise location", "general location", "camera", "microphone", "contacts"],
-      snippetPatterns: ["cookies", "ip address", "location", "camera", "microphone", "contacts"],
       points: 14,
       userImpact: "Device info, IP/cookies, location, ya camera/microphone/contacts jaise permissions ka zikr hai.",
       action: "Phone aur app settings mein permissions sirf zaroorat ke waqt hi allow karein."
     },
     {
-      title: "Indefinite Retention, Account Deletion & Legal Rules",
+      title: "Data Retention, Server Storage & Legal Rules",
       severity: "Retention Check",
-      patterns: ["indefinitely", "undelivered messages", "30 days", "retain", "retention", "delete my account", "delete your", "law enforcement", "legal obligations"],
-      snippetPatterns: ["retain", "indefinitely", "delete", "law enforcement"],
-      points: 12,
+      patterns: ["indefinitely", "undelivered messages", "retain", "retention", "law enforcement", "legal obligations"],
+      points: 14,
       userImpact: "Data kab tak store/retain rahega, account delete ke baad kya bachega, aur legal requests ke niyam bataye gaye hain.",
       action: "Retention aur account deletion ki sharton ko dhyan se padhein."
     },
     {
       title: "Policy Updates & Business Merger / Transfer",
       severity: "Terms Notice",
-      patterns: ["merger", "acquisition", "business transfer", "transfer", "amend", "update our privacy policy", "without prior notice"],
-      snippetPatterns: ["merger", "acquisition", "transfer", "amend", "notice"],
+      patterns: ["merger", "acquisition", "business transfer", "amend", "update our privacy policy"],
       points: 10,
-      userImpact: "Company merger/sale ya bina pehle notice diye policy badalne ke niyam aaye hain.",
+      userImpact: "Company merger/sale ya policy badalne ke niyam aaye hain.",
       action: "Bade policy changes aur ownership transfer ki sharton par dhyan dein."
     }
   ];
 
   checks.forEach((c) => {
-    const matched = c.patterns.filter((p) => lower.includes(p));
-    if (matched.length > 0) {
+    const activeMatches = [];
+    for (const s of sentences) {
+      const l = s.toLowerCase();
+      for (const p of c.patterns) {
+        if (l.includes(p) && !isNegatedSentence(l, p)) {
+          activeMatches.push(p);
+        }
+      }
+    }
+
+    if (activeMatches.length > 0) {
       riskPoints += c.points;
-      const snippet = findSnippet(c.snippetPatterns);
+      const snippet = findRiskySnippet(c.patterns);
       findings.push({
         title: c.title,
         severity: c.severity,
@@ -666,25 +710,25 @@ function analyzePolicyInDetail(rawText) {
     protectionCredits += 8;
     protections.push("End-to-end encryption ka zikr mila.");
   }
-  if (lower.includes("delete my account") || lower.includes("delete your")) {
+  if (lower.includes("delete my account") || lower.includes("delete your account")) {
     protectionCredits += 5;
     protections.push("Account delete option ka zikr mila.");
   }
-  if (lower.includes("settings") || lower.includes("block")) {
+  if (lower.includes("clear your data") || lower.includes("settings")) {
     protectionCredits += 3;
-    protections.push("Settings/block controls ka zikr mila.");
+    protections.push("Data/settings controls ka zikr mila.");
   }
 
   let finalScore = Math.max(5, Math.min(92, riskPoints - protectionCredits));
 
-  // Agar 3 ya usse zyada khatarnak clauses mile hain, toh score kam se kam 65 (High Risk / Red) rakhein
   if (findings.length >= 3 && finalScore < 65) {
     finalScore = 65;
   }
 
   if (findings.length === 0) {
+    const safeScore = Math.max(5, Math.min(20, 14 - protectionCredits));
     return {
-      score: 12,
+      score: safeScore,
       findings: [
         {
           title: "No High-Risk Clauses Detected",
@@ -695,12 +739,13 @@ function analyzePolicyInDetail(rawText) {
         }
       ],
       tldr: [
-        "Safe / Low Risk: Is text mein koi khatarnak privacy ya financial trap nahi mila."
+        `Safe / Low Risk (${safeScore}/100): Is text mein koi khatarnak privacy ya financial trap nahi mila.`,
+        protections.length > 0 ? `Safeguards / Controls Mila: ${protections.join(" | ")}` : "User privacy protections positive dikh rahe hain."
       ]
     };
   }
 
-  const summaryHeader = `Policy Breakdown — Risk clauses se +${riskPoints - 8} aur safeguards se -${protectionCredits} ke baad final score ${finalScore}/100 (${finalScore >= 60 ? "High Risk" : finalScore >= 30 ? "Moderate" : "Safe"}).`;
+  const summaryHeader = `Policy Breakdown — Risk clauses se +${riskPoints - 6} aur safeguards se -${protectionCredits} ke baad final score ${finalScore}/100 (${finalScore >= 60 ? "High Risk" : finalScore >= 30 ? "Moderate" : "Safe"}).`;
   const fullTldr = [summaryHeader, ...tldr];
   if (protections.length > 0) {
     fullTldr.push(`Safeguards / Controls Mila: ${protections.join(" | ")}`);
