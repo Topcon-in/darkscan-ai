@@ -492,6 +492,10 @@
       }
 
       if (isShortUrlOrDomain) {
+          if (!navigator.onLine) {
+        alert("An internet connection is required for live scanning.");
+        return;
+    }
         await renderDomainReportIntoScanner(trimmed);
       }
     }, 450);
