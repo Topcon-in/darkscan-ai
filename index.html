@@ -104,6 +104,9 @@
                     class="w-full py-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 font-bold text-white glow-button transition-all transform active:scale-[0.99] flex items-center justify-center space-x-2 cursor-pointer text-base">
                     <span>🔍 Run Universal Deep Scan</span>
                 </button>
+                <div id="offlineNotice" class="hidden rounded-xl border border-amber-500/40 bg-amber-950/35 px-4 py-3 text-xs sm:text-sm text-amber-200 leading-relaxed">
+              Internet connection not detected. Live URL, domain, and app store scans require an active connection (offline policy text analysis still works).
+            </div>
             </div>
         </section>
 
@@ -499,13 +502,19 @@
         tldrListEl.innerHTML = tldr.map((item) => "<li>" + item + "</li>").join("");
       }
 
-      if (isShortUrlOrDomain) {
+      const offlineNoticeEl = document.getElementById("offlineNotice");
+        if (offlineNoticeEl) offlineNoticeEl.classList.add("hidden");
+        if (isShortUrlOrDomain) {
           if (!navigator.onLine) {
-        alert("An internet connection is required for live scanning.");
-        return;
-    }
-        await renderDomainReportIntoScanner(trimmed);
-      }
+            if (resultsContainer) resultsContainer.classList.add("hidden");
+            if (offlineNoticeEl) {
+              offlineNoticeEl.classList.remove("hidden");
+              offlineNoticeEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+            return;
+          }
+          await renderDomainReportIntoScanner(trimmed);
+        }
     }, 450);
   }
 
