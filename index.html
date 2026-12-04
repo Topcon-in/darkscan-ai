@@ -10,8 +10,10 @@
     <meta name="keywords" content="dark pattern detector, privacy trap scanner, terms of service analyzer, app data safety checker, consumer protection tool, indie hacker tool">
     <meta name="google-site-verification" content="jJHS7MT5qUj-_mB8OCmYrzRO80MC9HF6CupetaYiVYA" />
     <meta name="author" content="DarkScan AI Security">
-    
-    <!-- Tailwind CSS for Modern Styling -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#13151f">
+
+<!-- Tailwind CSS for Modern Styling -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -949,6 +951,12 @@
     }
 
     return { score: finalScore, findings, tldr: fullTldr };
+  }
+    <script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/service-worker.js").catch(() => {});
+    });
   }
 </script>
 </body>
