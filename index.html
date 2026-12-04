@@ -12,6 +12,7 @@
     <meta name="author" content="DarkScan AI Security">
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#13151f">
+    <link rel="icon" type="image/png" href="/icon-193.png">
 
 <!-- Tailwind CSS for Modern Styling -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -549,7 +550,8 @@
   if (!cleanDomain || !cleanDomain.includes(".")) {
     return { error: "Please enter a valid domain name (e.g., example.com)." };
   }
-
+const domainParts = cleanDomain.split(".");
+      const rdapDomain = domainParts.length > 2 ? domainParts.slice(-2).join(".") : cleanDomain;
   let riskScore = 5;
   const signals = [];
   const dnsSummary = { aRecords: [], mxRecords: [], hasSpf: false };
@@ -587,7 +589,7 @@
   let ageDays = null;
 
   try {
-    const rdapRes = await fetch(`https://rdap.org/domain/${encodeURIComponent(cleanDomain)}`);
+    const rdapRes = await fetch(`https://rdap.org/domain/${encodeURIComponent(rdapDomain)}`);
     if (rdapRes.ok) {
       const rdapData = await rdapRes.json();
       const regEvent = (rdapData.events || []).find((e) => e.eventAction === "registration");
