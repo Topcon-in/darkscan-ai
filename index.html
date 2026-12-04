@@ -420,517 +420,538 @@
 <!-- Final Deep Heuristic & Realistic Scanner Engine -->
 <!-- Final Deep Heuristic & Realistic Scanner Engine -->
 <script>
-function runAnalysis() {
-  const inputField = document.getElementById("targetInput");
-  const inputVal = inputField ? inputField.value.trim() : "";
-
-  if (!inputVal) {
-    alert("Please enter a website/app link or paste Terms/Policy text to analyze!");
-    return;
-  }
-
-  const resultsContainer = document.getElementById("resultsContainer");
-  const loadingState = document.getElementById("loadingState");
-  if (resultsContainer) resultsContainer.classList.add("hidden");
-  if (loadingState) loadingState.classList.remove("hidden");
-
-  setTimeout(async function () {
-    if (loadingState) loadingState.classList.add("hidden");
-    if (resultsContainer) {
-      resultsContainer.classList.remove("hidden");
-      resultsContainer.scrollIntoView({ behavior: "smooth" });
+<script>
+  function runAnalysis() {
+    const inputField = document.getElementById("targetInput");
+    const inputVal = inputField ? inputField.value.trim() : "";
+    if (!inputVal) {
+      alert("Please enter a website/app link or paste Terms/Policy text to analyze!");
+      return;
     }
 
-    const trimmed = inputVal.trim();
-    const isShortUrlOrDomain =
-      trimmed.length > 0 &&
-      trimmed.length < 150 &&
-      !/\s/.test(trimmed) &&
-      (trimmed.startsWith("http://") ||
-        trimmed.startsWith("https://") ||
-        trimmed.includes("play.google.com") ||
-        trimmed.includes("apps.apple.com") ||
-        /\.[a-z]{2,}(\/|$)/i.test(trimmed));
+    const resultsContainer = document.getElementById("resultsContainer");
+    const loadingState = document.getElementById("loadingState");
+    if (resultsContainer) resultsContainer.classList.add("hidden");
+    if (loadingState) loadingState.classList.remove("hidden");
 
-    let score = 15;
-    let traps = [];
-    let tldr = [];
+    setTimeout(async function () {
+      if (loadingState) loadingState.classList.add("hidden");
+      if (resultsContainer) {
+        resultsContainer.classList.remove("hidden");
+        resultsContainer.scrollIntoView({ behavior: "smooth" });
+      }
 
-    if (isShortUrlOrDomain) {
-      tldr.push(
-        "Link/domain check live DNS (A, MX, SPF), RDAP domain age, URL tracking tags, aur app package ID ko evaluate karta hai. Full terms/policy text paste karne par clause-level analysis bhi milta hai."
-      );
+      const trimmed = inputVal.trim();
+      const isShortUrlOrDomain =
+        trimmed.length > 0 &&
+        trimmed.length < 150 &&
+        !/\s/.test(trimmed) &&
+        (trimmed.startsWith("http://") ||
+          trimmed.startsWith("https://") ||
+          trimmed.includes("play.google.com") ||
+          trimmed.includes("apps.apple.com") ||
+          /\.[a-z]{2,}(\/|$)/i.test(trimmed));
+
+      let score = 15;
+      let traps = [];
+      let tldr = [];
+
+      if (isShortUrlOrDomain) {
+        tldr.push(
+          "Link and domain checks evaluate public DNS records (A, MX, SPF), RDAP domain registration age, URL tracking parameters, and app store package identifiers. For clause-level policy analysis, paste the full terms or privacy policy text."
+        );
+      } else {
+        const detailed = analyzePolicyInDetail(trimmed);
+        score = detailed.score;
+        traps = detailed.findings.map((f) => ({
+          title: `${f.title} (${f.severity})`,
+          desc: `${f.evidence ? `Policy Snippet: "${f.evidence}" — ` : ""}${f.userImpact} | Recommended Action: ${f.action}`
+        }));
+        tldr = detailed.tldr;
+      }
+
+      applyVerdictStyle(score);
+
+      const trapsListEl = document.getElementById("trapsList");
+      if (trapsListEl) {
+        trapsListEl.innerHTML = traps
+          .map(
+            (t) =>
+              '<div class="bg-black/40 border border-gray-800/80 p-4 rounded-xl flex items-start space-x-3">' +
+              '<span class="text-indigo-400 mt-0.5 font-bold">></span>' +
+              "<div>" +
+              '<h5 class="text-sm font-bold text-gray-200">' +
+              t.title +
+              "</h5>" +
+              '<p class="text-xs text-gray-400 mt-1 leading-relaxed">' +
+              t.desc +
+              "</p>" +
+              "</div>" +
+              "</div>"
+          )
+          .join("");
+      }
+
+      const tldrListEl = document.getElementById("tldrList");
+      if (tldrListEl) {
+        tldrListEl.innerHTML = tldr.map((item) => "<li>" + item + "</li>").join("");
+      }
+
+      if (isShortUrlOrDomain) {
+        await renderDomainReportIntoScanner(trimmed);
+      }
+    }, 450);
+  }
+
+  function applyVerdictStyle(score) {
+    const borderCard = document.getElementById("scoreCardBorder");
+    const scoreEl = document.getElementById("scoreValue");
+    const titleEl = document.getElementById("verdictTitle");
+    const descEl = document.getElementById("verdictDesc");
+
+    if (scoreEl) scoreEl.innerText = score + "/100";
+
+    if (score >= 60) {
+      if (borderCard) borderCard.className = "glass-card rounded-2xl p-6 md:p-8 border-l-4 border-rose-500";
+      if (titleEl) titleEl.innerText = "High Risk / Privacy & Financial Trap Warning";
+      if (descEl) {
+        descEl.innerText =
+          "High-risk data sharing, sensitive identity or financial collection, tracking indicators, or risky domain/app signals were detected.";
+      }
+      if (scoreEl) scoreEl.className = "text-2xl font-black text-rose-500";
+    } else if (score >= 25) {
+      if (borderCard) borderCard.className = "glass-card rounded-2xl p-6 md:p-8 border-l-4 border-amber-500";
+      if (titleEl) titleEl.innerText = "Moderate Risk / Review Carefully";
+      if (descEl) {
+        descEl.innerText =
+          "Tracking parameters, standard data processing, DNS/mail configuration signals, or policy clauses worth reviewing carefully were found.";
+      }
+      if (scoreEl) scoreEl.className = "text-2xl font-black text-amber-400";
     } else {
-      const detailed = analyzePolicyInDetail(trimmed);
-      score = detailed.score;
-      traps = detailed.findings.map((f) => ({
-        title: `${f.title} (${f.severity})`,
-        desc: `${f.evidence ? `Policy Snippet: "${f.evidence}" — ` : ""}${f.userImpact} | Action: ${f.action}`
-      }));
-      tldr = detailed.tldr;
+      if (borderCard) borderCard.className = "glass-card rounded-2xl p-6 md:p-8 border-l-4 border-emerald-500";
+      if (titleEl) titleEl.innerText = "Safe / Low Risk Signals";
+      if (descEl) {
+        descEl.innerText =
+          "No major privacy traps, high-risk permissions, or severe domain warning signals were detected in this input.";
+      }
+      if (scoreEl) scoreEl.className = "text-2xl font-black text-emerald-400";
     }
-
-    applyVerdictStyle(score);
-
-    const trapsListEl = document.getElementById("trapsList");
-    if (trapsListEl) {
-      trapsListEl.innerHTML = traps
-        .map(
-          (t) =>
-            '<div class="bg-black/40 border border-gray-800/80 p-4 rounded-xl flex items-start space-x-3">' +
-            '<span class="text-indigo-400 mt-0.5 font-bold">></span>' +
-            "<div>" +
-            '<h5 class="text-sm font-bold text-gray-200">' +
-            t.title +
-            "</h5>" +
-            '<p class="text-xs text-gray-400 mt-1 leading-relaxed">' +
-            t.desc +
-            "</p>" +
-            "</div>" +
-            "</div>"
-        )
-        .join("");
-    }
-
-    const tldrListEl = document.getElementById("tldrList");
-    if (tldrListEl) {
-      tldrListEl.innerHTML = tldr.map((item) => "<li>" + item + "</li>").join("");
-    }
-
-    if (isShortUrlOrDomain) {
-      await renderDomainReportIntoScanner(trimmed);
-    }
-  }, 450);
-}
-
-function applyVerdictStyle(score) {
-  const borderCard = document.getElementById("scoreCardBorder");
-  const scoreEl = document.getElementById("scoreValue");
-  const titleEl = document.getElementById("verdictTitle");
-  const descEl = document.getElementById("verdictDesc");
-
-  if (scoreEl) scoreEl.innerText = score + "/100";
-
-  if (score >= 60) {
-    if (borderCard) borderCard.className = "glass-card rounded-2xl p-6 md:p-8 border-l-4 border-rose-500";
-    if (titleEl) titleEl.innerText = "High Risk / Privacy & Financial Trap Warning";
-    if (descEl) descEl.innerText = "High-risk data sharing, sensitive ID/financial collection, tracking, ya risky domain/app signals mile hain.";
-    if (scoreEl) scoreEl.className = "text-2xl font-black text-rose-500";
-  } else if (score >= 25) {
-    if (borderCard) borderCard.className = "glass-card rounded-2xl p-6 md:p-8 border-l-4 border-amber-500";
-    if (titleEl) titleEl.innerText = "Moderate Risk / Check Carefully";
-    if (descEl) descEl.innerText = "Kuch tracking tags, standard data processing, mail/DNS signals, ya dhyan dene layak terms mile hain.";
-    if (scoreEl) scoreEl.className = "text-2xl font-black text-amber-400";
-  } else {
-    if (borderCard) borderCard.className = "glass-card rounded-2xl p-6 md:p-8 border-l-4 border-emerald-500";
-    if (titleEl) titleEl.innerText = "Safe / Low Risk Signals";
-    if (descEl) descEl.innerText = "Is input mein koi bada privacy trap, risky permission, ya khatarnak domain signal nahi mila.";
-    if (scoreEl) scoreEl.className = "text-2xl font-black text-emerald-400";
-  }
-}
-
-async function inspectDomainSafety(rawInput) {
-  const cleanDomain = rawInput
-    .trim()
-    .toLowerCase()
-    .replace(/^https?:\/\//, "")
-    .replace(/\/.*$/, "")
-    .replace(/^www\./, "");
-
-  if (!cleanDomain || !cleanDomain.includes(".")) {
-    return { error: "Please enter a valid domain name (e.g., example.com)." };
   }
 
-  let riskScore = 10;
-  const signals = [];
-  const dnsSummary = { aRecords: [], mxRecords: [], hasSpf: false };
+  async function inspectDomainSafety(rawInput) {
+    const cleanDomain = rawInput
+      .trim()
+      .toLowerCase()
+      .replace(/^https?:\/\//, "")
+      .replace(/\/.*$/, "")
+      .replace(/^www\./, "");
 
-  try {
-    const [aRes, mxRes, txtRes] = await Promise.all([
-      fetch(`https://dns.google/resolve?name=${encodeURIComponent(cleanDomain)}&type=A`).then((r) => r.json()),
-      fetch(`https://dns.google/resolve?name=${encodeURIComponent(cleanDomain)}&type=MX`).then((r) => r.json()),
-      fetch(`https://dns.google/resolve?name=${encodeURIComponent(cleanDomain)}&type=TXT`).then((r) => r.json())
-    ]);
-    dnsSummary.aRecords = (aRes.Answer || []).filter((x) => x.type === 1).map((x) => x.data);
-    dnsSummary.mxRecords = (mxRes.Answer || []).filter((x) => x.type === 15).map((x) => x.data);
-    const txtValues = (txtRes.Answer || []).map((x) => x.data || "");
-    dnsSummary.hasSpf = txtValues.some((v) => v.toLowerCase().includes("v=spf1"));
+    if (!cleanDomain || !cleanDomain.includes(".")) {
+      return { error: "Please enter a valid domain name (e.g., example.com)." };
+    }
 
-    if (dnsSummary.aRecords.length === 0) {
-      riskScore += 35;
-      signals.push("No active IPv4 (A) record found — domain inactive, parked, ya misconfigured ho sakta hai.");
-    }
-    if (dnsSummary.mxRecords.length === 0) {
-      riskScore += 8;
-      signals.push("No mail (MX) records configured — official support email setup nahi mila.");
-    }
-    if (!dnsSummary.hasSpf) {
-      riskScore += 7;
-      signals.push("No SPF record detected — email spoofing protection nahi mila.");
-    }
-  } catch {
-    riskScore += 15;
-    signals.push("Could not verify live DNS records right now.");
-  }
+    let riskScore = 10;
+    const signals = [];
+    const dnsSummary = { aRecords: [], mxRecords: [], hasSpf: false };
 
-  let registrationDate = null;
-  let ageDays = null;
-  try {
-    const rdapRes = await fetch(`https://rdap.org/domain/${encodeURIComponent(cleanDomain)}`);
-    if (rdapRes.ok) {
-      const rdapData = await rdapRes.json();
-      const regEvent = (rdapData.events || []).find((e) => e.eventAction === "registration");
-      if (regEvent && regEvent.eventDate) {
-        registrationDate = regEvent.eventDate.split("T")[0];
-        ageDays = Math.floor((Date.now() - new Date(regEvent.eventDate).getTime()) / 86400000);
-        if (ageDays < 30) {
-          riskScore += 40;
-          signals.push(`Very newly registered domain (${ageDays} days old) — naye phishing/scam domains aksar itne hi naye hote hain.`);
-        } else if (ageDays < 180) {
-          riskScore += 18;
-          signals.push(`Relatively new domain (${ageDays} days old) — payment ya sensitive details dene se pehle extra check karein.`);
-        } else {
-          riskScore = Math.max(8, riskScore - 5);
+    try {
+      const [aRes, mxRes, txtRes] = await Promise.all([
+        fetch(`https://dns.google/resolve?name=${encodeURIComponent(cleanDomain)}&type=A`).then((r) => r.json()),
+        fetch(`https://dns.google/resolve?name=${encodeURIComponent(cleanDomain)}&type=MX`).then((r) => r.json()),
+        fetch(`https://dns.google/resolve?name=${encodeURIComponent(cleanDomain)}&type=TXT`).then((r) => r.json())
+      ]);
+
+      dnsSummary.aRecords = (aRes.Answer || []).filter((x) => x.type === 1).map((x) => x.data);
+      dnsSummary.mxRecords = (mxRes.Answer || []).filter((x) => x.type === 15).map((x) => x.data);
+      const txtValues = (txtRes.Answer || []).map((x) => x.data || "");
+      dnsSummary.hasSpf = txtValues.some((v) => v.toLowerCase().includes("v=spf1"));
+
+      if (dnsSummary.aRecords.length === 0) {
+        riskScore += 35;
+        signals.push("No active IPv4 (A) record found — the domain may be inactive, parked, or misconfigured.");
+      }
+      if (dnsSummary.mxRecords.length === 0) {
+        riskScore += 8;
+        signals.push("No mail (MX) records configured — no official mail server setup was detected.");
+      }
+      if (!dnsSummary.hasSpf) {
+        riskScore += 7;
+        signals.push("No SPF record detected — email sender authentication protection is not published.");
+      }
+    } catch {
+      riskScore += 15;
+      signals.push("Unable to verify live DNS records at this moment.");
+    }
+
+    let registrationDate = null;
+    let ageDays = null;
+
+    try {
+      const rdapRes = await fetch(`https://rdap.org/domain/${encodeURIComponent(cleanDomain)}`);
+      if (rdapRes.ok) {
+        const rdapData = await rdapRes.json();
+        const regEvent = (rdapData.events || []).find((e) => e.eventAction === "registration");
+        if (regEvent && regEvent.eventDate) {
+          registrationDate = regEvent.eventDate.split("T")[0];
+          ageDays = Math.floor((Date.now() - new Date(regEvent.eventDate).getTime()) / 86400000);
+          if (ageDays < 30) {
+            riskScore += 40;
+            signals.push(`Very newly registered domain (${ageDays} days old) — newly registered domains warrant heightened caution.`);
+          } else if (ageDays < 180) {
+            riskScore += 18;
+            signals.push(`Relatively new domain (${ageDays} days old) — verify legitimacy carefully before sharing sensitive or payment details.`);
+          } else {
+            riskScore = Math.max(8, riskScore - 5);
+          }
         }
       }
+    } catch {
+      signals.push("RDAP registration age data is unavailable for this domain or TLD.");
     }
-  } catch {
-    signals.push("RDAP registration age unavailable for this TLD.");
-  }
 
-  const riskyTlds = [".tk", ".ml", ".ga", ".cf", ".gq", ".top", ".xyz", ".click", ".zip"];
-  const suspiciousWords = ["login", "verify", "update", "wallet", "kyc", "refund", "claim", "secure", "support", "bonus", "loan"];
-  const watchedBrands = ["google", "paypal", "amazon", "instagram", "whatsapp", "netflix", "sbi", "hdfc", "icici"];
+    const riskyTlds = [".tk", ".ml", ".ga", ".cf", ".gq", ".top", ".xyz", ".click", ".zip"];
+    const suspiciousWords = ["login", "verify", "update", "wallet", "kyc", "refund", "claim", "secure", "support", "bonus", "loan"];
+    const watchedBrands = ["google", "paypal", "amazon", "instagram", "whatsapp", "netflix", "sbi", "hdfc", "icici"];
 
-  if (riskyTlds.some((tld) => cleanDomain.endsWith(tld))) {
-    riskScore += 22;
-    signals.push("High-risk TLD detected — spam ya deceptive links mein aksar use hota hai.");
-  }
-  if (suspiciousWords.some((word) => cleanDomain.includes(word))) {
-    riskScore += 22;
-    signals.push("Domain name mein urgency/financial/verification words hain — fake page ka risk.");
-  }
-  const matchedBrand = watchedBrands.find(
-    (brand) => cleanDomain.includes(brand) && !cleanDomain.startsWith(brand + ".")
-  );
-  if (matchedBrand) {
-    riskScore += 28;
-    signals.push(`Possible lookalike domain referencing "${matchedBrand}" — asli brand se milta-julta naam.`);
-  }
-
-  riskScore = Math.max(8, Math.min(95, riskScore));
-  const verdict = riskScore >= 60 ? "RISKY / HIGH RISK" : riskScore >= 25 ? "MODERATE RISK" : "SAFE";
-
-  return {
-    domain: cleanDomain,
-    verdict,
-    riskScore,
-    registrationDate: registrationDate || "Not available",
-    ageDays,
-    dnsSummary,
-    signals: signals.length ? signals : ["Healthy DNS setup and no obvious domain red flags detected."]
-  };
-}
-
-function extractAppPackageInfo(rawInput) {
-  const trimmed = rawInput.trim();
-  const lower = trimmed.toLowerCase();
-  if (!lower.includes("play.google.com") && !lower.includes("apps.apple.com")) {
-    return null;
-  }
-  let packageId = null;
-  try {
-    const urlObj = new URL(trimmed.startsWith("http") ? trimmed : "https://" + trimmed);
-    packageId = urlObj.searchParams.get("id");
-  } catch {
-    const match = trimmed.match(/[?&]id=([a-zA-Z0-9._-]+)/);
-    if (match) packageId = match[1];
-  }
-  const isPlayStore = lower.includes("play.google.com");
-  const concerns = [
-    "Subscription & Trial Check: Free trial ya auto-renewal shartein install/subscribe karne se pehle check karein.",
-    "Permissions & SDK Check: Camera, location, contacts, aur ad SDK permissions zaroorat ke hisab se dekhein."
-  ];
-  let extraAppRisk = 5;
-  if (!packageId) {
-    extraAppRisk += 15;
-    concerns.unshift("Store link mein package/app ID clearly nahi mila — link verify karein.");
-  } else if (packageId.split(".").length < 2) {
-    extraAppRisk += 15;
-    concerns.unshift(`Unusual app identifier ("${packageId}") — developer authenticity check karein.`);
-  }
-  return {
-    store: isPlayStore ? "Google Play Store" : "Apple App Store",
-    packageId: packageId || "Not detected in URL",
-    extraAppRisk,
-    concerns
-  };
-}
-
-function inspectUrlTrackingParams(rawInput) {
-  const trimmed = rawInput.trim();
-  const notes = [];
-  let extraRisk = 0;
-  try {
-    const urlObj = new URL(trimmed.startsWith("http") ? trimmed : "https://" + trimmed);
-    const params = Array.from(urlObj.searchParams.keys()).map((k) => k.toLowerCase());
-    const adKeys = params.filter(
-      (k) => k.startsWith("utm_") || k === "gclid" || k === "gbraid" || k === "gad_source" || k === "fbclid"
+    if (riskyTlds.some((tld) => cleanDomain.endsWith(tld))) {
+      riskScore += 22;
+      signals.push("High-risk top-level domain (TLD) detected — frequently seen in spam or deceptive links.");
+    }
+    if (suspiciousWords.some((word) => cleanDomain.includes(word))) {
+      riskScore += 22;
+      signals.push("Domain contains urgency, account verification, or financial keywords — check authenticity carefully.");
+    }
+    const matchedBrand = watchedBrands.find(
+      (brand) => cleanDomain.includes(brand) && !cleanDomain.startsWith(brand + ".")
     );
-    const refKeys = params.filter((k) => k.includes("ref") || k.includes("source") || k.includes("btype"));
-    if (adKeys.length > 0) {
-      extraRisk += 8;
-      notes.push(`Ad / Campaign Tracking Tags (${adKeys.slice(0, 4).join(", ")}) — click aur campaign tracking active hai.`);
+    if (matchedBrand) {
+      riskScore += 28;
+      signals.push(`Possible lookalike domain referencing "${matchedBrand}" — verify against the official brand domain.`);
     }
-    if (refKeys.length > 0) {
-      extraRisk += 6;
-      notes.push(`Referral / Source Tags (${refKeys.slice(0, 4).join(", ")}) — link referral/source parameter ke saath hai.`);
-    }
-  } catch {}
-  return { extraRisk, notes };
-}
 
-async function renderDomainReportIntoScanner(rawInput) {
-  const trapsListEl = document.getElementById("trapsList");
-  if (!trapsListEl) return null;
-  const existingCard = document.getElementById("domainSafetyReportCard");
-  if (existingCard) existingCard.remove();
+    riskScore = Math.max(8, Math.min(95, riskScore));
+    const verdict = riskScore >= 60 ? "RISKY / HIGH RISK" : riskScore >= 25 ? "MODERATE RISK" : "SAFE";
 
-  const appInfo = extractAppPackageInfo(rawInput);
-  const trackingInfo = inspectUrlTrackingParams(rawInput);
-  const report = await inspectDomainSafety(rawInput);
-  if (!report || report.error) return report;
-
-  const addedRisk = trackingInfo.extraRisk + (appInfo ? appInfo.extraAppRisk : 0);
-  if (addedRisk > 0) {
-    report.riskScore = Math.min(95, report.riskScore + addedRisk);
-  }
-  if (trackingInfo.notes.length > 0) {
-    report.signals = [...trackingInfo.notes, ...report.signals];
-  }
-  report.verdict = report.riskScore >= 60 ? "RISKY / HIGH RISK" : report.riskScore >= 25 ? "MODERATE RISK" : "SAFE";
-
-  applyVerdictStyle(report.riskScore);
-
-  const badgeStyle = report.verdict.includes("RISKY")
-    ? "bg-red-500/15 text-red-400 border-red-500/40"
-    : report.verdict.includes("MODERATE")
-    ? "bg-amber-500/15 text-amber-400 border-amber-500/40"
-    : "bg-emerald-500/15 text-emerald-400 border-emerald-500/40";
-
-  const ipText = report.dnsSummary.aRecords.length ? report.dnsSummary.aRecords.join(", ") : "None found";
-  const ageText = report.ageDays !== null ? `${report.ageDays} days (Reg: ${report.registrationDate})` : report.registrationDate;
-
-  const appSectionHtml = appInfo
-    ? `<div class="border-t border-gray-800 pt-2 mt-2 space-y-1 text-xs text-indigo-200">
-        <div><strong class="text-indigo-400">App Store:</strong> ${appInfo.store} • <strong class="text-indigo-400">Package ID:</strong> ${appInfo.packageId}</div>
-        <ul class="list-disc pl-4 text-gray-300 space-y-1 pt-1">
-          ${appInfo.concerns.map((c) => `<li>${c}</li>`).join("")}
-        </ul>
-      </div>`
-    : "";
-
-  const domainCardHtml = `
-    <div id="domainSafetyReportCard" class="bg-black/50 border border-gray-800 p-4 rounded-xl space-y-2 mb-3">
-      <div class="flex items-center justify-between gap-2 flex-wrap">
-        <span class="text-sm font-bold text-white">Link / Domain / App Report: ${report.domain}</span>
-        <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${badgeStyle}">${report.verdict} (${report.riskScore}/100)</span>
-      </div>
-      <div class="text-xs text-gray-300 space-y-1">
-        <div><strong class="text-gray-400">Domain Age:</strong> ${ageText}</div>
-        <div><strong class="text-gray-400">IPv4 (A) Records:</strong> ${ipText}</div>
-        <div><strong class="text-gray-400">Mail (MX) / SPF:</strong> ${report.dnsSummary.mxRecords.length > 0 ? "MX Active" : "No MX"} • ${report.dnsSummary.hasSpf ? "SPF Protected" : "No SPF"}</div>
-      </div>
-      <div class="text-xs font-semibold text-gray-200 pt-1">Key Signals:</div>
-      <ul class="text-xs text-gray-400 list-disc pl-4 space-y-1">
-        ${report.signals.map((s) => `<li>${s}</li>`).join("")}
-      </ul>
-      ${appSectionHtml}
-    </div>
-  `;
-
-  trapsListEl.insertAdjacentHTML("afterbegin", domainCardHtml);
-
-  const tldrListEl = document.getElementById("tldrList");
-  if (tldrListEl) {
-    tldrListEl.innerHTML = `<li><strong>Verdict (${report.riskScore}/100):</strong> ${report.verdict} — ${report.signals[0]}</li>`;
-  }
-
-  return report;
-}
-
-function analyzePolicyInDetail(rawText) {
-  const cleanText = rawText.replace(/\s+/g, " ").trim();
-  const lower = cleanText.toLowerCase();
-  const sentences = cleanText
-    .split(/(?<=[.!?])\s+/)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 8);
-
-  const negationRegex = /\b(do not|don't|does not|doesn't|never|no|not|without)\b[^.?!]{0,60}/i;
-  const isNegatedSentence = (sentence) => negationRegex.test(sentence);
-
-  const findRiskySnippet = (patterns) => {
-    const hit = sentences.find((s) => {
-      if (isNegatedSentence(s)) return false;
-      const l = s.toLowerCase();
-      return patterns.some((p) => l.includes(p));
-    });
-    if (!hit) return "";
-    return hit.length > 180 ? hit.slice(0, 177) + "..." : hit;
-  };
-
-  let riskPoints = 8;
-  let protectionCredits = 0;
-  let highRiskTriggers = 0;
-  const findings = [];
-  const protections = [];
-  const tldr = [];
-
-  const checks = [
-    {
-      title: "Cross-Platform / Third-Party / Ad Data Sharing",
-      severity: "High Risk",
-      isHighTrap: true,
-      patterns: [
-        "meta companies",
-        "family of companies",
-        "share information",
-        "share your personal information",
-        "share data",
-        "affiliates",
-        "third party",
-        "third parties",
-        "advertising networks",
-        "advertisers"
-      ],
-      points: 22,
-      userImpact: "Aapka personal ya usage data group companies, ad networks, partners, ya third parties ke saath share ho sakta hai.",
-      action: "Dekhein kaun si sharing zaroori hai aur kaun si settings se band ho sakti hai."
-    },
-    {
-      title: "Financial, KYC & Sensitive ID Collection",
-      severity: "High Risk",
-      isHighTrap: true,
-      patterns: ["aadhaar", "pan card", "bank account", "credit", "loan", "payment account", "transaction", "kyc"],
-      points: 24,
-      userImpact: "Sensitive financial ya identity/KYC details collect karne ka zikr hai.",
-      action: "Bina verified zaroorat ke Aadhaar, PAN, bank, ya financial details na dein."
-    },
-    {
-      title: "Sensitive Device Permissions & Location Tracking",
-      severity: "High Risk",
-      isHighTrap: true,
-      patterns: ["precise location", "camera", "microphone", "contacts", "indefinitely"],
-      points: 18,
-      userImpact: "Camera, microphone, contacts, precise location, ya indefinite data retention jaise high-sensitivity signals mile hain.",
-      action: "Permissions aur retention sharton ko dhyan se check karein."
-    },
-    {
-      title: "Basic Technical, IP & Cookie Signals",
-      severity: "Moderate",
-      isHighTrap: false,
-      patterns: ["browser type", "ip address", "cookies", "operating system", "hardware model", "general location"],
-      points: 10,
-      userImpact: "Basic technical details jaise browser, IP, ya cookies ka istemal service aur usage ke liye bataya gaya hai.",
-      action: "Cookie aur browser privacy settings apni zaroorat ke hisab se rakhein."
-    },
-    {
-      title: "Data Retention & Legal Compliance",
-      severity: "Moderate",
-      isHighTrap: false,
-      patterns: ["retain", "retention", "law enforcement", "legal obligations", "legal compliance"],
-      points: 9,
-      userImpact: "Zaroori records ya kanooni zaroorat ke hisab se data retain karne ka zikr hai.",
-      action: "Retention aur account deletion ki shartein dekhein."
-    },
-    {
-      title: "Policy Updates & Business Transfer",
-      severity: "Moderate",
-      isHighTrap: false,
-      patterns: ["merger", "acquisition", "business transfer", "amend", "update our privacy policy"],
-      points: 8,
-      userImpact: "Policy update ya business transfer/merger ke general niyam bataye gaye hain.",
-      action: "Bade policy changes aane par nazar rakhein."
-    }
-  ];
-
-  checks.forEach((c) => {
-    const hasActiveMatch = sentences.some((s) => {
-      if (isNegatedSentence(s)) return false;
-      const l = s.toLowerCase();
-      return c.patterns.some((p) => l.includes(p));
-    });
-
-    if (hasActiveMatch) {
-      riskPoints += c.points;
-      if (c.isHighTrap) highRiskTriggers += 1;
-      const snippet = findRiskySnippet(c.patterns);
-      findings.push({
-        title: c.title,
-        severity: c.severity,
-        evidence: snippet,
-        userImpact: c.userImpact,
-        action: c.action
-      });
-      tldr.push(`${c.title}: ${c.userImpact}`);
-    }
-  });
-
-  if (lower.includes("end-to-end encryption")) {
-    protectionCredits += 8;
-    protections.push("End-to-end encryption ka zikr mila.");
-  }
-  if (lower.includes("delete my account") || lower.includes("delete your account")) {
-    protectionCredits += 5;
-    protections.push("Account delete option ka zikr mila.");
-  }
-  if (lower.includes("clear your data") || lower.includes("settings")) {
-    protectionCredits += 3;
-    protections.push("Data/settings controls ka zikr mila.");
-  }
-
-  let finalScore = Math.max(5, Math.min(92, riskPoints - protectionCredits));
-
-  if (highRiskTriggers >= 2 && finalScore < 65) {
-    finalScore = 65;
-  } else if (highRiskTriggers === 0 && finalScore >= 60) {
-    finalScore = 45;
-  }
-
-  if (findings.length === 0) {
-    const safeScore = Math.max(5, Math.min(18, 12 - Math.floor(protectionCredits / 2)));
     return {
-      score: safeScore,
-      findings: [
-        {
-          title: "No High-Risk Clauses Detected",
-          severity: "Safe Signal",
-          evidence: cleanText.slice(0, 160),
-          userImpact: "Is policy text mein third-party data sale, financial/KYC trap, ya aggressive tracking ke red flags nahi mile.",
-          action: "Normal privacy habits aur app permissions check karte rahein."
-        }
-      ],
-      tldr: [
-        `Safe / Low Risk (${safeScore}/100): Is text mein koi khatarnak privacy ya financial trap nahi mila.`,
-        protections.length > 0 ? `Safeguards / Controls Mila: ${protections.join(" | ")}` : "User privacy protections positive dikh rahe hain."
-      ]
+      domain: cleanDomain,
+      verdict,
+      riskScore,
+      registrationDate: registrationDate || "Not available",
+      ageDays,
+      dnsSummary,
+      signals: signals.length ? signals : ["Healthy DNS setup and no obvious domain red flags detected."]
     };
   }
 
-  const label = finalScore >= 60 ? "High Risk" : finalScore >= 25 ? "Moderate" : "Safe";
-  const summaryHeader = `Policy Breakdown — Risk clauses se +${riskPoints - 8} aur safeguards se -${protectionCredits} ke baad final score ${finalScore}/100 (${label}).`;
-  const fullTldr = [summaryHeader, ...tldr];
-  if (protections.length > 0) {
-    fullTldr.push(`Safeguards / Controls Mila: ${protections.join(" | ")}`);
+  function extractAppPackageInfo(rawInput) {
+    const trimmed = rawInput.trim();
+    const lower = trimmed.toLowerCase();
+    if (!lower.includes("play.google.com") && !lower.includes("apps.apple.com")) {
+      return null;
+    }
+
+    let packageId = null;
+    try {
+      const urlObj = new URL(trimmed.startsWith("http") ? trimmed : "https://" + trimmed);
+      packageId = urlObj.searchParams.get("id");
+    } catch {
+      const match = trimmed.match(/[?&]id=([a-zA-Z0-9._-]+)/);
+      if (match) packageId = match[1];
+    }
+
+    const isPlayStore = lower.includes("play.google.com");
+    const concerns = [
+      "Subscription & Trial Terms: Review free trial duration, auto-renewal pricing, and cancellation rules before subscribing.",
+      "Permissions & SDKs: Check requested permissions (camera, location, contacts) and third-party SDK disclosures before installing."
+    ];
+    let extraAppRisk = 5;
+
+    if (!packageId) {
+      extraAppRisk += 15;
+      concerns.unshift("No clear package or app identifier was found in the store link — verify the URL carefully.");
+    } else if (packageId.split(".").length < 2) {
+      extraAppRisk += 15;
+      concerns.unshift(`Unusual app identifier ("${packageId}") — verify developer identity before installing.`);
+    }
+
+    return {
+      store: isPlayStore ? "Google Play Store" : "Apple App Store",
+      packageId: packageId || "Not detected in URL",
+      extraAppRisk,
+      concerns
+    };
   }
 
-  return {
-    score: finalScore,
-    findings,
-    tldr: fullTldr
-  };
-}
+  function inspectUrlTrackingParams(rawInput) {
+    const trimmed = rawInput.trim();
+    const notes = [];
+    let extraRisk = 0;
+
+    try {
+      const urlObj = new URL(trimmed.startsWith("http") ? trimmed : "https://" + trimmed);
+      const params = Array.from(urlObj.searchParams.keys()).map((k) => k.toLowerCase());
+      const adKeys = params.filter(
+        (k) =>
+          k.startsWith("utm_") ||
+          k === "gclid" ||
+          k === "gbraid" ||
+          k === "gad_source" ||
+          k === "fbclid"
+      );
+      const refKeys = params.filter(
+        (k) => k.includes("ref") || k.includes("source") || k.includes("btype")
+      );
+
+      if (adKeys.length > 0) {
+        extraRisk += 8;
+        notes.push(`Ad or Campaign Tracking Parameters (${adKeys.slice(0, 4).join(", ")}) — campaign or click tracking is present.`);
+      }
+      if (refKeys.length > 0) {
+        extraRisk += 6;
+        notes.push(`Referral or Source Parameters (${refKeys.slice(0, 4).join(", ")}) — link includes referral or source tracking tags.`);
+      }
+    } catch {}
+
+    return { extraRisk, notes };
+  }
+
+  async function renderDomainReportIntoScanner(rawInput) {
+    const trapsListEl = document.getElementById("trapsList");
+    if (!trapsListEl) return null;
+
+    const existingCard = document.getElementById("domainSafetyReportCard");
+    if (existingCard) existingCard.remove();
+
+    const appInfo = extractAppPackageInfo(rawInput);
+    const trackingInfo = inspectUrlTrackingParams(rawInput);
+    const report = await inspectDomainSafety(rawInput);
+    if (!report || report.error) return report;
+
+    const addedRisk = trackingInfo.extraRisk + (appInfo ? appInfo.extraAppRisk : 0);
+    if (addedRisk > 0) {
+      report.riskScore = Math.min(95, report.riskScore + addedRisk);
+    }
+    if (trackingInfo.notes.length > 0) {
+      report.signals = [...trackingInfo.notes, ...report.signals];
+    }
+    report.verdict = report.riskScore >= 60 ? "RISKY / HIGH RISK" : report.riskScore >= 25 ? "MODERATE RISK" : "SAFE";
+    applyVerdictStyle(report.riskScore);
+
+    const badgeStyle = report.verdict.includes("RISKY")
+      ? "bg-red-500/15 text-red-400 border-red-500/40"
+      : report.verdict.includes("MODERATE")
+      ? "bg-amber-500/15 text-amber-400 border-amber-500/40"
+      : "bg-emerald-500/15 text-emerald-400 border-emerald-500/40";
+
+    const ipText = report.dnsSummary.aRecords.length ? report.dnsSummary.aRecords.join(", ") : "None found";
+    const ageText = report.ageDays !== null ? `${report.ageDays} days (Registered: ${report.registrationDate})` : report.registrationDate;
+
+    const appSectionHtml = appInfo
+      ? `<div class="border-t border-gray-800 pt-2 mt-2 space-y-1 text-xs text-indigo-200">
+           <div><strong class="text-indigo-400">App Store:</strong> ${appInfo.store} • <strong class="text-indigo-400">Package ID:</strong> ${appInfo.packageId}</div>
+           <ul class="list-disc pl-4 text-gray-300 space-y-1 pt-1">
+             ${appInfo.concerns.map((c) => `<li>${c}</li>`).join("")}
+           </ul>
+         </div>`
+      : "";
+
+    const domainCardHtml = `
+      <div id="domainSafetyReportCard" class="bg-black/50 border border-gray-800 p-4 rounded-xl space-y-2 mb-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-sm font-bold text-white">Link / Domain / App Report: ${report.domain}</span>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${badgeStyle}">${report.verdict} (${report.riskScore}/100)</span>
+        </div>
+        <div class="text-xs text-gray-300 space-y-1">
+          <div><strong class="text-gray-400">Domain Age:</strong> ${ageText}</div>
+          <div><strong class="text-gray-400">IPv4 (A) Records:</strong> ${ipText}</div>
+          <div><strong class="text-gray-400">Mail (MX) / SPF:</strong> ${report.dnsSummary.mxRecords.length > 0 ? "MX Active" : "No MX"} • ${report.dnsSummary.hasSpf ? "SPF Protected" : "No SPF"}</div>
+        </div>
+        <div class="text-xs font-semibold text-gray-200 pt-1">Key Signals:</div>
+        <ul class="text-xs text-gray-400 list-disc pl-4 space-y-1">
+          ${report.signals.map((s) => `<li>${s}</li>`).join("")}
+        </ul>
+        ${appSectionHtml}
+      </div>
+    `;
+
+    trapsListEl.insertAdjacentHTML("afterbegin", domainCardHtml);
+
+    const tldrListEl = document.getElementById("tldrList");
+    if (tldrListEl) {
+      tldrListEl.innerHTML = `<li><strong>Verdict (${report.riskScore}/100):</strong> ${report.verdict} — ${report.signals[0]}</li>`;
+    }
+
+    return report;
+  }
+
+  function analyzePolicyInDetail(rawText) {
+    const cleanText = rawText.replace(/\s+/g, " ").trim();
+    const lower = cleanText.toLowerCase();
+    const sentences = cleanText
+      .split(/(?<=[.!?])\s+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 8);
+
+    const negationRegex = /\b(do not|don't|does not|doesn't|never|no|not|without)\b[^.?!]{0,60}/i;
+    const isNegatedSentence = (sentence) => negationRegex.test(sentence);
+
+    const findRiskySnippet = (patterns) => {
+      const hit = sentences.find((s) => {
+        if (isNegatedSentence(s)) return false;
+        const l = s.toLowerCase();
+        return patterns.some((p) => l.includes(p));
+      });
+      if (!hit) return "";
+      return hit.length > 180 ? hit.slice(0, 177) + "..." : hit;
+    };
+
+    let riskPoints = 8;
+    let protectionCredits = 0;
+    let highRiskTriggers = 0;
+    const findings = [];
+    const protections = [];
+    const tldr = [];
+
+    const checks = [
+      {
+        title: "Cross-Platform / Third-Party / Ad Data Sharing",
+        severity: "High Risk",
+        isHighTrap: true,
+        patterns: [
+          "meta companies",
+          "family of companies",
+          "share information",
+          "share your personal information",
+          "share data",
+          "affiliates",
+          "third party",
+          "third parties",
+          "advertising networks",
+          "advertisers"
+        ],
+        points: 22,
+        userImpact: "Personal or usage data may be shared with group companies, advertising networks, partners, or third parties.",
+        action: "Review which data sharing is required and which controls can be turned off in settings."
+      },
+      {
+        title: "Financial, KYC & Sensitive ID Collection",
+        severity: "High Risk",
+        isHighTrap: true,
+        patterns: ["aadhaar", "pan card", "bank account", "credit", "loan", "payment account", "transaction", "kyc"],
+        points: 24,
+        userImpact: "The text references collecting sensitive financial, payment, or identity/KYC details.",
+        action: "Avoid submitting Aadhaar, PAN, bank, or financial details unless strictly verified and necessary."
+      },
+      {
+        title: "Sensitive Device Permissions & Location Tracking",
+        severity: "High Risk",
+        isHighTrap: true,
+        patterns: ["precise location", "camera", "microphone", "contacts", "indefinitely"],
+        points: 18,
+        userImpact: "High-sensitivity signals involving camera, microphone, contacts, precise location, or indefinite retention were detected.",
+        action: "Review device permission prompts and retention terms carefully before proceeding."
+      },
+      {
+        title: "Basic Technical, IP & Cookie Signals",
+        severity: "Moderate",
+        isHighTrap: false,
+        patterns: ["browser type", "ip address", "cookies", "operating system", "hardware model", "general location"],
+        points: 10,
+        userImpact: "Routine technical details such as browser type, IP address, or cookies are used for service delivery and analytics.",
+        action: "Configure browser cookie and privacy settings according to your preference."
+      },
+      {
+        title: "Data Retention & Legal Compliance",
+        severity: "Moderate",
+        isHighTrap: false,
+        patterns: ["retain", "retention", "law enforcement", "legal obligations", "legal compliance"],
+        points: 9,
+        userImpact: "The policy describes retaining records or complying with legal and regulatory obligations.",
+        action: "Check data retention periods and account deletion rules."
+      },
+      {
+        title: "Policy Updates & Business Transfer",
+        severity: "Moderate",
+        isHighTrap: false,
+        patterns: ["merger", "acquisition", "business transfer", "amend", "update our privacy policy"],
+        points: 8,
+        userImpact: "Standard clauses regarding policy updates or business transfers during mergers or acquisitions are present.",
+        action: "Watch for material policy updates and review revised terms when published."
+      }
+    ];
+
+    checks.forEach((c) => {
+      const hasActiveMatch = sentences.some((s) => {
+        if (isNegatedSentence(s)) return false;
+        const l = s.toLowerCase();
+        return c.patterns.some((p) => l.includes(p));
+      });
+      if (hasActiveMatch) {
+        riskPoints += c.points;
+        if (c.isHighTrap) highRiskTriggers += 1;
+        const snippet = findRiskySnippet(c.patterns);
+        findings.push({
+          title: c.title,
+          severity: c.severity,
+          evidence: snippet,
+          userImpact: c.userImpact,
+          action: c.action
+        });
+        tldr.push(`${c.title}: ${c.userImpact}`);
+      }
+    });
+
+    if (lower.includes("end-to-end encryption")) {
+      protectionCredits += 8;
+      protections.push("End-to-end encryption mentioned.");
+    }
+    if (lower.includes("delete my account") || lower.includes("delete your account")) {
+      protectionCredits += 5;
+      protections.push("Account deletion option mentioned.");
+    }
+    if (lower.includes("clear your data") || lower.includes("settings")) {
+      protectionCredits += 3;
+      protections.push("Data or privacy settings controls mentioned.");
+    }
+
+    let finalScore = Math.max(5, Math.min(92, riskPoints - protectionCredits));
+    if (highRiskTriggers >= 2 && finalScore < 65) {
+      finalScore = 65;
+    } else if (highRiskTriggers === 0 && finalScore >= 60) {
+      finalScore = 45;
+    }
+
+    if (findings.length === 0) {
+      const safeScore = Math.max(5, Math.min(18, 12 - Math.floor(protectionCredits / 2)));
+      return {
+        score: safeScore,
+        findings: [
+          {
+            title: "No High-Risk Clauses Detected",
+            severity: "Safe Signal",
+            evidence: cleanText.slice(0, 160),
+            userImpact: "No third-party data sale, financial/KYC trap, or aggressive tracking red flags were detected in this text.",
+            action: "Maintain standard privacy habits and review app or site permissions periodically."
+          }
+        ],
+        tldr: [
+          `Safe / Low Risk (${safeScore}/100): No high-risk privacy or financial traps were found in this text.`,
+          protections.length > 0
+            ? `Safeguards & Controls Noted: ${protections.join(" | ")}`
+            : "User privacy protections appear favorable based on the provided text."
+        ]
+      };
+    }
+
+    const label = finalScore >= 60 ? "High Risk" : finalScore >= 25 ? "Moderate" : "Safe";
+    const summaryHeader = `Policy Breakdown — Final score is ${finalScore}/100 (${label}) after +${riskPoints - 8} from risk clauses and -${protectionCredits} from safeguards.`;
+    const fullTldr = [summaryHeader, ...tldr];
+    if (protections.length > 0) {
+      fullTldr.push(`Safeguards & Controls Noted: ${protections.join(" | ")}`);
+    }
+
+    return { score: finalScore, findings, tldr: fullTldr };
+  }
 </script>
 </body>
 </html>
