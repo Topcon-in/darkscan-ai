@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.darkscan_ai_8oxs.twa",
+        "sha256_cert_fingerprints": ["E8:C2:A6:AF:76:80:97:05:73:A8:48:C2:13:84:DD:90:8B:04:2B:EF:31:31:49:F5:D7:6E:9F:FC:65:92:EA:95"]
+      }
+    }]
