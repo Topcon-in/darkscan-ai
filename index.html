@@ -677,37 +677,37 @@
   }
 
   function inspectUrlTrackingParams(rawInput) {
-    const trimmed = rawInput.trim();
-    const notes = [];
-    let extraRisk = 0;
+  const trimmed = rawInput.trim();
+  const notes = [];
+  let extraRisk = 0;
 
-    try {
-      const urlObj = new URL(trimmed.startsWith("http") ? trimmed : "https://" + trimmed);
-      const params = Array.from(urlObj.searchParams.keys()).map((k) => k.toLowerCase());
-      const adKeys = params.filter(
-        (k) =>
-          k.startsWith("utm_") ||
-          k === "gclid" ||
-          k === "gbraid" ||
-          k === "gad_source" ||
-          k === "fbclid"
-      );
-      const refKeys = params.filter(
-        (k) => k.includes("ref") || k.includes("source") || k.includes("btype")
-      );
+  try {
+    const urlObj = new URL(trimmed.startsWith("http") ? trimmed : "https://" + trimmed);
+    const params = Array.from(urlObj.searchParams.keys()).map((k) => k.toLowerCase());
+    const adKeys = params.filter(
+      (k) =>
+        k.startsWith("utm_") ||
+        k === "gclid" ||
+        k === "gbraid" ||
+        k === "gad_source" ||
+        k === "fbclid"
+    );
+    const refKeys = params.filter(
+      (k) => k.includes("ref") || k.includes("source") || k.includes("btype")
+    );
 
-      if (adKeys.length > 0) {
-        extraRisk += 8;
-        notes.push(`Ad or Campaign Tracking Parameters (${adKeys.slice(0, 4).join(", ")}) — campaign or click tracking is present.`);
-      }
-      if (refKeys.length > 0) {
-        extraRisk += 6;
-        notes.push(`Referral or Source Parameters (${refKeys.slice(0, 4).join(", ")}) — link includes referral or source tracking tags.`);
-      }
-    } catch {}
+    if (adKeys.length > 0) {
+      extraRisk += 18;
+      notes.push(`Ad or Campaign Tracking Parameters (${adKeys.slice(0, 4).join(", ")}) — campaign or click tracking is present.`);
+    }
+    if (refKeys.length > 0) {
+      extraRisk += 14;
+      notes.push(`Referral or Source Parameters (${refKeys.slice(0, 4).join(", ")}) — link includes referral or source tracking tags.`);
+    }
+  } catch {}
 
-    return { extraRisk, notes };
-  }
+  return { extraRisk, notes };
+}
 
   async function renderDomainReportIntoScanner(rawInput) {
     const trapsListEl = document.getElementById("trapsList");
