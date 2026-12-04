@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     
     <!-- High-SEO Meta Tags for Global Reach & Product Hunt Launch -->
     <title>DarkScan.ai - Free Dark Pattern & Privacy Trap Detector for Websites & Apps</title>
@@ -34,6 +34,11 @@
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
+        html, body {
+      touch-action: pan-y;
+      overscroll-behavior-y: none;
+      -webkit-text-size-adjust: 100%;
+    }
         body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
         .glass-card { background: rgba(19, 21, 31, 0.85); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
         .glow-button { box-shadow: 0 0 30px rgba(79, 70, 229, 0.4); }
