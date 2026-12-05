@@ -1126,32 +1126,28 @@ const domainParts = cleanDomain.split(".");
     const INPUT_KEY = "ds_saved_input_v1";
 
     function saveScreen(screenName) {
-      try {
-        sessionStorage.setItem(SCREEN_KEY, screenName);
-        localStorage.setItem(SCREEN_KEY, screenName);
-      } catch (e) {}
-    }
+  try {
+    sessionStorage.setItem(SCREEN_KEY, "home");
+    localStorage.setItem(SCREEN_KEY, "home");
+  } catch (e) {}
+}
 
-    function readSavedScreen() {
-      try {
-        return sessionStorage.getItem(SCREEN_KEY) || localStorage.getItem(SCREEN_KEY) || "home";
-      } catch (e) {
-        return "home";
-      }
-    }
+function readSavedScreen() {
+  return "home";
+}
 
-    function hideAllScreens() {
-      if (homeScreen) homeScreen.style.display = "none";
-      if (scannerScreen) scannerScreen.style.display = "none";
-      if (howItWorksScreen) howItWorksScreen.style.display = "none";
-    }
+function hideAllScreens() {
+  if (homeScreen) homeScreen.style.display = "none";
+  if (scannerScreen) scannerScreen.style.display = "none";
+  if (howItWorksScreen) howItWorksScreen.style.display = "none";
+}
 
-    function openHomeView() {
-      hideAllScreens();
-      if (homeScreen) homeScreen.style.display = "block";
-      saveScreen("home");
-      window.scrollTo({ top: 0, behavior: "auto" });
-    }
+function openHomeView() {
+  hideAllScreens();
+  if (homeScreen) homeScreen.style.display = "block";
+  saveScreen("home");
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
 
     function openScannerView(targetSelector) {
       hideAllScreens();
@@ -1233,13 +1229,7 @@ const domainParts = cleanDomain.split(".");
           window.runAnalysis();
         }, 80);
       }
-    } else if (initialScreen === "guide") {
-      hideAllScreens();
-      if (howItWorksScreen) howItWorksScreen.style.display = "block";
-    } else {
-      hideAllScreens();
-      if (homeScreen) homeScreen.style.display = "block";
-    }
+   openHomeView();
   })();
 </script>
 <script>
