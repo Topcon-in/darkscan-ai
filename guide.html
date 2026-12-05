@@ -4,32 +4,108 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SEO Guide — DarkScan.ai</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: { darkbg: '#090a0f', cardbg: '#13151f', accent: '#4f46e5', accentglow: '#6366f1' }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #090b10; color: #f3f4f6; line-height: 1.6; }
-    .wrap { max-width: 760px; margin: 0 auto; padding: 24px 18px 60px; }
-    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-    a.btn { color: #e5e7eb; text-decoration: none; border: 1px solid rgba(255,255,255,0.16); padding: 8px 14px; border-radius: 10px; font-size: 14px; }
-    .card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 22px; }
-    h1 { margin: 0 0 10px; font-size: 26px; }
-    h2 { margin: 20px 0 6px; font-size: 18px; color: #fff; }
-    p { color: #cbd5e1; margin: 0 0 12px; }
+    body { font-family: 'Inter', sans-serif; }
+    .glass-card { background: rgba(19, 21, 31, 0.85); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <div class="top">
-      <a class="btn" href="index.html">&larr; Home</a>
-      <span style="color:#9ca3af;font-size:14px;">DarkScan.ai</span>
-    </div>
-    <div class="card">
-      <h1>Privacy &amp; Dark Pattern Guide</h1>
-      <h2>1. Auto-Renewal &amp; Hidden Charges</h2>
-      <p>Watch for free trials that convert automatically into paid subscriptions without clear cancellation steps.</p>
-      <h2>2. Broad Data Sharing</h2>
-      <p>Be cautious when policies allow broad sharing with third-party advertisers, analytics brokers, or affiliates.</p>
-      <h2>3. New or Lookalike Domains</h2>
-      <p>Newly registered domains or slightly misspelled brand URLs deserve extra caution before entering login or payment info.</p>
-    </div>
-  </div>
+<body class="bg-darkbg text-gray-100 min-h-screen flex flex-col justify-between selection:bg-indigo-600 selection:text-white">
+  <header class="w-full border-b border-gray-800/80 py-4 px-6 md:px-12 flex justify-between items-center glass-card sticky top-0 z-50">
+    <a href="index.html" class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center font-extrabold text-xl shadow-lg shadow-indigo-500/30">🛡️</div>
+      <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-gray-200 to-indigo-400 bg-clip-text text-transparent">
+        DarkScan<span class="text-indigo-500">.ai</span>
+      </span>
+    </a>
+    <nav class="flex items-center space-x-4 text-xs sm:text-sm font-medium text-gray-300">
+      <a href="index.html" class="hover:text-indigo-400 transition-colors">Home</a>
+      <a href="about.html" class="hover:text-indigo-400 transition-colors">About</a>
+      <a href="privacy.html" class="hover:text-indigo-400 transition-colors">Privacy</a>
+      <a href="faq.html" class="hover:text-indigo-400 transition-colors">FAQ</a>
+    </nav>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-10 md:py-14 flex-grow w-full">
+    <section id="guide" class="glass-card rounded-3xl p-8 md:p-12 space-y-8 text-gray-300">
+      <div class="space-y-3 border-b border-gray-800 pb-6">
+        <span class="text-xs font-bold text-indigo-400 uppercase tracking-widest">Complete Playbook &amp; SEO Guide</span>
+        <h1 class="text-3xl md:text-4xl font-extrabold text-white">The Complete Guide to Dark Patterns, Privacy Risks &amp; Organic Search Growth</h1>
+        <p class="text-sm md:text-base text-gray-400 leading-relaxed">
+          A detailed guide covering deceptive UX flows across web and mobile apps, privacy policy red flags, and practical SEO fundamentals for building discoverable, trustworthy digital products.
+        </p>
+      </div>
+
+      <div class="space-y-7 text-sm md:text-base leading-relaxed text-gray-300">
+        <div>
+          <h2 class="text-xl font-bold text-white mb-2">1. Understanding Deceptive UX &amp; Dark Patterns</h2>
+          <p>
+            Deceptive design patterns steer users into actions they might not take if choices were presented clearly and neutrally. On websites, common examples include urgency countdown timers, pre-selected add-ons or subscriptions, confusing double-negative wording on opt-out toggles, and burying cancellation rules deep inside terms pages.
+          </p>
+          <p class="mt-3">
+            In mobile apps, deceptive flows often appear during onboarding, permission prompts, or subscription screens—such as requesting broad access to contacts, location, camera, or storage without clear explanation, hiding close buttons, or making account and data deletion difficult to find.
+          </p>
+        </div>
+
+        <figure class="bg-black/40 border border-gray-800 rounded-2xl p-4 space-y-3">
+          <img src="https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcQ7NkzpZRJ5AunndWSAg4MKFv8MhK6TgSykrTKbVM5M0X5h2sFG79qlz1uIfCIDiECdXYGUD1ISAdxma9U" alt="Search engine optimization diagram showing content, analysis, traffic, and ranking" class="w-full max-h-72 object-contain rounded-xl bg-black/50 p-3 mx-auto" loading="lazy" />
+          <figcaption class="text-xs text-gray-400 text-center">
+            Figure 2: How clear content structure, ongoing analysis, and user trust support sustainable search traffic and ranking.
+          </figcaption>
+        </figure>
+
+        <div>
+          <h2 class="text-xl font-bold text-white mb-2">2. What to Look For in Any Privacy Policy or Terms Page</h2>
+          <p>
+            A strong privacy policy tells users plainly what is collected, why it is collected, who receives it, and how users can control or delete their data. Watch out for these recurring warning signs:
+          </p>
+          <ul class="list-disc pl-6 space-y-2.5 mt-3 text-gray-300">
+            <li><strong>Overbroad Sharing &amp; Ad Targeting:</strong> Vague phrases allowing data sharing with affiliates, partners, or advertising networks without clear user controls.</li>
+            <li><strong>Open-Ended Retention:</strong> Language allowing indefinite storage or unclear retention timelines after an account becomes inactive.</li>
+            <li><strong>Unilateral Terms &amp; Asset Transfers:</strong> Clauses allowing sudden rule updates or transfer of user records during mergers or business sales with minimal notice.</li>
+            <li><strong>Disproportionate Sensitive Data Requests:</strong> Asking for government IDs, financial details, or sensitive permissions when the core service does not clearly require them.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="text-xl font-bold text-white mb-2">3. Step-by-Step Habit Checklist for Safer Browsing &amp; App Installs</h2>
+          <ul class="list-disc pl-6 space-y-2.5 mt-3 text-gray-300">
+            <li><strong>Audit Trials &amp; Billing Before Paying:</strong> Check trial length, renewal price, billing frequency, and how to cancel before entering card or UPI/wallet details.</li>
+            <li><strong>Keep Permissions Minimal:</strong> Start with only required permissions, and review app permissions in your device settings after installation.</li>
+            <li><strong>Verify Domains &amp; Links:</strong> Double-check spelling on domains, avoid rushing on urgent pop-ups or lookalike links, and inspect unfamiliar sites before sharing personal data.</li>
+            <li><strong>Publish Clear Legal &amp; Support Pages:</strong> If you run a website or app yourself, keep a dedicated, easy-to-read Privacy Policy and contact path accessible from every page.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="text-xl font-bold text-white mb-2">4. Practical SEO Architecture for Modern Web Apps</h2>
+          <p>
+            Search visibility grows strongest when a page genuinely satisfies what a visitor is searching for and presents that answer with clean structure:
+          </p>
+          <ul class="list-disc pl-6 space-y-2.5 mt-3 text-gray-300">
+            <li><strong>Search Intent &amp; Topic Coverage:</strong> Structure pages around real questions—such as how to spot dark patterns, evaluate privacy policies, or check suspicious links—using clear H1, H2, and H3 hierarchy.</li>
+            <li><strong>Accurate Titles, Meta Tags &amp; Navigation:</strong> Write specific titles and meta descriptions that match page content, and keep navigation links working across both main pages and standalone routes like <code>privacy.html</code>.</li>
+            <li><strong>Performance, Mobile Ergonomics &amp; Trust:</strong> Fast rendering, clean contrast, responsive layouts on mobile screens, and transparent disclosures reduce bounce rates and build long-term credibility.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full border-t border-gray-800/80 py-8 px-6 glass-card mt-12 text-center text-xs text-gray-500 space-y-2">
+    <p class="font-bold text-gray-300">DarkScan.ai — Built for Privacy, Transparency &amp; Consumer Rights.</p>
+    <p class="text-indigo-400 font-semibold mt-2">Disclaimer: This tool is created strictly for educational, informational, and research purposes only.</p>
+  </footer>
 </body>
 </html>
