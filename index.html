@@ -13,6 +13,19 @@
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#13151f">
     <link rel="icon" type="image/png" href="/icon-193.png">
+    <script>
+  (function () {
+    try {
+      var now = new Date();
+      var today = now.getFullYear() + '-' +
+        String(now.getMonth() + 1).padStart(2, '0') + '-' +
+        String(now.getDate()).padStart(2, '0');
+      if (localStorage.getItem('ds_splash_day_v1') === today) {
+        document.documentElement.classList.add('ds-hide-splash-today');
+      }
+    } catch (e) {}
+  })();
+</script>
 
 <!-- Tailwind CSS for Modern Styling -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -58,6 +71,13 @@
 #ds-splash-screen.ds-splash-hide {
   display: none !important;
 }      
+ html.ds-hide-splash-today #ds-splash-screen,
+html.ds-hide-splash-today #ds-splash-screen *,
+#ds-splash-screen.ds-splash-hide,
+#ds-splash-screen.ds-splash-hide * {
+  display: none !important;
+  animation: none !important;
+}       
 .ds-splash-logo {
   width: 72px;
   height: 72px;
@@ -1244,13 +1264,16 @@ const domainParts = cleanDomain.split(".");
       String(now.getDate()).padStart(2, '0');
 
     const storageKey = 'ds_splash_day_v1';
-    let lastShownDay = '';
+    let alreadyToday = document.documentElement.classList.contains('ds-hide-splash-today');
 
     try {
-      lastShownDay = localStorage.getItem(storageKey) || '';
+      if (!alreadyToday && localStorage.getItem(storageKey) === todayKey) {
+        alreadyToday = true;
+      }
     } catch (e) {}
 
-    if (lastShownDay === todayKey) {
+    if (alreadyToday) {
+      document.documentElement.classList.add('ds-hide-splash-today');
       splash.classList.add('ds-splash-hide');
       return;
     }
