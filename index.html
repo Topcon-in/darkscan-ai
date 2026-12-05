@@ -1236,20 +1236,27 @@ const domainParts = cleanDomain.split(".");
   (function () {
     const splash = document.getElementById('ds-splash-screen');
     if (!splash) return;
-    const key = 'ds_splash_shown_v1';
-    let alreadyShown = false;
+
+    const now = new Date();
+    const todayKey =
+      now.getFullYear() + '-' +
+      String(now.getMonth() + 1).padStart(2, '0') + '-' +
+      String(now.getDate()).padStart(2, '0');
+
+    const storageKey = 'ds_splash_day_v1';
+    let lastShownDay = '';
+
     try {
-      alreadyShown = sessionStorage.getItem(key) === '1' || localStorage.getItem(key) === '1';
+      lastShownDay = localStorage.getItem(storageKey) || '';
     } catch (e) {}
 
-    if (alreadyShown) {
+    if (lastShownDay === todayKey) {
       splash.classList.add('ds-splash-hide');
       return;
     }
 
     try {
-      sessionStorage.setItem(key, '1');
-      localStorage.setItem(key, '1');
+      localStorage.setItem(storageKey, todayKey);
     } catch (e) {}
 
     setTimeout(() => {
