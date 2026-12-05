@@ -45,7 +45,7 @@
         .glass-card { background: rgba(19, 21, 31, 0.85); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
         .glow-button { box-shadow: 0 0 30px rgba(79, 70, 229, 0.4); }
         .glow-button:hover { box-shadow: 0 0 40px rgba(79, 70, 229, 0.7); }
-        #ds-splash-screen {
+  #ds-splash-screen {
   position: fixed;
   inset: 0;
   z-index: 9999;
@@ -56,8 +56,8 @@
   background: #090a0f;
 }
 #ds-splash-screen.ds-splash-hide {
-  display: none;
-}
+  display: none !important;
+}      
 .ds-splash-logo {
   width: 72px;
   height: 72px;
@@ -1237,13 +1237,21 @@ const domainParts = cleanDomain.split(".");
     const splash = document.getElementById('ds-splash-screen');
     if (!splash) return;
     const key = 'ds_splash_shown_v1';
+    let alreadyShown = false;
     try {
-      if (sessionStorage.getItem(key) === '1') {
-        splash.classList.add('ds-splash-hide');
-        return;
-      }
-      sessionStorage.setItem(key, '1');
+      alreadyShown = sessionStorage.getItem(key) === '1' || localStorage.getItem(key) === '1';
     } catch (e) {}
+
+    if (alreadyShown) {
+      splash.classList.add('ds-splash-hide');
+      return;
+    }
+
+    try {
+      sessionStorage.setItem(key, '1');
+      localStorage.setItem(key, '1');
+    } catch (e) {}
+
     setTimeout(() => {
       splash.classList.add('ds-splash-hide');
     }, 3000);
