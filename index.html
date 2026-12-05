@@ -1220,17 +1220,8 @@ function openHomeView() {
       });
     });
 
-    const initialScreen = readSavedScreen();
-    if (initialScreen === "scanner") {
-      hideAllScreens();
-      if (scannerScreen) scannerScreen.style.display = "block";
-      if (targetInput && targetInput.value.trim() && resultsContainer && typeof window.runAnalysis === "function") {
-        setTimeout(() => {
-          window.runAnalysis();
-        }, 80);
-      }
    openHomeView();
-  })();
+})();
 </script>
 <script>
   (function () {
