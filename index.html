@@ -54,12 +54,9 @@
   align-items: center;
   justify-content: center;
   background: #090a0f;
-  contain: strict;
-  pointer-events: auto;
 }
 #ds-splash-screen.ds-splash-hide {
   display: none;
-  pointer-events: none;
 }
 .ds-splash-logo {
   width: 72px;
@@ -72,9 +69,7 @@
   border: 1px solid rgba(129, 140, 248, 0.35);
   font-size: 36px;
   line-height: 1;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  will-change: transform, opacity;
+  transform: translateZ(0);
   animation: dsLogo3s 3s linear forwards;
 }
 .ds-splash-label {
@@ -83,15 +78,13 @@
   font-weight: 700;
   letter-spacing: 0.02em;
   color: #e5e7eb;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  will-change: transform, opacity;
+  transform: translateZ(0);
   animation: dsLabel3s 3s linear forwards;
 }
 @keyframes dsLogo3s {
   0% {
     opacity: 0;
-    transform: translate3d(0, 6px, 0) scale(0.9);
+    transform: translate3d(0, 6px, 0) scale(0.92);
   }
   15% {
     opacity: 1;
@@ -1255,6 +1248,6 @@ const domainParts = cleanDomain.split(".");
       splash.classList.add('ds-splash-hide');
     }, 3000);
   })();
-</script>  
+</script>
 </body>
 </html>
