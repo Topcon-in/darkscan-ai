@@ -17,6 +17,18 @@
       backdrop-filter: blur(12px);
       border: 1px solid rgba(75, 85, 99, 0.35);
     }
+    @media (max-width: 767px) {
+  html, body {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
