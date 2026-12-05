@@ -1111,12 +1111,31 @@ const domainParts = cleanDomain.split(".");
     const homeScreen = document.getElementById("ds-home-screen");
     const scannerScreen = document.getElementById("ds-scanner-screen");
     const howItWorksScreen = document.getElementById("ds-how-it-works-screen");
-
     const openScannerBtn = document.getElementById("dsOpenScannerBtn");
     const scrollTipsBtn = document.getElementById("dsScrollTipsBtn");
     const backHomeBtn = document.getElementById("dsBackHomeBtn");
     const backFromGuideBtn = document.getElementById("dsBackFromGuideBtn");
     const guideOpenScannerBtn = document.getElementById("dsGuideOpenScannerBtn");
+    const targetInput = document.getElementById("targetInput");
+    const resultsContainer = document.getElementById("resultsContainer");
+
+    const SCREEN_KEY = "ds_active_screen_v1";
+    const INPUT_KEY = "ds_saved_input_v1";
+
+    function saveScreen(screenName) {
+      try {
+        sessionStorage.setItem(SCREEN_KEY, screenName);
+        localStorage.setItem(SCREEN_KEY, screenName);
+      } catch (e) {}
+    }
+
+    function readSavedScreen() {
+      try {
+        return sessionStorage.getItem(SCREEN_KEY) || localStorage.getItem(SCREEN_KEY) || "home";
+      } catch (e) {
+        return "home";
+      }
+    }
 
     function hideAllScreens() {
       if (homeScreen) homeScreen.style.display = "none";
@@ -1127,29 +1146,31 @@ const domainParts = cleanDomain.split(".");
     function openHomeView() {
       hideAllScreens();
       if (homeScreen) homeScreen.style.display = "block";
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      saveScreen("home");
+      window.scrollTo({ top: 0, behavior: "auto" });
     }
 
     function openScannerView(targetSelector) {
       hideAllScreens();
       if (scannerScreen) scannerScreen.style.display = "block";
-
+      saveScreen("scanner");
       if (targetSelector) {
         const el = document.querySelector(targetSelector);
         if (el) {
           setTimeout(() => {
-            el.scrollIntoView({ behavior: "smooth" });
-          }, 50);
+            el.scrollIntoView({ behavior: "auto" });
+          }, 30);
           return;
         }
       }
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "auto" });
     }
 
     function openHowItWorksView() {
       hideAllScreens();
       if (howItWorksScreen) howItWorksScreen.style.display = "block";
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      saveScreen("guide");
+      window.scrollTo({ top: 0, behavior: "auto" });
     }
 
     if (openScannerBtn) {
@@ -1172,6 +1193,23 @@ const domainParts = cleanDomain.split(".");
       });
     }
 
+    if (targetInput) {
+      try {
+        const savedText = sessionStorage.getItem(INPUT_KEY) || localStorage.getItem(INPUT_KEY);
+        if (savedText && !targetInput.value) {
+          targetInput.value = savedText;
+        }
+      } catch (e) {}
+
+      targetInput.addEventListener("input", function () {
+        try {
+          const val = targetInput.value;
+          sessionStorage.setItem(INPUT_KEY, val);
+          localStorage.setItem(INPUT_KEY, val);
+        } catch (e) {}
+      });
+    }
+
     document.querySelectorAll('a[href^="#"]').forEach((link) => {
       link.addEventListener("click", function (e) {
         const href = this.getAttribute("href");
@@ -1182,6 +1220,23 @@ const domainParts = cleanDomain.split(".");
         }
       });
     });
+
+    const initialScreen = readSavedScreen();
+    if (initialScreen === "scanner") {
+      hideAllScreens();
+      if (scannerScreen) scannerScreen.style.display = "block";
+      if (targetInput && targetInput.value.trim() && resultsContainer && typeof window.runAnalysis === "function") {
+        setTimeout(() => {
+          window.runAnalysis();
+        }, 80);
+      }
+    } else if (initialScreen === "guide") {
+      hideAllScreens();
+      if (howItWorksScreen) howItWorksScreen.style.display = "block";
+    } else {
+      hideAllScreens();
+      if (homeScreen) homeScreen.style.display = "block";
+    }
   })();
 </script>
 <script>
