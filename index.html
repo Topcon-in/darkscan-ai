@@ -34,6 +34,7 @@
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
+        
         html, body {
       touch-action: pan-y;
       overscroll-behavior-y: none;
@@ -44,6 +45,145 @@
         .glow-button { box-shadow: 0 0 30px rgba(79, 70, 229, 0.4); }
         .glow-button:hover { box-shadow: 0 0 40px rgba(79, 70, 229, 0.7); }
     </style>
+    <style id="ds-screen-styles">
+  #ds-home-screen {
+    max-width: 820px;
+    margin: 24px auto;
+    padding: 0 16px 32px;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .ds-hero-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .ds-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #374151;
+    background: #f3f4f6;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .ds-hero-title {
+    margin: 0 0 8px;
+    font-size: 26px;
+    line-height: 1.25;
+    color: #111827;
+  }
+
+  .ds-hero-desc {
+    margin: 0 0 18px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: #4b5563;
+  }
+
+  .ds-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .ds-btn-primary {
+    padding: 11px 18px;
+    border-radius: 10px;
+    border: none;
+    background: #111827;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .ds-btn-secondary {
+    padding: 11px 16px;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    background: #f9fafb;
+    color: #111827;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .ds-features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .ds-feature-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .ds-feature-card h2 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    color: #111827;
+  }
+
+  .ds-feature-card p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #4b5563;
+  }
+
+  .ds-tips-box {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+
+  .ds-tips-box h2 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    color: #111827;
+  }
+
+  .ds-tips-box ul {
+    margin: 0;
+    padding-left: 18px;
+    color: #374151;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .ds-scanner-topbar {
+    max-width: 820px;
+    margin: 16px auto 12px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .ds-scanner-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #4b5563;
+  }
+
+  #ds-scanner-screen {
+    display: none;
+  }
+</style>
 </head>
 <body class="bg-darkbg text-gray-100 min-h-screen flex flex-col justify-between selection:bg-indigo-600 selection:text-white">
 
@@ -69,6 +209,59 @@
     <!-- Main Container -->
     <main class="max-w-4xl mx-auto px-4 py-12 md:py-16 flex-grow w-full space-y-16">
         <!-- Hero Section -->
+        <!-- SCREEN 1: HOME -->
+<section id="ds-home-screen" aria-label="Home">
+  <div class="ds-hero-card">
+    <span class="ds-badge">DarkScan.ai</span>
+    <h1 class="ds-hero-title">Check links &amp; privacy policies before you trust them</h1>
+    <p class="ds-hero-desc">
+      Spot risky data clauses, unclear sharing terms, or suspicious links in seconds.
+    </p>
+    <div class="ds-btn-row">
+      <button type="button" id="dsOpenScannerBtn" class="ds-btn-primary">
+        Explore Scanner
+      </button>
+      <button type="button" id="dsScrollTipsBtn" class="ds-btn-secondary">
+        Quick Tips
+      </button>
+    </div>
+  </div>
+
+  <div class="ds-features-grid">
+    <div class="ds-feature-card">
+      <h2>Domain &amp; Link Check</h2>
+      <p>Inspect a URL or domain to spot common red flags before opening or sharing.</p>
+    </div>
+    <div class="ds-feature-card">
+      <h2>Policy Clause Scan</h2>
+      <p>Paste privacy policy text to check for broad collection or sharing terms.</p>
+    </div>
+    <div class="ds-feature-card">
+      <h2>Quick &amp; Straightforward</h2>
+      <p>Open the scanner directly and review results in one place.</p>
+    </div>
+  </div>
+
+  <div id="dsTipsSection" class="ds-tips-box">
+    <h2>What to watch out for</h2>
+    <ul>
+      <li>Broad or vague data sharing with third parties without clear purpose.</li>
+      <li>Unclear data retention rules or difficult account/data deletion options.</li>
+      <li>Lookalike domains or sudden prompts pushing urgent action.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- SCREEN 2: SCANNER -->
+<section id="ds-scanner-screen" aria-label="Scanner">
+  <div class="ds-scanner-topbar">
+    <button type="button" id="dsBackHomeBtn" class="ds-btn-secondary">
+      &larr; Home
+    </button>
+    <span class="ds-scanner-label">DarkScan.ai Scanner</span>
+  </div>
+
+  <div id="ds-existing-scanner-slot">
         <section id="scanner" class="text-center space-y-6 pt-4">
             <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs font-semibold">
                 <span>✨ Universal Websites & Mobile Apps Privacy Inspector</span>
@@ -967,5 +1160,41 @@ const domainParts = cleanDomain.split(".");
       });
     }
   </script>
+    <script id="ds-screen-switcher">
+  (function () {
+    const homeScreen = document.getElementById("ds-home-screen");
+    const scannerScreen = document.getElementById("ds-scanner-screen");
+    const openScannerBtn = document.getElementById("dsOpenScannerBtn");
+    const backHomeBtn = document.getElementById("dsBackHomeBtn");
+    const scrollTipsBtn = document.getElementById("dsScrollTipsBtn");
+    const tipsSection = document.getElementById("dsTipsSection");
+
+    function openScannerView() {
+      if (homeScreen) homeScreen.style.display = "none";
+      if (scannerScreen) scannerScreen.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openHomeView() {
+      if (scannerScreen) scannerScreen.style.display = "none";
+      if (homeScreen) homeScreen.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    if (openScannerBtn) {
+      openScannerBtn.addEventListener("click", openScannerView);
+    }
+
+    if (backHomeBtn) {
+      backHomeBtn.addEventListener("click", openHomeView);
+    }
+
+    if (scrollTipsBtn && tipsSection) {
+      scrollTipsBtn.addEventListener("click", function () {
+        tipsSection.scrollIntoView({ behavior: "smooth" });
+      });
+    }
+  })();
+</script>
 </body>
 </html>
