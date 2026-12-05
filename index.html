@@ -219,6 +219,32 @@
   color: #c7d2fe;
   margin-bottom: 18px;
 }
+        .ds-mobile-quick-links {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .ds-mobile-quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px 16px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .ds-mobile-quick-links a {
+    color: #9ca3af;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .ds-mobile-quick-links a:hover,
+  .ds-mobile-quick-links a:active {
+    color: #a5b4fc;
+  }
+}
 </style>
 </head>
 <body class="bg-darkbg text-gray-100 min-h-screen flex flex-col justify-between selection:bg-indigo-600 selection:text-white">
@@ -410,6 +436,12 @@
     <footer class="w-full border-t border-gray-800/80 py-8 px-6 glass-card mt-16 text-center text-xs text-gray-500 space-y-2">
         <p class="font-bold text-gray-300">DarkScan.ai — Built for Privacy, Transparency & Consumer Rights.</p>
         <p class="text-indigo-400 font-semibold mt-2">Disclaimer: This tool is created strictly for educational, informational, and research purposes only.</p>
+        <div class="ds-mobile-quick-links" aria-label="Quick Links">
+  <a href="about.html">About</a>
+  <a href="privacy.html">Privacy Policy</a>
+  <a href="guide.html">SEO Guide</a>
+  <a href="faq.html">FAQ</a>
+</div>
     </footer>
 <!-- Final Deep Heuristic & Realistic Scanner Engine -->
 <script>
