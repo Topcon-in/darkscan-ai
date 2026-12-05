@@ -54,13 +54,11 @@
   align-items: center;
   justify-content: center;
   background: #090a0f;
-  opacity: 1;
-  transition: opacity 350ms ease-out, visibility 350ms ease-out;
+  contain: strict;
   pointer-events: auto;
 }
 #ds-splash-screen.ds-splash-hide {
-  opacity: 0;
-  visibility: hidden;
+  display: none;
   pointer-events: none;
 }
 .ds-splash-logo {
@@ -74,8 +72,10 @@
   border: 1px solid rgba(129, 140, 248, 0.35);
   font-size: 36px;
   line-height: 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   will-change: transform, opacity;
-  animation: dsLogo3s 3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: dsLogo3s 3s linear forwards;
 }
 .ds-splash-label {
   margin-top: 12px;
@@ -83,40 +83,41 @@
   font-weight: 700;
   letter-spacing: 0.02em;
   color: #e5e7eb;
-  opacity: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   will-change: transform, opacity;
-  animation: dsLabel3s 3s ease-out forwards;
+  animation: dsLabel3s 3s linear forwards;
 }
 @keyframes dsLogo3s {
   0% {
     opacity: 0;
-    transform: translate3d(0, 8px, 0) scale(0.86);
+    transform: translate3d(0, 6px, 0) scale(0.9);
   }
-  20% {
+  15% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
   }
-  78% {
+  85% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1.04);
+    transform: translate3d(0, 0, 0) scale(1.03);
   }
   100% {
     opacity: 0;
-    transform: translate3d(0, -4px, 0) scale(0.96);
+    transform: translate3d(0, 0, 0) scale(0.98);
   }
 }
 @keyframes dsLabel3s {
-  0%, 18% {
+  0%, 15% {
     opacity: 0;
-    transform: translate3d(0, 6px, 0);
+    transform: translate3d(0, 4px, 0);
   }
-  35%, 78% {
-    opacity: 0.9;
+  28%, 85% {
+    opacity: 0.92;
     transform: translate3d(0, 0, 0);
   }
   100% {
     opacity: 0;
-    transform: translate3d(0, -4px, 0);
+    transform: translate3d(0, 0, 0);
   }
 }
     </style>
@@ -1183,15 +1184,12 @@ const domainParts = cleanDomain.split(".");
     });
   })();
 </script>
-    <script>
+   <script>
   (function () {
     const splash = document.getElementById('ds-splash-screen');
     if (!splash) return;
     setTimeout(() => {
       splash.classList.add('ds-splash-hide');
-      setTimeout(() => {
-        if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
-      }, 380);
     }, 3000);
   })();
 </script>
