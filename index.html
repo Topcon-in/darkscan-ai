@@ -1184,14 +1184,22 @@ const domainParts = cleanDomain.split(".");
     });
   })();
 </script>
-   <script>
+<script>
   (function () {
     const splash = document.getElementById('ds-splash-screen');
     if (!splash) return;
+    const key = 'ds_splash_shown_v1';
+    try {
+      if (sessionStorage.getItem(key) === '1') {
+        splash.classList.add('ds-splash-hide');
+        return;
+      }
+      sessionStorage.setItem(key, '1');
+    } catch (e) {}
     setTimeout(() => {
       splash.classList.add('ds-splash-hide');
     }, 3000);
   })();
-</script>
+</script>  
 </body>
 </html>
