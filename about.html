@@ -3,28 +3,120 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>About — DarkScan.ai</title>
+  <title>About DarkScan.ai — Understanding Digital Risk Before You Commit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: { darkbg: '#090a0f', cardbg: '#13151f', accent: '#4f46e5', accentglow: '#6366f1' }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #090b10; color: #f3f4f6; line-height: 1.6; }
-    .wrap { max-width: 760px; margin: 0 auto; padding: 24px 18px 60px; }
-    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-    a.btn { color: #e5e7eb; text-decoration: none; border: 1px solid rgba(255,255,255,0.16); padding: 8px 14px; border-radius: 10px; font-size: 14px; }
-    .card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 22px; }
-    h1 { margin: 0 0 10px; font-size: 26px; }
-    p { color: #cbd5e1; margin: 0 0 14px; }
+    body { font-family: 'Inter', sans-serif; }
+    .glass-card { background: rgba(19, 21, 31, 0.85); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <div class="top">
-      <a class="btn" href="index.html">&larr; Home</a>
-      <span style="color:#9ca3af;font-size:14px;">DarkScan.ai</span>
-    </div>
-    <div class="card">
-      <h1>About DarkScan.ai</h1>
-      <p>DarkScan.ai helps users check links, app store URLs, and privacy policies for dark patterns and potential data risks before trusting a service.</p>
-      <p>Results are meant for quick awareness and educational guidance—always review official terms carefully before sharing personal or financial details.</p>
-    </div>
-  </div>
+<body class="bg-darkbg text-gray-100 min-h-screen flex flex-col justify-between selection:bg-indigo-600 selection:text-white">
+  <header class="w-full border-b border-gray-800/80 py-4 px-6 md:px-12 flex justify-between items-center glass-card sticky top-0 z-50">
+    <a href="index.html" class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center font-extrabold text-xl shadow-lg shadow-indigo-500/30">🛡️</div>
+      <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-gray-200 to-indigo-400 bg-clip-text text-transparent">
+        DarkScan<span class="text-indigo-500">.ai</span>
+      </span>
+    </a>
+    <nav class="flex items-center space-x-4 text-xs sm:text-sm font-medium text-gray-300">
+      <a href="index.html" class="hover:text-indigo-400 transition-colors">Home</a>
+      <a href="privacy.html" class="hover:text-indigo-400 transition-colors">Privacy</a>
+      <a href="guide.html" class="hover:text-indigo-400 transition-colors">SEO Guide</a>
+      <a href="faq.html" class="hover:text-indigo-400 transition-colors">FAQ</a>
+    </nav>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-10 md:py-14 flex-grow w-full">
+    <section id="about" class="glass-card rounded-3xl p-8 md:p-12 space-y-8 text-gray-300">
+      <div class="space-y-3 border-b border-gray-800 pb-6">
+        <span class="text-xs font-bold text-indigo-400 uppercase tracking-widest">About The Platform</span>
+        <h1 class="text-3xl md:text-4xl font-extrabold text-white">About DarkScan.ai: Understanding Digital Risk Before You Commit</h1>
+        <p class="text-sm md:text-base text-gray-400 leading-relaxed">
+          An in-depth look at why DarkScan.ai was created, how policy clauses, domains, links, and app store identifiers are evaluated, and how to read risk scores responsibly.
+        </p>
+      </div>
+
+      <div class="space-y-7 text-sm md:text-base leading-relaxed text-gray-300">
+        <div>
+          <h2 class="text-xl font-bold text-white mb-2">1. Why Digital Transparency Matters Today</h2>
+          <p>
+            Modern digital life moves fast. Every week, users tap "Accept," "Agree," or "Continue" across websites, checkout flows, SaaS tools, and mobile applications without having hours to dissect dense legal text or trace every background request. Critical details—such as broad third-party data sharing, advertising network distribution, long data retention windows, or auto-renewing subscription conditions—are frequently written in lengthy paragraphs or separated across multiple pages.
+          </p>
+          <p class="mt-3">
+            DarkScan.ai is designed to bridge that gap. Instead of leaving users with an overwhelming wall of legal jargon or a vague guess, it breaks down submitted policy text, domains, URLs, and app links into structured signals, plain-English explanations, and practical next steps before you share sensitive information or pay for a service.
+          </p>
+        </div>
+
+        <figure class="bg-black/40 border border-gray-800 rounded-2xl p-4 space-y-3">
+          <img src="https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcRuohRFoTPVggnt2LPdQY_ouocxKzeOoc0PkZKW-_fOKq1fHxXjouwI3cq2W60UCgtHh7hsXUFAO6jXKnw" alt="Data protection shield diagram with device, storage, and security elements" class="w-full max-h-72 object-contain rounded-xl bg-black/50 p-3 mx-auto" loading="lazy" />
+          <figcaption class="text-xs text-gray-400 text-center">
+            Figure 1: Key layers of privacy and data protection—from device and storage handling to access controls and monitoring.
+          </figcaption>
+        </figure>
+
+        <div>
+          <h2 class="text-xl font-bold text-white mb-2">2. How Policy Text Analysis Works Under the Hood</h2>
+          <p>
+            When you paste a privacy policy, terms of service agreement, or app data disclosure into the scanner, DarkScan.ai cleans and splits the text into individual sentences so each statement can be evaluated in context rather than blindly matching isolated words.
+          </p>
+          <ul class="list-disc pl-6 space-y-2.5 mt-3 text-gray-300">
+            <li><strong>Context &amp; Negation Awareness:</strong> Statements that explicitly negate risk—such as saying data is <em>not</em> sold, shared, or tracked—are treated differently from active collection or sharing statements.</li>
+            <li><strong>High-Risk Clause Detection:</strong> Clauses pointing to third-party or ad-network sharing, sensitive financial or identity/KYC details, invasive device permissions (camera, microphone, contacts, precise location), or indefinite retention carry higher weight.</li>
+            <li><strong>Moderate &amp; Operational Clauses:</strong> Routine technical signals (browser type, IP address, cookies, OS/device model), legal/retention rules, and policy update or business transfer terms are scored in a moderate band unless paired with heavier risks.</li>
+            <li><strong>Safeguard Recognition:</strong> Mentions of encryption, account deletion options, or user privacy controls help balance the overall assessment.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="text-xl font-bold text-white mb-2">3. How Domain, URL &amp; App Store Link Checks Work</h2>
+          <p>
+            When you enter a domain name, website URL, or app store link (such as a Google Play or Apple App Store URL), the scanner inspects public technical and structural indicators:
+          </p>
+          <ul class="list-disc pl-6 space-y-2.5 mt-3 text-gray-300">
+            <li><strong>DNS &amp; Mail Configuration:</strong> Checks public DNS records (such as A records, MX mail records, and SPF indicators) to see whether the domain has active hosting and basic email authentication setup.</li>
+            <li><strong>Domain Registration Age (RDAP):</strong> Looks up public registration data when available. Newly registered domains often deserve extra caution compared to long-established domains.</li>
+            <li><strong>URL Tracking &amp; Referral Parameters:</strong> Identifies campaign, ad-click, or referral query parameters attached to shared links.</li>
+            <li><strong>App Store Package Identifiers:</strong> Extracts and checks store package IDs so users can pause and review permissions, subscriptions, and developer details before installing.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="text-xl font-bold text-white mb-2">4. Risk Tiers, Limitations &amp; Responsible Use</h2>
+          <p>
+            Scores are grouped into three clear bands—<strong>Safe / Low Risk (0–24)</strong>, <strong>Moderate Risk (25–59)</strong>, and <strong>High Risk (60+)</strong>—to help you prioritize where to slow down and read more carefully.
+          </p>
+          <p class="mt-3">
+            At the same time, it is important to understand what this tool is <em>not</em>. DarkScan.ai is an educational and heuristic screening tool—not a law firm, compliance auditor, or security penetration tester. Client-side browser checks cannot access private servers, hidden backend code, or authenticated accounts, and no automated score replaces reading official terms or verifying payments yourself.
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-amber-950/30 border border-amber-500/30 rounded-2xl p-5 space-y-2 text-sm text-gray-200 leading-relaxed">
+        <h3 class="text-base font-bold text-amber-300">Important Accuracy &amp; Non-Reliance Notice</h3>
+        <p>
+          Scan scores, risk labels, summaries, and domain/link indicators generated by DarkScan.ai are automated, approximate, and informational only. Actual privacy practices, app permissions, billing terms, or website safety may differ from what is shown here, and results can vary or be incomplete.
+        </p>
+        <p>
+          Do not rely solely on this tool to make legal, financial, security, purchasing, or installation decisions. Always verify official policies, permissions, and service details independently before taking action. To the fullest extent permitted by applicable law, DarkScan.ai and its creators are not liable for any claim, loss, or decision made based on scan outputs or potential inaccuracies.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full border-t border-gray-800/80 py-8 px-6 glass-card mt-12 text-center text-xs text-gray-500 space-y-2">
+    <p class="font-bold text-gray-300">DarkScan.ai — Built for Privacy, Transparency &amp; Consumer Rights.</p>
+    <p class="text-indigo-400 font-semibold mt-2">Disclaimer: This tool is created strictly for educational, informational, and research purposes only.</p>
+  </footer>
 </body>
 </html>
