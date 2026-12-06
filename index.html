@@ -410,6 +410,25 @@ html.ds-hide-splash-today #ds-splash-screen *,
         How It Works
       </button>
     </div>
+      <div class="mt-4 flex items-center justify-center gap-2">
+  <label for="ds-lang-select" class="text-xs text-gray-400">Language:</label>
+  <select
+    id="ds-lang-select"
+    aria-label="Select Language"
+    class="bg-[#1b1f30] text-gray-200 text-xs font-medium px-3 py-1.5 rounded-lg border border-indigo-700/50 focus:outline-none focus:border-indigo-400 cursor-pointer"
+  >
+    <option value="en" selected>English</option>
+    <option value="hi">हिन्दी (Hindi)</option>
+    <option value="es">Español (Spanish)</option>
+    <option value="fr">Français (French)</option>
+    <option value="de">Deutsch (German)</option>
+    <option value="pt">Português (Portuguese)</option>
+    <option value="ar">العربية (Arabic)</option>
+    <option value="ja">日本語 (Japanese)</option>
+    <option value="ko">한국어 (Korean)</option>
+    <option value="id">Bahasa Indonesia</option>
+  </select>
+</div>
   </div>
 </section>
 <!-- SCREEN 3: HOW IT WORKS -->
@@ -1257,6 +1276,274 @@ function openHomeView() {
       splash.classList.add('ds-splash-hide');
     }, 3000);
   })();
+</script>
+    <script id="ds-multilang-engine">
+(function () {
+  const LANG_STORAGE_KEY = "ds_selected_lang_v1";
+
+  const DS_I18N = {
+    en: {
+      homeTagline: "Check links, apps & privacy policies before you trust them.",
+      startScan: "Start Scan",
+      howItWorks: "How It Works",
+      scannerTip: "Tip: For real & accurate results, try copying and pasting the website's full Terms or Privacy Policy text directly here.",
+      runScan: "Run Universal Deep Scan",
+      verdictHigh: "High Risk / Privacy & Financial Trap Warning",
+      verdictMedium: "Moderate Risk / Review Carefully",
+      verdictLow: "Safe / Low Risk Signals",
+      domainAge: "Domain Age",
+      ipv4Records: "IPv4 (A) Records",
+      keySignals: "Key Signals",
+      tldrTitle: "Quick Summary (TL;DR)",
+      findingsTitle: "Detected Risk & Policy Signals"
+    },
+    hi: {
+      homeTagline: "भरोसा करने से पहले लिंक, ऐप्स और प्राइवेसी पॉलिसी जांचें।",
+      startScan: "स्कैन शुरू करें",
+      howItWorks: "यह कैसे काम करता है",
+      scannerTip: "टिप: सटीक नतीजों के लिए वेबसाइट की पूरी Terms या Privacy Policy का टेक्स्ट सीधे यहाँ कॉपी-पेस्ट करें।",
+      runScan: "यूनिवर्सल डीप स्कैन चलाएं",
+      verdictHigh: "उच्च जोखिम / प्राइवेसी और पैसे के जाल की चेतावनी",
+      verdictMedium: "मध्यम जोखिम / ध्यान से जांचें",
+      verdictLow: "सुरक्षित / कम जोखिम के संकेत",
+      domainAge: "डोमेन की उम्र",
+      ipv4Records: "IPv4 (A) रिकॉर्ड्स",
+      keySignals: "मुख्य संकेत",
+      tldrTitle: "संक्षिप्त सारांश (TL;DR)",
+      findingsTitle: "मिले हुए जोखिम और पॉलिसी संकेत"
+    },
+    es: {
+      homeTagline: "Revisa enlaces, apps y políticas de privacidad antes de confiar.",
+      startScan: "Iniciar Escaneo",
+      howItWorks: "Cómo Funciona",
+      scannerTip: "Consejo: Para resultados precisos, pega aquí el texto completo de los Términos o Política de Privacidad.",
+      runScan: "Ejecutar Escaneo Profundo",
+      verdictHigh: "Riesgo Alto / Alerta de Privacidad y Cobros Ocultos",
+      verdictMedium: "Riesgo Moderado / Revisar con Cuidado",
+      verdictLow: "Seguro / Señales de Bajo Riesgo",
+      domainAge: "Antigüedad del Dominio",
+      ipv4Records: "Registros IPv4 (A)",
+      keySignals: "Señales Clave",
+      tldrTitle: "Resumen Rápido (TL;DR)",
+      findingsTitle: "Señales de Riesgo y Política Detectadas"
+    },
+    fr: {
+      homeTagline: "Vérifiez liens, apps et politiques de confidentialité avant de faire confiance.",
+      startScan: "Lancer l'Analyse",
+      howItWorks: "Comment Ça Marche",
+      scannerTip: "Astuce : Pour des résultats précis, collez ici le texte complet des Conditions ou de la Politique de Confidentialité.",
+      runScan: "Lancer l'Analyse Approfondie",
+      verdictHigh: "Risque Élevé / Alerte Confidentialité et Piège Financier",
+      verdictMedium: "Risque Modéré / À Vérifier Attentivement",
+      verdictLow: "Sûr / Signaux de Faible Risque",
+      domainAge: "Âge du Domaine",
+      ipv4Records: "Enregistrements IPv4 (A)",
+      keySignals: "Signaux Clés",
+      tldrTitle: "Résumé Rapide (TL;DR)",
+      findingsTitle: "Risques et Signaux Détectés"
+    },
+    de: {
+      homeTagline: "Prüfe Links, Apps und Datenschutzrichtlinien, bevor du ihnen vertraust.",
+      startScan: "Scan Starten",
+      howItWorks: "So Funktioniert Es",
+      scannerTip: "Tipp: Für genaue Ergebnisse füge hier den vollständigen Text der AGB oder Datenschutzrichtlinie ein.",
+      runScan: "Tiefen-Scan Starten",
+      verdictHigh: "Hohes Risiko / Warnung vor Daten- & Kostenfallen",
+      verdictMedium: "Mittleres Risiko / Sorgfältig Prüfen",
+      verdictLow: "Sicher / Geringe Risikosignale",
+      domainAge: "Domain-Alter",
+      ipv4Records: "IPv4-(A)-Einträge",
+      keySignals: "Wichtige Signale",
+      tldrTitle: "Kurzfassung (TL;DR)",
+      findingsTitle: "Erkannte Risiko- & Richtliniensignale"
+    },
+    pt: {
+      homeTagline: "Verifique links, apps e políticas de privacidade antes de confiar.",
+      startScan: "Iniciar Varredura",
+      howItWorks: "Como Funciona",
+      scannerTip: "Dica: Para resultados precisos, cole aqui o texto completo dos Termos ou da Política de Privacidade.",
+      runScan: "Executar Varredura Profunda",
+      verdictHigh: "Risco Alto / Alerta de Privacidade e Cobrança Oculta",
+      verdictMedium: "Risco Moderado / Analise com Atenção",
+      verdictLow: "Seguro / Sinais de Baixo Risco",
+      domainAge: "Idade do Domínio",
+      ipv4Records: "Registros IPv4 (A)",
+      keySignals: "Sinais Principais",
+      tldrTitle: "Resumo Rápido (TL;DR)",
+      findingsTitle: "Sinais de Risco e Política Detectados"
+    },
+    ar: {
+      homeTagline: "تحقق من الروابط والتطبيقات وسياسات الخصوصية قبل الوثوق بها.",
+      startScan: "بدء الفحص",
+      howItWorks: "كيف يعمل",
+      scannerTip: "نصيحة: للحصول على نتائج دقيقة، الصق نص الشروط أو سياسة الخصوصية الكامل هنا.",
+      runScan: "تشغيل الفحص العميق",
+      verdictHigh: "خطر مرتفع / تحذير من مصائد الخصوصية والاشتراكات",
+      verdictMedium: "خطر متوسط / راجع بعناية",
+      verdictLow: "آمن / مؤشرات خطر منخفضة",
+      domainAge: "عمر النطاق",
+      ipv4Records: "سجلات IPv4 (A)",
+      keySignals: "الإشارات الرئيسية",
+      tldrTitle: "ملخص سريع (TL;DR)",
+      findingsTitle: "إشارات المخاطر والسياسات المكتشفة"
+    },
+    ja: {
+      homeTagline: "信頼する前に、リンクやアプリ、プライバシーポリシーを確認しましょう。",
+      startScan: "スキャンを開始",
+      howItWorks: "使い方",
+      scannerTip: "ヒント：正確な結果を得るには、利用規約やプライバシーポリシーの全文をここに貼り付けてください。",
+      runScan: "詳細スキャンを実行",
+      verdictHigh: "高リスク／プライバシー＆課金トラップ警告",
+      verdictMedium: "中リスク／慎重に確認してください",
+      verdictLow: "安全／低リスクの兆候",
+      domainAge: "ドメイン年数",
+      ipv4Records: "IPv4 (A) レコード",
+      keySignals: "主なシグナル",
+      tldrTitle: "要点まとめ (TL;DR)",
+      findingsTitle: "検出されたリスク・規約シグナル"
+    },
+    ko: {
+      homeTagline: "신뢰하기 전에 링크, 앱 및 개인정보처리방침을 확인하세요.",
+      startScan: "스캔 시작",
+      howItWorks: "작동 방식",
+      scannerTip: "팁: 정확한 결과를 위해 약관 또는 개인정보처리방침 전체 텍스트를 여기에 붙여넣으세요.",
+      runScan: "심층 스캔 실행",
+      verdictHigh: "높은 위험 / 개인정보 및 결제 함정 주의",
+      verdictMedium: "중간 위험 / 신중히 검토하세요",
+      verdictLow: "안전 / 낮은 위험 신호",
+      domainAge: "도메인 기간",
+      ipv4Records: "IPv4 (A) 레코드",
+      keySignals: "주요 신호",
+      tldrTitle: "빠른 요약 (TL;DR)",
+      findingsTitle: "감지된 위험 및 정책 신호"
+    },
+    id: {
+      homeTagline: "Periksa tautan, aplikasi, dan kebijakan privasi sebelum Anda memercayainya.",
+      startScan: "Mulai Pindai",
+      howItWorks: "Cara Kerja",
+      scannerTip: "Tips: Untuk hasil akurat, tempelkan teks lengkap Syarat atau Kebijakan Privasi di sini.",
+      runScan: "Jalankan Pemindaian Mendalam",
+      verdictHigh: "Risiko Tinggi / Peringatan Jebakan Privasi & Biaya",
+      verdictMedium: "Risiko Sedang / Periksa dengan Hati-hati",
+      verdictLow: "Aman / Sinyal Risiko Rendah",
+      domainAge: "Usia Domain",
+      ipv4Records: "Catatan IPv4 (A)",
+      keySignals: "Sinyal Utama",
+      tldrTitle: "Ringkasan Cepat (TL;DR)",
+      findingsTitle: "Sinyal Risiko & Kebijakan Terdeteksi"
+    }
+  };
+
+  function getSavedLang() {
+    try {
+      const saved = localStorage.getItem(LANG_STORAGE_KEY);
+      return saved && DS_I18N[saved] ? saved : "en";
+    } catch (e) {
+      return "en";
+    }
+  }
+
+  window.getCurrentLang = function () {
+    return getSavedLang();
+  };
+
+  window.t = function (key) {
+    const lang = getSavedLang();
+    return (DS_I18N[lang] && DS_I18N[lang][key]) || DS_I18N.en[key] || key;
+  };
+
+  function setTextIfExists(selector, text) {
+    const el = document.querySelector(selector);
+    if (el && typeof text === "string") {
+      el.textContent = text;
+    }
+  }
+
+  function translateRenderedResults(lang) {
+    const dict = DS_I18N[lang] || DS_I18N.en;
+    document.querySelectorAll("[data-i18n]").forEach((node) => {
+      const key = node.getAttribute("data-i18n");
+      if (key && dict[key]) {
+        node.textContent = dict[key];
+      }
+    });
+
+    // Update visible verdict badges if already rendered
+    document.querySelectorAll("[data-verdict-level]").forEach((badge) => {
+      const level = badge.getAttribute("data-verdict-level");
+      if (level === "high") badge.textContent = dict.verdictHigh;
+      else if (level === "medium") badge.textContent = dict.verdictMedium;
+      else if (level === "low") badge.textContent = dict.verdictLow;
+    });
+  }
+
+  window.applyAppLanguage = function (lang) {
+    const targetLang = DS_I18N[lang] ? lang : "en";
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, targetLang);
+    } catch (e) {}
+
+    document.documentElement.setAttribute("lang", targetLang);
+    document.documentElement.setAttribute("dir", targetLang === "ar" ? "rtl" : "ltr");
+
+    const selectEl = document.getElementById("ds-lang-select");
+    if (selectEl && selectEl.value !== targetLang) {
+      selectEl.value = targetLang;
+    }
+
+    const dict = DS_I18N[targetLang] || DS_I18N.en;
+
+    // Home screen updates (safe selectors)
+    const homeTagline = document.querySelector("#ds-home-screen p");
+    if (homeTagline) homeTagline.textContent = dict.homeTagline;
+
+    document.querySelectorAll("#ds-home-screen button, #ds-home-screen a").forEach((btn) => {
+      const txt = (btn.textContent || "").trim().toLowerCase();
+      if (txt.includes("start scan") || btn.dataset.role === "start-scan") {
+        btn.dataset.role = "start-scan";
+        btn.textContent = dict.startScan;
+      } else if (txt.includes("how it works") || btn.dataset.role === "how-it-works") {
+        btn.dataset.role = "how-it-works";
+        btn.textContent = dict.howItWorks;
+      }
+    });
+
+    // Scanner tip & scan button updates
+    const tipEl = document.querySelector("#scanner p");
+    if (tipEl && (tipEl.textContent.includes("Tip:") || tipEl.dataset.role === "scanner-tip")) {
+      tipEl.dataset.role = "scanner-tip";
+      tipEl.textContent = dict.scannerTip;
+    }
+
+    document.querySelectorAll("#scanner button").forEach((btn) => {
+      const txt = (btn.textContent || "").trim().toLowerCase();
+      if (txt.includes("deep scan") || txt.includes("scan") || btn.dataset.role === "run-scan") {
+        if (!btn.closest("#ds-lang-select")) {
+          btn.dataset.role = "run-scan";
+          btn.textContent = dict.runScan;
+        }
+      }
+    });
+
+    setTextIfExists('[data-label="domain-age"]', dict.domainAge);
+    setTextIfExists('[data-label="ipv4-records"]', dict.ipv4Records);
+    setTextIfExists('[data-label="key-signals"]', dict.keySignals);
+
+    translateRenderedResults(targetLang);
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const selectEl = document.getElementById("ds-lang-select");
+    const initialLang = getSavedLang();
+    if (selectEl) {
+      selectEl.value = initialLang;
+      selectEl.addEventListener("change", function () {
+        window.applyAppLanguage(this.value);
+      });
+    }
+    window.applyAppLanguage(initialLang);
+  });
+})();
 </script>
 </body>
 </html>
