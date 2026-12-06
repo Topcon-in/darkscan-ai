@@ -1493,7 +1493,12 @@ if (targetInput) {
     return "low";
   }
 
-  // Domain report (#domainSafetyReportCard) ko English mein hi rakha gaya hai
+ function setTextIfChanged(el, nextText) {
+    if (el && typeof nextText === "string" && el.textContent !== nextText) {
+      el.textContent = nextText;
+    }
+  }
+
   function translateNonDomainResults(lang) {
     const targetLang = Object.prototype.hasOwnProperty.call(DS_I18N, lang) ? lang : "en";
     const dict = DS_I18N[targetLang] || DS_I18N.en;
@@ -1501,32 +1506,38 @@ if (targetInput) {
     if (!resultsContainer) return;
 
     const assessmentSpan = resultsContainer.querySelector("#scoreCardBorder span.uppercase");
-    if (assessmentSpan) assessmentSpan.textContent = dict.overallAssessment;
+    setTextIfChanged(assessmentSpan, dict.overallAssessment);
 
     const riskScoreLabel = resultsContainer.querySelector("#scoreCardBorder .text-right span.block");
-    if (riskScoreLabel) riskScoreLabel.textContent = dict.riskScoreLabel;
+    setTextIfChanged(riskScoreLabel, dict.riskScoreLabel);
 
     const trapsHeadingSpan = resultsContainer.querySelector("#trapsList")?.closest(".glass-card")?.querySelector("h4 span:last-child");
-    if (trapsHeadingSpan) trapsHeadingSpan.textContent = dict.trapsHeading;
+    setTextIfChanged(trapsHeadingSpan, dict.trapsHeading);
 
     const tldrHeading = resultsContainer.querySelector("#tldrList")?.closest(".glass-card")?.querySelector("h4");
     if (tldrHeading) {
       const prefixMatch = (tldrHeading.textContent || "").match(/^[^\w\u0900-\u097F\u0600-\u06FF\u3040-\u30FF\uAC00-\uD7AF]+/);
       const iconPrefix = prefixMatch ? prefixMatch[0].trim() + " " : "";
-      tldrHeading.textContent = iconPrefix + dict.tldrHeading;
+      setTextIfChanged(tldrHeading, iconPrefix + dict.tldrHeading);
     }
 
     const level = getScoreLevelReliable();
     const verdictTitleEl = document.getElementById("verdictTitle");
     const verdictDescEl = document.getElementById("verdictDesc");
     if (verdictTitleEl) {
-      verdictTitleEl.setAttribute("data-verdict-level", level);
-      verdictTitleEl.textContent =
-        level === "high" ? dict.verdictHigh : level === "medium" ? dict.verdictMedium : dict.verdictLow;
+      if (verdictTitleEl.getAttribute("data-verdict-level") !== level) {
+        verdictTitleEl.setAttribute("data-verdict-level", level);
+      }
+      setTextIfChanged(
+        verdictTitleEl,
+        level === "high" ? dict.verdictHigh : level === "medium" ? dict.verdictMedium : dict.verdictLow
+      );
     }
     if (verdictDescEl) {
-      verdictDescEl.textContent =
-        level === "high" ? dict.descHigh : level === "medium" ? dict.descMedium : dict.descLow;
+      setTextIfChanged(
+        verdictDescEl,
+        level === "high" ? dict.descHigh : level === "medium" ? dict.descMedium : dict.descLow
+      );
     }
   }
 
@@ -1579,7 +1590,7 @@ if (targetInput) {
     translateNonDomainResults(targetLang);
   };
 
-  const resultsEl = document.getElementById("resultsContainer");
+const resultsEl = document.getElementById("resultsContainer");
   if (resultsEl && typeof MutationObserver !== "undefined") {
     const observer = new MutationObserver(() => {
       if (!resultsEl.classList.contains("hidden")) {
@@ -1588,10 +1599,7 @@ if (targetInput) {
     });
     observer.observe(resultsEl, {
       attributes: true,
-      attributeFilter: ["class"],
-      childList: true,
-      subtree: true,
-      characterData: true
+      attributeFilter: ["class"]
     });
   }
 
