@@ -1464,20 +1464,30 @@ if (targetInput) {
     return (DS_I18N[lang] && DS_I18N[lang][key]) || DS_I18N.en[key] || key;
   };
 
-  function detectScoreLevelFromDom() {
+  function getScoreLevelReliable() {
     const scoreEl = document.getElementById("scoreValue");
-    const txt = scoreEl ? scoreEl.textContent || "" : "";
-    const match = txt.match(/(\d+)\s*\/\s*100/);
-    const score = match ? parseInt(match[1], 10) : null;
-    if (typeof score === "number" && !Number.isNaN(score)) {
-      return score >= 60 ? "high" : score >= 25 ? "medium" : "low";
+    const rawScore = scoreEl ? (scoreEl.textContent || scoreEl.innerText || "") : "";
+    const match = rawScore.match(/(\d+)\s*\/\s*100/);
+    if (match) {
+      const n = parseInt(match[1], 10);
+      if (!Number.isNaN(n)) {
+        return n >= 60 ? "high" : n >= 25 ? "medium" : "low";
+      }
     }
     const titleEl = document.getElementById("verdictTitle");
-    const tTxt = titleEl ? (titleEl.textContent || "").toLowerCase() : "";
-    if (tTxt.includes("high") || tTxt.includes("उच्च") || tTxt.includes("alto") || tTxt.includes("élevé") || tTxt.includes("hoch") || tTxt.includes("مرتفع") || tTxt.includes("高リスク") || tTxt.includes("높은") || tTxt.includes("tinggi")) {
+    const t = titleEl ? (titleEl.textContent || titleEl.innerText || "").toLowerCase() : "";
+    if (
+      t.includes("high risk") || t.includes("उच्च जोखिम") || t.includes("riesgo alto") ||
+      t.includes("risque élevé") || t.includes("hohes risiko") || t.includes("risco alto") ||
+      t.includes("خطر مرتفع") || t.includes("高リスク") || t.includes("높은 위험") || t.includes("risiko tinggi")
+    ) {
       return "high";
     }
-    if (tTxt.includes("moderate") || tTxt.includes("मध्यम") || tTxt.includes("moderado") || tTxt.includes("modéré") || tTxt.includes("mittel") || tTxt.includes("متوسط") || tTxt.includes("中リスク") || tTxt.includes("중간") || tTxt.includes("sedang")) {
+    if (
+      t.includes("moderate risk") || t.includes("मध्यम जोखिम") || t.includes("riesgo moderado") ||
+      t.includes("risque modéré") || t.includes("mittleres risiko") || t.includes("risco moderado") ||
+      t.includes("خطر متوسط") || t.includes("中リスク") || t.includes("중간 위험") || t.includes("risiko sedang")
+    ) {
       return "medium";
     }
     return "low";
@@ -1485,7 +1495,8 @@ if (targetInput) {
 
   // Domain report (#domainSafetyReportCard) ko English mein hi rakha gaya hai
   function translateNonDomainResults(lang) {
-    const dict = DS_I18N[lang] || DS_I18N.en;
+    const targetLang = Object.prototype.hasOwnProperty.call(DS_I18N, lang) ? lang : "en";
+    const dict = DS_I18N[targetLang] || DS_I18N.en;
     const resultsContainer = document.getElementById("resultsContainer");
     if (!resultsContainer) return;
 
@@ -1505,7 +1516,7 @@ if (targetInput) {
       tldrHeading.textContent = iconPrefix + dict.tldrHeading;
     }
 
-    const level = detectScoreLevelFromDom();
+    const level = getScoreLevelReliable();
     const verdictTitleEl = document.getElementById("verdictTitle");
     const verdictDescEl = document.getElementById("verdictDesc");
     if (verdictTitleEl) {
