@@ -1206,12 +1206,20 @@ function openHomeView() {
       backFromGuideBtn.addEventListener("click", openHomeView);
     }
     if (guideOpenScannerBtn) {
-      guideOpenScannerBtn.addEventListener("click", function () {
-        openScannerView();
-      });
-    }
+  guideOpenScannerBtn.addEventListener("click", function () {
+    openScannerView();
+  });
+}
 
-      } catch (e) {}
+if (targetInput) {
+  targetInput.addEventListener("input", function () {
+    try {
+      const val = targetInput.value;
+      sessionStorage.setItem(INPUT_KEY, val);
+      localStorage.setItem(INPUT_KEY, val);
+    } catch (e) {}
+  });
+}
 
       targetInput.addEventListener("input", function () {
         try {
