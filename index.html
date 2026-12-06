@@ -1211,12 +1211,6 @@ function openHomeView() {
       });
     }
 
-    if (targetInput) {
-      try {
-        const savedText = sessionStorage.getItem(INPUT_KEY) || localStorage.getItem(INPUT_KEY);
-        if (savedText && !targetInput.value) {
-          targetInput.value = savedText;
-        }
       } catch (e) {}
 
       targetInput.addEventListener("input", function () {
