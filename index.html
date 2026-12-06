@@ -1583,10 +1583,16 @@ if (targetInput) {
   if (resultsEl && typeof MutationObserver !== "undefined") {
     const observer = new MutationObserver(() => {
       if (!resultsEl.classList.contains("hidden")) {
-        setTimeout(() => translateNonDomainResults(getSavedLang()), 80);
+        translateNonDomainResults(getSavedLang());
       }
     });
-    observer.observe(resultsEl, { attributes: true, attributeFilter: ["class"], childList: true });
+    observer.observe(resultsEl, {
+      attributes: true,
+      attributeFilter: ["class"],
+      childList: true,
+      subtree: true,
+      characterData: true
+    });
   }
 
   document.addEventListener("DOMContentLoaded", function () {
