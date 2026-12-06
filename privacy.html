@@ -75,6 +75,7 @@
         <a href="#sec-6" class="hover:underline">6. Data Retention &amp; Security</a>
         <a href="#sec-7" class="hover:underline">7. Your Privacy Choices &amp; Rights</a>
         <a href="#sec-8" class="hover:underline">8. Children's Privacy, Policy Updates &amp; Contact</a>
+        <a href="#sec-9" class="hover:underline">9. Client-Side Processing, Multi-Language &amp; App Builds</a>
       </div>
     </section>
 
@@ -117,6 +118,8 @@
         <li><strong>Delivering Scan Results:</strong> Evaluating submitted policy text, domains, URLs, and app links to generate risk scores, highlighted findings, and plain-language summaries.</li>
         <li><strong>Maintaining Performance &amp; Stability:</strong> Fixing bugs, optimizing load times, preventing spam or automated abuse, and keeping the application compatible across browsers and devices.</li>
         <li><strong>Improving Heuristic Rules:</strong> Refining pattern checks and explanations so users receive clearer, more accurate educational guidance.</li>
+        <li><strong>Local Policy Analysis &amp; 10-Language Display:</strong> Evaluating submitted policy clauses locally in your browser or app environment and rendering summaries, findings, and recommendations in your selected language (such as English, Hindi, Spanish, French, German, Portuguese, Arabic, Japanese, Korean, or Indonesian) without requiring external AI translation servers for the policy text.</li>
+        <li><strong>Companion Mobile App &amp; Testing Builds:</strong> The Android companion build (such as <code>com.darkscan.ai</code> delivered via Trusted Web Activity / PWABuilder) loads the hosted web experience and follows this same Privacy Policy; testing builds may also involve standard diagnostics or Google Play testing workflows.</li>
       </ul>
     </section>
 
@@ -175,6 +178,18 @@
         <div><strong class="text-white">Project:</strong> DarkScan.ai</div>
         <div><strong class="text-white">Contact:</strong> Reach out via your official project contact / support channel listed on DarkScan.ai.</div>
       </div>
+    </section>
+    <!-- Section 9 -->
+    <section id="sec-9" class="glass-card rounded-2xl p-6 sm:p-8 space-y-4">
+      <h2 class="text-xl font-bold text-white">9. Client-Side Processing, Multi-Language &amp; App Builds</h2>
+      <p class="text-gray-300 leading-relaxed">
+        DarkScan.ai is structured around client-side inspection and local state handling so users can test policy text, domains, URLs, and app links quickly without creating an account:
+      </p>
+      <ul class="list-disc pl-6 space-y-2 text-gray-300 text-sm sm:text-base leading-relaxed">
+        <li><strong>On-Device Clause Scoring &amp; Language Selection:</strong> Policy risk scoring, heuristic clause matching, and multi-language result rendering run on the client side using your chosen language setting, while UI preferences (such as selected language, active view, saved scan input, and daily splash status) are stored locally in browser/app storage until cleared.</li>
+        <li><strong>Public Domain &amp; Link Signals:</strong> When you inspect a website URL or domain, public DNS (such as DNS-over-HTTPS queries) and public RDAP registration lookups may be queried to evaluate domain age, TLS/HTTPS usage, and risky query parameters.</li>
+        <li><strong>Educational &amp; Non-Advisory Scope:</strong> Risk scores (0–100), severity labels, and plain-language summaries reflect rule-based pattern checks and public signals—they do not constitute legal counsel, formal security audits, or guarantees about any third-party service.</li>
+      </ul>
     </section>
   </main>
 
