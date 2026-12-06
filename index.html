@@ -585,7 +585,8 @@ html.ds-hide-splash-today #ds-splash-screen *,
       alert("Please enter a website/app link or paste Terms/Policy text to analyze!");
       return;
     }
-
+const prevDomainCard = document.getElementById("domainSafetyReportCard");
+if (prevDomainCard) prevDomainCard.remove();
     const resultsContainer = document.getElementById("resultsContainer");
     const loadingState = document.getElementById("loadingState");
     if (resultsContainer) resultsContainer.classList.add("hidden");
