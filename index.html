@@ -666,6 +666,46 @@ html.ds-hide-splash-today #ds-splash-screen *,
             return;
           }
           await renderDomainReportIntoScanner(trimmed);
+            if (typeof inspectDomainSafety === "function" && trapsListEl) {
+          const domainReport = await inspectDomainSafety(trimmed);
+          if (domainReport && !domainReport.error) {
+            const ageText =
+              typeof domainReport.ageDays === "number"
+                ? `${domainReport.ageDays} days (${domainReport.registrationDate})`
+                : domainReport.registrationDate || "Not available";
+            const dnsText = domainReport.dnsSummary
+              ? `A: ${domainReport.dnsSummary.aRecords.length || 0}, MX: ${domainReport.dnsSummary.mxRecords.length || 0}, SPF: ${domainReport.dnsSummary.hasSpf ? "Yes" : "No"}`
+              : "DNS info unavailable";
+
+            const items = [
+              {
+                title: `Domain Assessment: ${domainReport.domain} (${domainReport.verdict})`,
+                desc: `Registration Age: ${ageText} | DNS Summary: ${dnsText}`
+              },
+              ...(domainReport.signals || []).map((sig, idx) => ({
+                title: `Domain Check Signal #${idx + 1}`,
+                desc: sig
+              }))
+            ];
+
+            trapsListEl.innerHTML = items
+              .map(
+                (t) =>
+                  '<div class="bg-black/40 border border-gray-800/80 p-4 rounded-xl flex items-start space-x-3">' +
+                  '<span class="text-indigo-400 mt-0.5 font-bold">></span>' +
+                  "<div>" +
+                  '<h5 class="text-sm font-bold text-gray-200">' +
+                  t.title +
+                  "</h5>" +
+                  '<p class="text-xs text-gray-400 mt-1 leading-relaxed">' +
+                  t.desc +
+                  "</p>" +
+                  "</div>" +
+                  "</div>"
+              )
+              .join("");
+          }
+        }
         }
     }, 450);
   }
