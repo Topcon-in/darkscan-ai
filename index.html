@@ -920,7 +920,7 @@ function analyzePolicyInDetail(rawText) {
     return hit.length > 180 ? hit.slice(0, 177) + "..." : hit;
   };
 
-  let riskPoints = 5;
+  let riskPoints = 8;
   let protectionCredits = 0;
   let deceptiveSignals = 0;
   const findings = [];
@@ -931,7 +931,7 @@ function analyzePolicyInDetail(rawText) {
     {
       title: "Third-Party & Partner Data Sharing",
       severity: "Moderate",
-      basePoints: 12,
+      basePoints: 16,
       patterns: [
         "share information",
         "share your personal information",
@@ -949,7 +949,7 @@ function analyzePolicyInDetail(rawText) {
     {
       title: "Financial, Billing & Identity Verification Terms",
       severity: "Moderate",
-      basePoints: 13,
+      basePoints: 16,
       patterns: ["payment", "billing", "credit", "loan", "bank", "identity verification", "government id", "tax id"],
       userImpact: "Financial, payment, billing, or identity verification disclosures are mentioned in the text.",
       action: "Only provide payment or identity details on verified official services."
@@ -957,7 +957,7 @@ function analyzePolicyInDetail(rawText) {
     {
       title: "Device Permissions, Location & Data Retention",
       severity: "Moderate",
-      basePoints: 9,
+      basePoints: 13,
       patterns: ["precise location", "camera", "microphone", "contacts", "indefinitely", "retain", "retention"],
       userImpact: "Device permissions, location access, or retention rules are described in the policy.",
       action: "Grant only necessary permissions and check data retention or deletion options."
@@ -965,7 +965,7 @@ function analyzePolicyInDetail(rawText) {
     {
       title: "Cookies, IP & Standard Technical Telemetry",
       severity: "Low–Moderate",
-      basePoints: 4,
+      basePoints: 10,
       patterns: ["browser type", "ip address", "cookies", "operating system", "device type", "general location", "analytics"],
       userImpact: "Standard technical, analytics, or cookie signals are used for service functionality and diagnostics.",
       action: "Manage cookie and analytics settings in your browser or app."
@@ -973,7 +973,7 @@ function analyzePolicyInDetail(rawText) {
     {
       title: "Policy Updates & Legal / Corporate Transfers",
       severity: "Low–Moderate",
-      basePoints: 4,
+      basePoints: 9,
       patterns: ["merger", "acquisition", "business transfer", "amend", "update our privacy policy", "law enforcement", "legal obligations"],
       userImpact: "Standard clauses regarding policy updates, legal obligations, or corporate transfers are present.",
       action: "Review updated terms when material changes are announced."
@@ -996,7 +996,7 @@ function analyzePolicyInDetail(rawText) {
   deceptivePhrases.forEach((phrase) => {
     if (lower.includes(phrase) && !lower.includes("do not sell") && !lower.includes("don't sell")) {
       deceptiveSignals += 1;
-      riskPoints += 14;
+      riskPoints += 16;
     }
   });
 
@@ -1022,7 +1022,7 @@ function analyzePolicyInDetail(rawText) {
         );
       });
 
-      const adjustedPoints = hasUserControl ? Math.max(3, Math.round(c.basePoints * 0.55)) : c.basePoints;
+      const adjustedPoints = hasUserControl ? Math.max(7, Math.round(c.basePoints * 0.75)) : c.basePoints;
       riskPoints += adjustedPoints;
 
       const snippet = findRiskySnippet(c.patterns);
@@ -1038,33 +1038,39 @@ function analyzePolicyInDetail(rawText) {
   });
 
   if (lower.includes("end-to-end encryption") || lower.includes("encrypted") || lower.includes("encryption")) {
-    protectionCredits += 8;
+    protectionCredits += 4;
     protections.push("Encryption safeguards mentioned.");
   }
   if (lower.includes("delete my account") || lower.includes("delete your account") || lower.includes("deletion")) {
-    protectionCredits += 6;
+    protectionCredits += 3;
     protections.push("Account or data deletion controls mentioned.");
   }
   if (lower.includes("opt out") || lower.includes("opt-out") || lower.includes("your choices") || lower.includes("privacy settings") || lower.includes("settings")) {
-    protectionCredits += 6;
+    protectionCredits += 3;
     protections.push("User choice / settings controls mentioned.");
   }
   if (lower.includes("consent")) {
-    protectionCredits += 4;
+    protectionCredits += 2;
     protections.push("Consent-based handling referenced.");
   }
 
-  protectionCredits = Math.min(24, protectionCredits);
-  let finalScore = Math.max(5, Math.min(92, riskPoints - protectionCredits));
+  protectionCredits = Math.min(12, protectionCredits);
+  let finalScore = Math.max(8, Math.min(92, riskPoints - protectionCredits));
 
   if (deceptiveSignals >= 2 && finalScore < 65) {
     finalScore = 65;
-  } else if (deceptiveSignals === 0 && finalScore >= 60) {
-    finalScore = 44;
+  } else if (deceptiveSignals === 0) {
+    if (finalScore >= 60) {
+      finalScore = 48;
+    } else if (findings.length >= 2 && finalScore < 26) {
+      finalScore = 28;
+    } else if (findings.length === 1 && finalScore >= 25) {
+      finalScore = 20;
+    }
   }
 
   if (findings.length === 0) {
-    const safeScore = Math.max(5, Math.min(18, 12 - Math.floor(protectionCredits / 3)));
+    const safeScore = Math.max(8, Math.min(20, 15 - Math.floor(protectionCredits / 3)));
     return {
       score: safeScore,
       findings: [
