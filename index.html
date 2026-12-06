@@ -1580,7 +1580,991 @@ if (targetInput) {
       el.textContent = nextText;
     }
   }
+const POLICY_ITEMS_I18N = {
+    en: {
+      snippetPrefix: "Policy Snippet",
+      actionPrefix: "Recommended Action",
+      safeTitle: "No High-Risk Clauses Detected",
+      safeDesc: "No high-risk clauses or deceptive traps were detected in this text.",
+      safeAction: "Keep standard privacy practices and review permissions periodically.",
+      safeTldr: (score) => `Safe / Low Risk (${score}/100): No major traps found in this policy text.`,
+      breakdownHdr: (score, label, credit) =>
+        `Policy Breakdown — Score is ${score}/100 (${label}) after balancing clauses and safeguards (-${credit} safeguard credit).`,
+      safeguardsPrefix: "Safeguards Noted: ",
+      safeguardsMap: {
+        "Encryption mentioned.": "Encryption mentioned.",
+        "Account deletion mentioned.": "Account deletion mentioned.",
+        "Settings / opt-out controls mentioned.": "Settings / opt-out controls mentioned.",
+        "Consent mentioned.": "Consent mentioned."
+      },
+      severityMap: {
+        "High Risk": "High Risk",
+        "Moderate": "Moderate",
+        "Low–Moderate": "Low–Moderate",
+        "Safe Signal": "Safe Signal"
+      },
+      items: {
+        "Irrevocable Content License": {
+          title: "Irrevocable Content License",
+          impact: "Grants rights that cannot be taken back even if you stop using the service.",
+          action: "Check whether you retain ownership and whether rights end upon account deletion."
+        },
+        "Perpetual Content License": {
+          title: "Perpetual Content License",
+          impact: "Allows indefinite use of your submitted content over time.",
+          action: "Avoid uploading sensitive or private content if perpetual rights apply."
+        },
+        "Changes or Sharing Without Notice": {
+          title: "Changes or Sharing Without Notice",
+          impact: "Terms or data practices may change or apply without advance warning to you.",
+          action: "Revisit policy terms periodically and avoid storing critical data solely on the platform."
+        },
+        "Automatic Subscription Renewal": {
+          title: "Automatic Subscription Renewal",
+          impact: "Subscriptions can renew automatically and charge your payment method unless canceled.",
+          action: "Set a reminder before renewal dates and check cancellation terms upfront."
+        },
+        "No Opt-Out Option": {
+          title: "No Opt-Out Option",
+          impact: "Restricts your ability to opt out of certain data uses or billing terms.",
+          action: "Review privacy and billing controls before committing personal or payment info."
+        },
+        "No Right to Opt Out": {
+          title: "No Right to Opt Out",
+          impact: "Explicitly limits or removes opt-out rights on key terms.",
+          action: "Proceed cautiously and avoid sharing sensitive data if opt-out is blocked."
+        },
+        "Forced Arbitration Clause": {
+          title: "Forced Arbitration Clause",
+          impact: "Requires disputes to be handled via arbitration rather than standard court claims.",
+          action: "Read dispute-resolution terms carefully before signing up for paid services."
+        },
+        "Rights Waiver Clause": {
+          title: "Rights Waiver Clause",
+          impact: "Asks you to give up certain legal or collective claims.",
+          action: "Review legal terms closely before accepting."
+        },
+        "Personal Data Sale": {
+          title: "Personal Data Sale",
+          impact: "Indicates personal data may be sold or monetized with third parties.",
+          action: "Look for opt-out or 'Do Not Sell/Share' controls where applicable."
+        },
+        "Personal Information Sale": {
+          title: "Personal Information Sale",
+          impact: "Indicates personal information may be sold to external buyers.",
+          action: "Limit personal details shared and review privacy settings."
+        },
+        "Third-Party & Advertiser Data Sharing": {
+          title: "Third-Party & Advertiser Data Sharing",
+          impact: "Information may be shared with external partners, advertisers, or service providers.",
+          action: "Check ad/privacy settings and limit non-essential data sharing."
+        },
+        "Billing, Payment & Retention Terms": {
+          title: "Billing, Payment & Retention Terms",
+          impact: "Billing/payment details or data retention/identity clauses are present.",
+          action: "Verify official billing pages and check data deletion or retention limits."
+        },
+        "Cookies, IP & Technical Telemetry": {
+          title: "Cookies, IP & Technical Telemetry",
+          impact: "Standard technical, cookie, or analytics data is collected for operation and diagnostics.",
+          action: "Manage browser cookie or analytics preferences as needed."
+        }
+      }
+    },
+    hi: {
+      snippetPrefix: "पॉलिसी अंश",
+      actionPrefix: "सुझाव",
+      safeTitle: "कोई उच्च जोखिम वाला नियम नहीं मिला",
+      safeDesc: "इस टेक्स्ट में कोई बड़ा प्राइवेसी जाल या खतरनाक नियम नहीं मिला है।",
+      safeAction: "सामान्य प्राइवेसी आदतें रखें और अनुमतियां समय-समय पर जांचें।",
+      safeTldr: (score) => `सुरक्षित / कम जोखिम (${score}/100): इस पॉलिसी टेक्स्ट में कोई बड़ा जोखिम नहीं मिला।`,
+      breakdownHdr: (score, label, credit) =>
+        `पॉलिसी विश्लेषण — नियम और सुरक्षा छूट (-${credit}) के बाद स्कोर ${score}/100 (${label}) है।`,
+      safeguardsPrefix: "सुरक्षा उपाय मिले: ",
+      safeguardsMap: {
+        "Encryption mentioned.": "एन्क्रिप्शन का उल्लेख है।",
+        "Account deletion mentioned.": "अकाउंट हटाने का विकल्प बताया गया है।",
+        "Settings / opt-out controls mentioned.": "सेटिंग्स / ऑप्ट-आउट नियंत्रण दिए गए हैं।",
+        "Consent mentioned.": "सहमति (Consent) का उल्लेख है।"
+      },
+      severityMap: {
+        "High Risk": "उच्च जोखिम",
+        "Moderate": "मध्यम जोखिम",
+        "Low–Moderate": "कम-मध्यम जोखिम",
+        "Safe Signal": "सुरक्षित संकेत"
+      },
+      items: {
+        "Irrevocable Content License": {
+          title: "अपरिवर्तनीय कंटेंट लाइसेंस",
+          impact: "ऐसा अधिकार देता है जिसे सेवा छोड़ने के बाद भी वापस लेना कठिन या असंभव हो सकता है।",
+          action: "जांचें कि स्वामित्व आपके पास रहता है या नहीं और अकाउंट हटाने पर अधिकार समाप्त होते हैं या नहीं।"
+        },
+        "Perpetual Content License": {
+          title: "स्थायी कंटेंट लाइसेंस",
+          impact: "आपके कंटेंट के लंबे समय तक अनिश्चित उपयोग की अनुमति देता है।",
+          action: "यदि स्थायी अधिकार लागू हों तो संवेदनशील या निजी कंटेंट साझा न करें।"
+        },
+        "Changes or Sharing Without Notice": {
+          title: "बिना सूचना बदलाव या शेयरिंग",
+          impact: "बिना पूर्व सूचना के नियम या डेटा उपयोग बदल सकते हैं।",
+          action: "समय-समय पर नियम देखते रहें और जरूरी डेटा केवल एक प्लेटफॉर्म पर न रखें।"
+        },
+        "Automatic Subscription Renewal": {
+          title: "ऑटोमैटिक सब्सक्रिप्शन रिन्यूअल",
+          impact: "रद्द न करने पर सब्सक्रिप्शन अपने-आप रिन्यू होकर शुल्क काट सकता है।",
+          action: "रिन्यूअल से पहले रिमाइंडर सेट करें और रद्द करने के नियम पहले जांचें।"
+        },
+        "No Opt-Out Option": {
+          title: "ऑप्ट-आउट का विकल्प नहीं",
+          impact: "कुछ डेटा उपयोग या बिलिंग शर्तों से बाहर निकलने का विकल्प सीमित करता है।",
+          action: "भुगतान या निजी जानकारी देने से पहले प्राइवेसी और बिलिंग विकल्प जांचें।"
+        },
+        "No Right to Opt Out": {
+          title: "ऑप्ट-आउट का अधिकार नहीं",
+          impact: "मुख्य शर्तों पर ऑप्ट-आउट के अधिकार को स्पष्ट रूप से सीमित करता है।",
+          action: "यदि ऑप्ट-आउट सीमित है तो संवेदनशील डेटा साझा करने से बचें।"
+        },
+        "Forced Arbitration Clause": {
+          title: "अनिवार्य मध्यस्थता (Arbitration) नियम",
+          impact: "विवादों को सामान्य अदालत के बजाय मध्यस्थता के जरिए निपटाने की शर्त रखता है।",
+          action: "पेड सेवाओं से जुड़ने से पहले विवाद निपटाने के नियम ध्यान से पढ़ें।"
+        },
+        "Rights Waiver Clause": {
+          title: "अधिकार छोड़ने की शर्त",
+          impact: "कुछ कानूनी या सामूहिक दावों का अधिकार छोड़ने को कहता है।",
+          action: "स्वीकार करने से पहले कानूनी शर्तों की ध्यानपूर्वक समीक्षा करें।"
+        },
+        "Personal Data Sale": {
+          title: "निजी डेटा की बिक्री",
+          impact: "संकेत देता है कि निजी डेटा बेचा या बाहरी पक्षों से साझा किया जा सकता है।",
+          action: "जहां लागू हो वहां ऑप्ट-आउट या डेटा शेयर/सेल नियंत्रण देखें।"
+        },
+        "Personal Information Sale": {
+          title: "व्यक्तिगत जानकारी की बिक्री",
+          impact: "संकेत देता है कि व्यक्तिगत जानकारी बाहरी खरीदारों को बेची जा सकती है।",
+          action: "साझा की जाने वाली जानकारी सीमित रखें और प्राइवेसी सेटिंग जांचें।"
+        },
+        "Third-Party & Advertiser Data Sharing": {
+          title: "थर्ड-पार्टी और विज्ञापनदाता डेटा शेयरिंग",
+          impact: "जानकारी बाहरी पार्टनर्स, विज्ञापनदाताओं या सेवा प्रदाताओं से साझा की सकती है।",
+          action: "विज्ञापन व प्राइवेसी सेटिंग जांचें और गैर-ज़रूरी शेयरिंग सीमित करें।"
+        },
+        "Billing, Payment & Retention Terms": {
+          title: "बिलिंग, भुगतान और डेटा रखने के नियम",
+          impact: "बिलिंग/भुगतान विवरण या डेटा रखने/पहचान सत्यापन से जुड़े नियम मौजूद हैं।",
+          action: "आधिकारिक भुगतान पेज जांचें और डेटा हटाने या रखने की सीमा देखें।"
+        },
+        "Cookies, IP & Technical Telemetry": {
+          title: "कुकीज़, IP और तकनीकी डेटा",
+          impact: "सेवा चलाने और डायग्नोस्टिक्स के लिए सामान्य तकनीकी या एनालिटिक्स डेटा लिया जाता है।",
+          action: "ब्राउज़र में कुकी या एनालिटिक्स प्राथमिकताएं आवश्यकतानुसार प्रबंधित करें।"
+        }
+      }
+    },
+    es: {
+      snippetPrefix: "Fragmento de política",
+      actionPrefix: "Acción recomendada",
+      safeTitle: "No se detectaron cláusulas de alto riesgo",
+      safeDesc: "No se encontraron trampas de privacidad ni cláusulas de alto riesgo en este texto.",
+      safeAction: "Mantén buenas prácticas de privacidad y revisa los permisos periódicamente.",
+      safeTldr: (score) => `Seguro / Riesgo bajo (${score}/100): No se detectaron riesgos graves en este texto.`,
+      breakdownHdr: (score, label, credit) =>
+        `Análisis de política — La puntuación es ${score}/100 (${label}) tras equilibrar cláusulas y salvaguardas (-${credit} de protección).`,
+      safeguardsPrefix: "Salvaguardas detectadas: ",
+      safeguardsMap: {
+        "Encryption mentioned.": "Se menciona cifrado.",
+        "Account deletion mentioned.": "Se menciona eliminación de cuenta.",
+        "Settings / opt-out controls mentioned.": "Se mencionan controles de configuración / exclusión.",
+        "Consent mentioned.": "Se menciona consentimiento."
+      },
+      severityMap: {
+        "High Risk": "Riesgo alto",
+        "Moderate": "Moderado",
+        "Low–Moderate": "Bajo-moderado",
+        "Safe Signal": "Señal segura"
+      },
+      items: {
+        "Irrevocable Content License": {
+          title: "Licencia de contenido irrevocable",
+          impact: "Otorga derechos que no pueden revocarse incluso si dejas de usar el servicio.",
+          action: "Verifica si conservas la propiedad y si los derechos terminan al borrar tu cuenta."
+        },
+        "Perpetual Content License": {
+          title: "Licencia de contenido perpetua",
+          impact: "Permite el uso indefinido de tu contenido con el tiempo.",
+          action: "Evita subir contenido sensible si aplican derechos perpetuos."
+        },
+        "Changes or Sharing Without Notice": {
+          title: "Cambios o intercambio sin aviso",
+          impact: "Los términos o el uso de datos pueden cambiar sin aviso previo.",
+          action: "Revisa los términos con regularidad y no guardes datos críticos solo aquí."
+        },
+        "Automatic Subscription Renewal": {
+          title: "Renovación automática de suscripción",
+          impact: "La suscripción puede renovarse y cobrarse sola si no la cancelas.",
+          action: "Configura un recordatorio antes de renovar y revisa las reglas de cancelación."
+        },
+        "No Opt-Out Option": {
+          title: "Sin opción de exclusión (Opt-Out)",
+          impact: "Limita tu capacidad de oponerte a ciertos usos de datos o cobros.",
+          action: "Revisa los controles de privacidad y facturación antes de compartir datos."
+        },
+        "No Right to Opt Out": {
+          title: "Sin derecho a optar por no participar",
+          impact: "Restringe expresamente el derecho de exclusión en términos clave.",
+          action: "Actúa con cautela y evita enviar datos sensibles si no hay exclusión."
+        },
+        "Forced Arbitration Clause": {
+          title: "Cláusula de arbitraje obligatorio",
+          impact: "Exige resolver disputas mediante arbitraje en lugar de tribunales ordinarios.",
+          action: "Lee bien las condiciones de resolución de disputas antes de contratar."
+        },
+        "Rights Waiver Clause": {
+          title: "Cláusula de renuncia de derechos",
+          impact: "Solicita renunciar a ciertos derechos legales o acciones colectivas.",
+          action: "Revisa los términos legales con atención antes de aceptar."
+        },
+        "Personal Data Sale": {
+          title: "Venta de datos personales",
+          impact: "Indica que los datos personales pueden venderse o compartirse con terceros.",
+          action: "Busca opciones de exclusión o 'No vender/compartir' si aplican."
+        },
+        "Personal Information Sale": {
+          title: "Venta de información personal",
+          impact: "Indica que la información personal puede venderse a compradores externos.",
+          action: "Limita la información compartida y revisa tu configuración de privacidad."
+        },
+        "Third-Party & Advertiser Data Sharing": {
+          title: "Compartición con terceros y anunciantes",
+          impact: "Los datos pueden compartirse con socios, anunciantes o proveedores.",
+          action: "Revisa la configuración de anuncios y privacidad y limita lo innecesario."
+        },
+        "Billing, Payment & Retention Terms": {
+          title: "Facturación, pagos y retención de datos",
+          impact: "Incluye cláusulas de facturación, pagos, retención o verificación de identidad.",
+          action: "Verifica páginas de pago oficiales y revisa plazos de retención o borrado."
+        },
+        "Cookies, IP & Technical Telemetry": {
+          title: "Cookies, IP y telemetría técnica",
+          impact: "Se recopilan datos técnicos, cookies o analítica para operar y diagnosticar.",
+          action: "Administra tus preferencias de cookies y analítica en el navegador."
+        }
+      }
+    },
+    fr: {
+      snippetPrefix: "Extrait de politique",
+      actionPrefix: "Action recommandée",
+      safeTitle: "Aucune clause à haut risque détectée",
+      safeDesc: "Aucun piège de confidentialité ni clause à haut risque détecté dans ce texte.",
+      safeAction: "Conservez de bonnes pratiques de confidentialité et vérifiez les autorisations.",
+      safeTldr: (score) => `Sûr / Risque faible (${score}/100) : Aucun risque majeur détecté dans ce texte.`,
+      breakdownHdr: (score, label, credit) =>
+        `Analyse de politique — Score de ${score}/100 (${label}) après équilibrage des clauses et protections (-${credit} crédit).`,
+      safeguardsPrefix: "Protections relevées : ",
+      safeguardsMap: {
+        "Encryption mentioned.": "Chiffrement mentionné.",
+        "Account deletion mentioned.": "Suppression de compte mentionnée.",
+        "Settings / opt-out controls mentioned.": "Paramètres / options de retrait mentionnés.",
+        "Consent mentioned.": "Consentement mentionné."
+      },
+      severityMap: {
+        "High Risk": "Risque élevé",
+        "Moderate": "Modéré",
+        "Low–Moderate": "Faible à modéré",
+        "Safe Signal": "Signal sûr"
+      },
+      items: {
+        "Irrevocable Content License": {
+          title: "Licence de contenu irrévocable",
+          impact: "Accorde des droits qui ne peuvent être retirés même après arrêt du service.",
+          action: "Vérifiez si vous gardez la propriété et si les droits cessent à la suppression."
+        },
+        "Perpetual Content License": {
+          title: "Licence de contenu perpétuelle",
+          impact: "Permet une utilisation indéfinie de votre contenu dans le temps.",
+          action: "Évitez de publier des contenus sensibles si des droits perpétuels s'appliquent."
+        },
+        "Changes or Sharing Without Notice": {
+          title: "Modifications ou partage sans préavis",
+          impact: "Les conditions ou l'usage des données peuvent changer sans avertissement.",
+          action: "Consultez régulièrement les conditions et ne gardez pas tout sur une seule plateforme."
+        },
+        "Automatic Subscription Renewal": {
+          title: "Renouvellement automatique d'abonnement",
+          impact: "L'abonnement peut se renouveler et être facturé sans annulation préalable.",
+          action: "Préfixez un rappel avant renouvellement et vérifiez les modalités d'annulation."
+        },
+        "No Opt-Out Option": {
+          title: "Aucune option de refus (Opt-Out)",
+          impact: "Limite votre possibilité de refuser certains usages de données ou paiements.",
+          action: "Vérifiez les paramètres de confidentialité et de facturation avant de partager."
+        },
+        "No Right to Opt Out": {
+          title: "Aucun droit de retrait",
+          impact: "Restreint explicitement le droit de refus sur des points clés.",
+          action: "Soyez prudent et évitez les données sensibles si le refus est bloqué."
+        },
+        "Forced Arbitration Clause": {
+          title: "Clause d'arbitrage obligatoire",
+          impact: "Impose un arbitrage plutôt qu'un recours judiciaire classique en cas de litige.",
+          action: "Lisez attentivement les règles de règlement des litiges avant de souscrire."
+        },
+        "Rights Waiver Clause": {
+          title: "Clause de renonciation aux droits",
+          impact: "Demande de renoncer à certains droits légaux ou actions collectives.",
+          action: "Examinez les clauses juridiques avec soin avant d'accepter."
+        },
+        "Personal Data Sale": {
+          title: "Vente de données personnelles",
+          impact: "Indique que les données personnelles peuvent être vendues ou partagées.",
+          action: "Recherchez les options de refus ou de non-vente lorsque cela s'applique."
+        },
+        "Personal Information Sale": {
+          title: "Vente d'informations personnelles",
+          impact: "Indique que des informations personnelles peuvent être vendues à des tiers.",
+          action: "Limitez les informations partagées et vérifiez vos réglages de confidentialité."
+        },
+        "Third-Party & Advertiser Data Sharing": {
+          title: "Partage avec tiers et annonceurs",
+          impact: "Les données peuvent être partagées avec des partenaires, régies ou prestataires.",
+          action: "Vérifiez les réglages publicitaires et limitez les partages non essentiels."
+        },
+        "Billing, Payment & Retention Terms": {
+          title: "Facturation, paiement et conservation",
+          impact: "Des clauses sur la facturation, les paiements, la rétention ou l'identité figurent.",
+          action: "Vérifiez les pages de paiement officielles et les durées de conservation."
+        },
+        "Cookies, IP & Technical Telemetry": {
+          title: "Cookies, IP et télémétrie technique",
+          impact: "Des données techniques, cookies ou statistiques servent au fonctionnement.",
+          action: "Gérez vos préférences de cookies et d'analyse dans votre navigateur."
+        }
+      }
+    },
+    de: {
+      snippetPrefix: "Richtlinienausschnitt",
+      actionPrefix: "Empfohlene Maßnahme",
+      safeTitle: "Keine Klauseln mit hohem Risiko erkannt",
+      safeDesc: "In diesem Text wurden keine Dark Patterns oder Hochrisiko-Klauseln erkannt.",
+      safeAction: "Behalte gute Datenschutzgewohnheiten bei und prüfe Berechtigungen regelmäßig.",
+      safeTldr: (score) => `Sicher / Geringes Risiko (${score}/100): Keine großen Risiken in diesem Text gefunden.`,
+      breakdownHdr: (score, label, credit) =>
+        `Richtlinienanalyse — Score liegt bei ${score}/100 (${label}) nach Abwägung von Klauseln und Schutzmaßnahmen (-${credit} Schutzgutschrift).`,
+      safeguardsPrefix: "Schutzmaßnahmen erkannt: ",
+      safeguardsMap: {
+        "Encryption mentioned.": "Verschlüsselung erwähnt.",
+        "Account deletion mentioned.": "Kontolöschung erwähnt.",
+        "Settings / opt-out controls mentioned.": "Einstellungen / Opt-out-Optionen erwähnt.",
+        "Consent mentioned.": "Einwilligung erwähnt."
+      },
+      severityMap: {
+        "High Risk": "Hohes Risiko",
+        "Moderate": "Moderat",
+        "Low–Moderate": "Niedrig–Moderat",
+        "Safe Signal": "Sicheres Signal"
+      },
+      items: {
+        "Irrevocable Content License": {
+          title: "Unwiderrufliche Inhaltslizenz",
+          impact: "Gewährt Rechte, die auch nach Beendigung der Nutzung schwer widerrufbar sind.",
+          action: "Prüfe, ob das Eigentum bei dir bleibt und Rechte bei Löschung enden."
+        },
+        "Perpetual Content License": {
+          title: "Dauerhafte Inhaltslizenz",
+          impact: "Erlaubt die unbefristete Nutzung deiner Inhalte über längere Zeit.",
+          action: "Teile keine sensiblen Inhalte, wenn dauerhafte Rechte greifen."
+        },
+        "Changes or Sharing Without Notice": {
+          title: "Änderungen oder Weitergabe ohne Vorankündigung",
+          impact: "Bedingungen oder Datennutzung können ohne vorherige Mitteilung ändern.",
+          action: "Prüfe Bedingungen regelmäßig und verlasse dich nicht nur auf eine Plattform."
+        },
+        "Automatic Subscription Renewal": {
+          title: "Automatische Abonnementverlängerung",
+          impact: "Abos können sich automatisch verlängern und Kosten auslösen, wenn nicht gekündigt wird.",
+          action: "Setze vor Ablauf eine Erinnerung und prüfe Kündigungsfristen vorab."
+        },
+        "No Opt-Out Option": {
+          title: "Keine Opt-out-Option",
+          impact: "Schränkt die Möglichkeit ein, bestimmten Datennutzungen oder Abrechnungen zu widersprechen.",
+          action: "Prüfe Datenschutz- und Abrechnungseinstellungen vor der Datenangabe."
+        },
+        "No Right to Opt Out": {
+          title: "Kein Recht auf Opt-out",
+          impact: "Schränkt Widerspruchsrechte bei zentralen Punkten ausdrücklich ein.",
+          action: "Gehe vorsichtig vor und meide sensible Daten bei blockiertem Opt-out."
+        },
+        "Forced Arbitration Clause": {
+          title: "Klausel zur Zwangsschiedsgerichtsbarkeit",
+          impact: "Verlangt Streitbeilegung über Schiedsstellen statt regulärer Gerichte.",
+          action: "Lies Streitbeilegungsregeln vor einem kostenpflichtigen Abschluss genau."
+        },
+        "Rights Waiver Clause": {
+          title: "Rechtsverzichtsklausel",
+          impact: "Verlangt den Verzicht auf bestimmte rechtliche Ansprüche oder Sammelklagen.",
+          action: "Prüfe rechtliche Klauseln sorgfältig, bevor du zustimmst."
+        },
+        "Personal Data Sale": {
+          title: "Verkauf personenbezogener Daten",
+          impact: "Deutet darauf hin, dass personenbezogene Daten verkauft oder geteilt werden können.",
+          action: "Achte auf Opt-out- oder Widerspruchsoptionen, sofern verfügbar."
+        },
+        "Personal Information Sale": {
+          title: "Verkauf persönlicher Informationen",
+          impact: "Deutet darauf hin, dass persönliche Informationen an Dritte verkauft werden können.",
+          action: "Begrenze geteilte Informationen und prüfe die Datenschutzeinstellungen."
+        },
+        "Third-Party & Advertiser Data Sharing": {
+          title: "Datenweitergabe an Dritte & Werbepartner",
+          impact: "Daten können mit Partnern, Werbenetzwerken oder Dienstleistern geteilt werden.",
+          action: "Prüfe Werbe- und Datenschutzeinstellungen und begrenze unnötige Weitergabe."
+        },
+        "Billing, Payment & Retention Terms": {
+          title: "Abrechnungs-, Zahlungs- & Aufbewahrungsregeln",
+          impact: "Enthält Angaben zu Zahlung, Abrechnung, Speicherdauer oder Identitätsprüfung.",
+          action: "Prüfe offizielle Zahlungsseiten sowie Lösch- und Speicherfristen."
+        },
+        "Cookies, IP & Technical Telemetry": {
+          title: "Cookies, IP & Technische Telemetrie",
+          impact: "Technische Daten, Cookies oder Analysen werden für Betrieb und Diagnose genutzt.",
+          action: "Verwalte Cookie- und Analyse-Einstellungen in deinem Browser."
+        }
+      }
+    },
+    pt: {
+      snippetPrefix: "Trecho da política",
+      actionPrefix: "Ação recomendada",
+      safeTitle: "Nenhuma cláusula de alto risco detectada",
+      safeDesc: "Nenhuma armadilha de privacidade ou cláusula de alto risco encontrada neste texto.",
+      safeAction: "Mantenha bons hábitos de privacidade e revise permissões periodicamente.",
+      safeTldr: (score) => `Seguro / Baixo risco (${score}/100): Nenhum risco grave encontrado neste texto.`,
+      breakdownHdr: (score, label, credit) =>
+        `Análise da política — Pontuação de ${score}/100 (${label}) após equilibrar cláusulas e proteções (-${credit} de crédito).`,
+      safeguardsPrefix: "Proteções identificadas: ",
+      safeguardsMap: {
+        "Encryption mentioned.": "Criptografia mencionada.",
+        "Account deletion mentioned.": "Exclusão de conta mencionada.",
+        "Settings / opt-out controls mentioned.": "Controles de configurações / opt-out mencionados.",
+        "Consent mentioned.": "Consentimento mencionado."
+      },
+      severityMap: {
+        "High Risk": "Alto risco",
+        "Moderate": "Moderado",
+        "Low–Moderate": "Baixo–Moderado",
+        "Safe Signal": "Sinal seguro"
+      },
+      items: {
+        "Irrevocable Content License": {
+          title: "Licença de conteúdo irrevogável",
+          impact: "Concede direitos que não podem ser revogados mesmo após parar de usar o serviço.",
+          action: "Verifique se você mantém a propriedade e se os direitos cessam ao excluir a conta."
+        },
+        "Perpetual Content License": {
+          title: "Licença de conteúdo perpétua",
+          impact: "Permite o uso indefinido do seu conteúdo ao longo do tempo.",
+          action: "Evite enviar dados sensíveis se houver direitos perpétuos."
+        },
+        "Changes or Sharing Without Notice": {
+          title: "Alterações ou compartilhamento sem aviso",
+          impact: "Termos ou uso de dados podem mudar sem aviso prévio.",
+          action: "Revise os termos com frequência e não dependa de uma única plataforma."
+        },
+        "Automatic Subscription Renewal": {
+          title: "Renovação automática de assinatura",
+          impact: "Assinaturas podem renovar e cobrar automaticamente se não forem canceladas.",
+          action: "Crie um lembrete antes da renovação e confira as regras de cancelamento."
+        },
+        "No Opt-Out Option": {
+          title: "Sem opção de opt-out",
+          impact: "Limita a possibilidade de recusar certos usos de dados ou cobranças.",
+          action: "Confira configurações de privacidade e cobrança antes de enviar dados."
+        },
+        "No Right to Opt Out": {
+          title: "Sem direito de opt-out",
+          impact: "Restringe expressamente o direito de recusa em termos importantes.",
+          action: "Tenha cautela e evite dados sensíveis se o opt-out for bloqueado."
+        },
+        "Forced Arbitration Clause": {
+          title: "Cláusula de arbitragem obrigatória",
+          impact: "Exige resolver disputas por arbitragem em vez da Justiça comum.",
+          action: "Leia as regras de resolução de disputas antes de assinar serviços pagos."
+        },
+        "Rights Waiver Clause": {
+          title: "Cláusula de renúncia de direitos",
+          impact: "Solicita abrir mão de certos direitos legais ou ações coletivas.",
+          action: "Avalie os termos jurídicos com atenção antes de aceitar."
+        },
+        "Personal Data Sale": {
+          title: "Venda de dados pessoais",
+          impact: "Indica que dados pessoais podem ser vendidos ou compartilhados com terceiros.",
+          action: "Busque opções de opt-out ou não venda/compartilhamento quando aplicável."
+        },
+        "Personal Information Sale": {
+          title: "Venda de informações pessoais",
+          impact: "Indica que informações pessoais podem ser vendidas a compradores externos.",
+          action: "Limite os dados compartilhados e revise suas opções de privacidade."
+        },
+        "Third-Party & Advertiser Data Sharing": {
+          title: "Compartilhamento com terceiros e anunciantes",
+          impact: "Dados podem ser compartilhados com parceiros, anunciantes ou provedores.",
+          action: "Revise configurações de anúncios e privacidade e reduza compartilhamentos."
+        },
+        "Billing, Payment & Retention Terms": {
+          title: "Termos de cobrança, pagamento e retenção",
+          impact: "Há menções a cobrança, pagamento, retenção de dados ou verificação de identidade.",
+          action: "Confira páginas oficiais de pagamento e prazos de retenção ou exclusão."
+        },
+        "Cookies, IP & Technical Telemetry": {
+          title: "Cookies, IP e telemetria técnica",
+          impact: "Dados técnicos, cookies ou métricas são usados para operação e diagnóstico.",
+          action: "Gerencie preferências de cookies e análise no seu navegador."
+        }
+      }
+    },
+    ar: {
+      snippetPrefix: "مقتطف من السياسة",
+      actionPrefix: "الإجراء الموصى به",
+      safeTitle: "لم يتم رصد بنود عالية الخطورة",
+      safeDesc: "لم يتم العثور على أنماط مضللة أو بنود عالية الخطورة في هذا النص.",
+      safeAction: "حافظ على ممارسات الخصوصية الجيدة وراجع الأذونات بشكل دوري.",
+      safeTldr: (score) => `آمن / منخفض الخطورة (${score}/100): لم يتم العثور على مخاطر كبيرة في هذا النص.`,
+      breakdownHdr: (score, label, credit) =>
+        `تحليل السياسة — النتيجة ${score}/100 (${label}) بعد موازنة البنود والضمانات (-${credit} رصيد حماية).`,
+      safeguardsPrefix: "الضمانات المذكورة: ",
+      safeguardsMap: {
+        "Encryption mentioned.": "تم ذكر التشفير.",
+        "Account deletion mentioned.": "تم ذكر حذف الحساب.",
+        "Settings / opt-out controls mentioned.": "تم ذكر إعدادات / خيارات إلغاء الاشتراك.",
+        "Consent mentioned.": "تم ذكر الموافقة."
+      },
+      severityMap: {
+        "High Risk": "خطورة عالية",
+        "Moderate": "متوسط الخطورة",
+        "Low–Moderate": "منخفض إلى متوسط",
+        "Safe Signal": "إشارة آمنة"
+      },
+      items: {
+        "Irrevocable Content License": {
+          title: "ترخيص محتوى غير قابل للإلغاء",
+          impact: "يمنح حقوقاً قد يتعذر سحبها حتى بعد التوقف عن استخدام الخدمة.",
+          action: "تحقق من بقاء الملكية لك وما إذا كانت الحقوق تنتهي عند حذف الحساب."
+        },
+        "Perpetual Content License": {
+          title: "ترخيص محتوى دائم",
+          impact: "يسمح باستخدام المحتوى المقدم إلى أجل غير مسمى بمرور الوقت.",
+          action: "تجنب مشاركة البيانات الحساسة إذا كانت الحقوق الدائمة سارية."
+        },
+        "Changes or Sharing Without Notice": {
+          title: "تغييرات أو مشاركة دون إشعار",
+          impact: "قد تتغير الشروط أو استخدام البيانات دون تنبيه مسبق.",
+          action: "راجع الشروط دورياً ولا تعتمد على منصة واحدة للبيانات المهمة."
+        },
+        "Automatic Subscription Renewal": {
+          title: "تجديد الاشتراك تلقائياً",
+          impact: "قد يتجدد الاشتراك ويتم الخصم تلقائياً ما لم يتم الإلغاء.",
+          action: "اضبط تذكيراً قبل موعد التجديد وتحقق من شروط الإلغاء مسبقاً."
+        },
+        "No Opt-Out Option": {
+          title: "عدم توفر خيار إلغاء الاشتراك",
+          impact: "يحد من قدرتك على رفض بعض استخدامات البيانات أو شروط الفوترة.",
+          action: "راجع إعدادات الخصوصية والفوترة قبل مشاركة المعلومات."
+        },
+        "No Right to Opt Out": {
+          title: "لا يوجد حق في إلغاء الاشتراك",
+          impact: "يقيد صراحة حق الاعتراض أو إلغاء الاشتراك في بنود رئيسية.",
+          action: "تعامل بحذر وتجنب البيانات الحساسة إذا كان خيار الرفض مقيداً."
+        },
+        "Forced Arbitration Clause": {
+          title: "بند التحكيم الإجباري",
+          impact: "يلزم بحل النزاعات عبر التحكيم بدلاً من المحاكم العادية.",
+          action: "اقرأ شروط تسوية النزاعات بعناية قبل الاشتراك في الخدمات المدفوعة."
+        },
+        "Rights Waiver Clause": {
+          title: "بند التنازل عن الحقوق",
+          impact: "يطلب التنازل عن بعض الحقوق القانونية أو الدعاوى الجماعية.",
+          action: "راجع البنود القانونية بدقة قبل الموافقة."
+        },
+        "Personal Data Sale": {
+          title: "بيع البيانات الشخصية",
+          impact: "يشير إلى احتمال بيع البيانات الشخصية أو مشاركتها مع أطراف خارجية.",
+          action: "ابحث عن خيارات إلغاء الاشتراك أو عدم البيع عند توفرها."
+        },
+        "Personal Information Sale": {
+          title: "بيع المعلومات الشخصية",
+          impact: "يشير إلى احتمال بيع المعلومات الشخصية لمشترين خارجيين.",
+          action: "قلل المعلومات المشتركة وراجع إعدادات الخصوصية."
+        },
+        "Third-Party & Advertiser Data Sharing": {
+          title: "مشاركة البيانات مع أطراف ثالثة ومعلنين",
+          impact: "قد تتم مشاركة البيانات مع شركاء أو معلنين أو مزودي خدمات.",
+          action: "راجع إعدادات الإعلانات والخصوصية وقلل المشاركة غير الضرورية."
+        },
+        "Billing, Payment & Retention Terms": {
+          title: "شروط الفوترة والدفع والاحتفاظ بالبيانات",
+          impact: "توجد بنود تتعلق بالفوترة أو الدفع أو مدة الاحتفاظ أو التحقق من الهوية.",
+          action: "تحقق من صفحات الدفع الرسمية وفترات الاحتفاظ أو الحذف."
+        },
+        "Cookies, IP & Technical Telemetry": {
+          title: "ملفات تعريف الارتباط وعنوان IP والبيانات التقنية",
+          impact: "تُجمع بيانات تقنية أو ملفات تعريف ارتباط أو تحليلات للتشغيل والتشخيص.",
+          action: "أدر تفضيلات ملفات تعريف الارتباط والتحليلات من المتصفح."
+        }
+      }
+    },
+    ja: {
+      snippetPrefix: "ポリシー抜粋",
+      actionPrefix: "推奨アクション",
+      safeTitle: "高リスク条項は検出されませんでした",
+      safeDesc: "このテキストにダークパターンや高リスク条項は見つかりませんでした。",
+      safeAction: "基本的なプライバシー対策を維持し、権限を定期的に確認してください。",
+      safeTldr: (score) => `安全 / 低リスク（${score}/100）：このポリシーに重大なリスクは見当たりません。`,
+      breakdownHdr: (score, label, credit) =>
+        `ポリシー分析 — 条項と保護要素を調整したスコアは ${score}/100（${label}）です（保護クレジット：-${credit}）。`,
+      safeguardsPrefix: "確認された保護要素：",
+      safeguardsMap: {
+        "Encryption mentioned.": "暗号化の記載があります。",
+        "Account deletion mentioned.": "アカウント削除の記載があります。",
+        "Settings / opt-out controls mentioned.": "設定・オプトアウト管理の記載があります。",
+        "Consent mentioned.": "同意に関する記載があります。"
+      },
+      severityMap: {
+        "High Risk": "高リスク",
+        "Moderate": "中程度",
+        "Low–Moderate": "低〜中程度",
+        "Safe Signal": "安全シグナル"
+      },
+      items: {
+        "Irrevocable Content License": {
+          title: "取消不能なコンテンツライセンス",
+          impact: "利用停止後も撤回が難しい、またはできない権利を付与します。",
+          action: "所有権が残るか、アカウント削除で権利が終了するか確認してください。"
+        },
+        "Perpetual Content License": {
+          title: "永続的なコンテンツライセンス",
+          impact: "投稿コンテンツを長期にわたり無期限で利用できる条項です。",
+          action: "永続的利用が適用される場合、機密性の高い内容は避けてください。"
+        },
+        "Changes or Sharing Without Notice": {
+          title: "通知なしの変更・共有",
+          impact: "事前通知なく規約やデータ利用内容が変更される可能性があります。",
+          action: "定期的に規約を確認し、重要なデータを一か所だけに置かないでください。"
+        },
+        "Automatic Subscription Renewal": {
+          title: "サブスクリプションの自動更新",
+          impact: "解約しない限り自動更新され、料金が請求される場合があります。",
+          action: "更新日前にリマインダーを設定し、解約条件を事前に確認してください。"
+        },
+        "No Opt-Out Option": {
+          title: "オプトアウト選択肢なし",
+          impact: "特定のデータ利用や請求条件を拒否する選択肢が制限されます。",
+          action: "個人情報や決済情報を入力する前にプライバシー設定を確認してください。"
+        },
+        "No Right to Opt Out": {
+          title: "オプトアウトする権利なし",
+          impact: "主要条件における拒否・オプトアウトの権利が明確に制限されます。",
+          action: "拒否できない場合は機密データの送信を控えてください。"
+        },
+        "Forced Arbitration Clause": {
+          title: "強制仲裁条項",
+          impact: "通常の裁判ではなく仲裁手続きで紛争解決を求める条項です。",
+          action: "有料サービスの利用前に紛争解決の条項をよく確認してください。"
+        },
+        "Rights Waiver Clause": {
+          title: "権利放棄条項",
+          impact: "法的権利や集団訴訟などの放棄を求める内容が含まれます。",
+          action: "同意する前に法的条件を慎重に確認してください。"
+        },
+        "Personal Data Sale": {
+          title: "個人データの販売",
+          impact: "個人データが第三者に販売または共有される可能性があります。",
+          action: "該当する場合はオプトアウトや共有停止の設定を確認してください。"
+        },
+        "Personal Information Sale": {
+          title: "個人情報の販売",
+          impact: "個人情報が外部の買い手に販売される可能性を示します。",
+          action: "共有する情報を最小限にし、プライバシー設定を確認してください。"
+        },
+        "Third-Party & Advertiser Data Sharing": {
+          title: "第三者・広告主とのデータ共有",
+          impact: "提携先、広告主、サービス提供者とデータが共有される場合があります。",
+          action: "広告・プライバシー設定を確認し、不要な共有を抑えてください。"
+        },
+        "Billing, Payment & Retention Terms": {
+          title: "請求・支払い・データ保持条件",
+          impact: "請求・支払い、データ保持期間、本人確認に関する記載があります。",
+          action: "公式の請求ページやデータの保持・削除ルールを確認してください。"
+        },
+        "Cookies, IP & Technical Telemetry": {
+          title: "Cookie・IP・技術テレメトリ",
+          impact: "運用や診断のためにブラウザ情報、IP、Cookie、解析情報が使われます。",
+          action: "ブラウザでCookieや解析の設定を必要に応じて管理してください。"
+        }
+      }
+    },
+    ko: {
+      snippetPrefix: "정책 발췌",
+      actionPrefix: "권장 조치",
+      safeTitle: "고위험 조항이 감지되지 않았습니다",
+      safeDesc: "이 텍스트에서 다크패턴이나 고위험 조항이 발견되지 않았습니다.",
+      safeAction: "기본 개인정보 보호 습관을 유지하고 권한을 주기적으로 확인하세요.",
+      safeTldr: (score) => `안전 / 저위험 (${score}/100): 이 정책 텍스트에서 주요 위험이 발견되지 않았습니다.`,
+      breakdownHdr: (score, label, credit) =>
+        `정책 분석 — 조항과 보호 요소를 반영한 점수는 ${score}/100 (${label})입니다 (보호 크레딧: -${credit}).`,
+      safeguardsPrefix: "확인된 보호 요소: ",
+      safeguardsMap: {
+        "Encryption mentioned.": "암호화 내용이 언급되었습니다.",
+        "Account deletion mentioned.": "계정 삭제 내용이 언급되었습니다.",
+        "Settings / opt-out controls mentioned.": "설정 / 옵트아웃 제어 내용이 언급되었습니다.",
+        "Consent mentioned.": "동의 관련 내용이 언급되었습니다."
+      },
+      severityMap: {
+        "High Risk": "고위험",
+        "Moderate": "보통",
+        "Low–Moderate": "낮음–보통",
+        "Safe Signal": "안전 신호"
+      },
+      items: {
+        "Irrevocable Content License": {
+          title: "취소 불가능한 콘텐츠 라이선스",
+          impact: "서비스 이용을 중단해도 철회하기 어렵거나 불가능한 권리를 부여합니다.",
+          action: "소유권이 유지되는지와 계정 삭제 시 권리가 종료되는지 확인하세요."
+        },
+        "Perpetual Content License": {
+          title: "영구 콘텐츠 라이선스",
+          impact: "제출한 콘텐츠를 장기간 무기한 활용할 수 있도록 허용합니다.",
+          action: "영구적 권리가 적용된다면 민감하거나 사적인 콘텐츠는 피하세요."
+        },
+        "Changes or Sharing Without Notice": {
+          title: "사전 고지 없는 변경 또는 공유",
+          impact: "사전 안내 없이 약관이나 데이터 활용 방식이 바뀔 수 있습니다.",
+          action: "약관을 주기적으로 확인하고 중요 데이터를 한 곳에만 두지 마세요."
+        },
+        "Automatic Subscription Renewal": {
+          title: "구독 자동 갱신",
+          impact: "해지하지 않으면 구독이 자동 갱신되어 요금이 청구될 수 있습니다.",
+          action: "갱신일 전에 알림을 설정하고 해지 규정을 미리 확인하세요."
+        },
+        "No Opt-Out Option": {
+          title: "옵트아웃 선택지 없음",
+          impact: "특정 데이터 활용이나 결제 조건을 거부할 선택지가 제한됩니다.",
+          action: "개인정보나 결제 정보를 입력하기 전에 설정을 확인하세요."
+        },
+        "No Right to Opt Out": {
+          title: "옵트아웃 권리 없음",
+          impact: "핵심 조건에서 거부 또는 옵트아웃 권리가 명시적으로 제한됩니다.",
+          action: "옵트아웃이 제한된다면 민감한 데이터 입력을 자제하세요."
+        },
+        "Forced Arbitration Clause": {
+          title: "강제 중재 조항",
+          impact: "일반 법원 소송 대신 중재를 통해 분쟁을 해결하도록 요구합니다.",
+          action: "유료 서비스 이용 전에 분쟁 해결 조항을 꼼꼼히 읽어보세요."
+        },
+        "Rights Waiver Clause": {
+          title: "권리 포기 조항",
+          impact: "특정 법적 권리나 집단적 청구 권리를 포기하도록 요구합니다.",
+          action: "동의하기 전에 법적 조항을 신중히 검토하세요."
+        },
+        "Personal Data Sale": {
+          title: "개인데이터 판매",
+          impact: "개인데이터가 제3자에게 판매되거나 공유될 수 있음을 나타냅니다.",
+          action: "해당되는 경우 옵트아웃 또는 판매/공유 거부 설정을 확인하세요."
+        },
+        "Personal Information Sale": {
+          title: "개인정보 판매",
+          impact: "개인정보가 외부 구매자에게 판매될 수 있음을 나타냅니다.",
+          action: "공유하는 정보를 최소화하고 개인정보 설정을 점검하세요."
+        },
+        "Third-Party & Advertiser Data Sharing": {
+          title: "제3자 및 광고주 데이터 공유",
+          impact: "파트너, 광고주 또는 서비스 제공업체와 데이터가 공유될 수 있습니다.",
+          action: "광고 및 개인정보 설정을 확인하고 불필요한 공유를 줄이세요."
+        },
+        "Billing, Payment & Retention Terms": {
+          title: "청구, 결제 및 보관 조건",
+          impact: "결제/청구 정보, 데이터 보관 기간 또는 본인확인 조항이 포함됩니다.",
+          action: "공식 결제 페이지와 데이터 보관·삭제 기준을 확인하세요."
+        },
+        "Cookies, IP & Technical Telemetry": {
+          title: "쿠키, IP 및 기술 원격 측정",
+          impact: "서비스 운영 및 진단을 위해 기술 정보, 쿠키, 분석 데이터가 수집됩니다.",
+          action: "브라우저에서 쿠키 및 분석 환경설정을 필요에 맞게 관리하세요."
+        }
+      }
+    },
+    id: {
+      snippetPrefix: "Cuplikan kebijakan",
+      actionPrefix: "Tindakan yang disarankan",
+      safeTitle: "Tidak ada klausul berisiko tinggi yang terdeteksi",
+      safeDesc: "Tidak ditemukan pola gelap atau klausul berisiko tinggi pada teks ini.",
+      safeAction: "Jaga kebiasaan privasi yang baik dan tinjau izin secara berkala.",
+      safeTldr: (score) => `Aman / Risiko Rendah (${score}/100): Tidak ada risiko besar pada teks kebijakan ini.`,
+      breakdownHdr: (score, label, credit) =>
+        `Ringkasan Kebijakan — Skor ${score}/100 (${label}) setelah menyeimbangkan klausul dan perlindungan (-${credit} kredit perlindungan).`,
+      safeguardsPrefix: "Perlindungan yang terdeteksi: ",
+      safeguardsMap: {
+        "Encryption mentioned.": "Enkripsi disebutkan.",
+        "Account deletion mentioned.": "Penghapusan akun disebutkan.",
+        "Settings / opt-out controls mentioned.": "Kontrol pengaturan / opt-out disebutkan.",
+        "Consent mentioned.": "Persetujuan disebutkan."
+      },
+      severityMap: {
+        "High Risk": "Risiko tinggi",
+        "Moderate": "Sedang",
+        "Low–Moderate": "Rendah–Sedang",
+        "Safe Signal": "Sinyal aman"
+      },
+      items: {
+        "Irrevocable Content License": {
+          title: "Lisensi konten yang tidak dapat ditarik kembali",
+          impact: "Memberikan hak yang sulit atau tidak bisa ditarik meski layanan dihentikan.",
+          action: "Periksa apakah kepemilikan tetap pada Anda dan hak berakhir saat akun dihapus."
+        },
+        "Perpetual Content License": {
+          title: "Lisensi konten permanen",
+          impact: "Mengizinkan penggunaan konten Anda tanpa batas waktu.",
+          action: "Hindari mengunggah data sensitif jika hak permanen berlaku."
+        },
+        "Changes or Sharing Without Notice": {
+          title: "Perubahan atau pembagian tanpa pemberitahuan",
+          impact: "Ketentuan atau penggunaan data dapat berubah tanpa pemberitahuan awal.",
+          action: "Tinjau syarat secara berkala dan jangan simpan data penting di satu tempat saja."
+        },
+        "Automatic Subscription Renewal": {
+          title: "Perpanjangan langganan otomatis",
+          impact: "Langganan bisa diperpanjang dan ditagih otomatis jika tidak dibatalkan.",
+          action: "Atur pengingat sebelum tanggal perpanjangan dan cek aturan pembatalan."
+        },
+        "No Opt-Out Option": {
+          title: "Tidak ada opsi opt-out",
+          impact: "Membatasi kemampuan Anda menolak penggunaan data atau tagihan tertentu.",
+          action: "Periksa pengaturan privasi dan penagihan sebelum membagikan data."
+        },
+        "No Right to Opt Out": {
+          title: "Tidak ada hak opt-out",
+          impact: "Membatasi secara tegas hak penolakan pada ketentuan utama.",
+          action: "Berhati-hatilah dan hindari data sensitif jika opt-out dibatasi."
+        },
+        "Forced Arbitration Clause": {
+          title: "Klausul arbitrase wajib",
+          impact: "Mengharuskan sengketa diselesaikan lewat arbitrase, bukan pengadilan biasa.",
+          action: "Baca aturan penyelesaian sengketa dengan teliti sebelum berlangganan."
+        },
+        "Rights Waiver Clause": {
+          title: "Klausul pelepasan hak",
+          impact: "Meminta Anda melepaskan hak hukum tertentu atau gugatan kolektif.",
+          action: "Tinjau ketentuan hukum dengan cermat sebelum menyetujui."
+        },
+        "Personal Data Sale": {
+          title: "Penjualan data pribadi",
+          impact: "Menunjukkan data pribadi mungkin dijual atau dibagikan ke pihak ketiga.",
+          action: "Cari opsi opt-out atau larangan jual/bagi data jika tersedia."
+        },
+        "Personal Information Sale": {
+          title: "Penjualan informasi pribadi",
+          impact: "Menunjukkan informasi pribadi dapat dijual ke pembeli eksternal.",
+          action: "Batasi informasi yang dibagikan dan periksa pengaturan privasi."
+        },
+        "Third-Party & Advertiser Data Sharing": {
+          title: "Berbagi data dengan pihak ketiga & pengiklan",
+          impact: "Data dapat dibagikan ke mitra, pengiklan, atau penyedia layanan.",
+          action: "Periksa pengaturan iklan/privasi dan batasi pembagian yang tidak perlu."
+        },
+        "Billing, Payment & Retention Terms": {
+          title: "Ketentuan penagihan, pembayaran & penyimpanan",
+          impact: "Terdapat ketentuan penagihan, pembayaran, retensi data, atau verifikasi identitas.",
+          action: "Periksa halaman pembayaran resmi serta batas penyimpanan atau penghapusan data."
+        },
+        "Cookies, IP & Technical Telemetry": {
+          title: "Cookie, IP & Telemetri teknis",
+          impact: "Data teknis, cookie, atau analitik digunakan untuk operasi dan diagnostik.",
+          action: "Kelola preferensi cookie dan analitik di browser sesuai kebutuhan."
+        }
+      }
+    }
+  };
 
+  function translatePolicyItemsToLang(lang) {
+    if (document.getElementById("domainSafetyReportCard")) return;
+    const dict = POLICY_ITEMS_I18N[lang] || POLICY_ITEMS_I18N.en;
+    const trapsListEl = document.getElementById("trapsList");
+    const tldrListEl = document.getElementById("tldrList");
+    if (!trapsListEl || !tldrListEl || !dict) return;
+
+    trapsListEl.querySelectorAll(":scope > div").forEach((card) => {
+      const h5 = card.querySelector("h5");
+      const p = card.querySelector("p");
+      if (!h5 || !p) return;
+
+      if (!h5.dataset.origTitle) h5.dataset.origTitle = h5.textContent || "";
+      if (!p.dataset.origDesc) p.dataset.origDesc = p.textContent || "";
+
+      const origTitle = h5.dataset.origTitle;
+      const origDesc = p.dataset.origDesc;
+
+      const titleMatch = origTitle.match(/^(.+?)\s*\(([^)]+)\)$/);
+      const baseTitle = titleMatch ? titleMatch[1].trim() : origTitle.trim();
+      const sevRaw = titleMatch ? titleMatch[2].trim() : "";
+      const sevLocalized = dict.severityMap[sevRaw] || sevRaw;
+
+      const snippetMatch = origDesc.match(/Policy Snippet:\s*"([\s\S]*?)"\s*—\s*([\s\S]*?)\s*\|\s*Recommended Action:\s*([\s\S]*)$/);
+      const noSnippetMatch = origDesc.match(/^([\s\S]*?)\s*\|\s*Recommended Action:\s*([\s\S]*)$/);
+
+      if (baseTitle === "No High-Risk Clauses Detected") {
+        h5.textContent = sevLocalized ? `${dict.safeTitle} (${sevLocalized})` : dict.safeTitle;
+        const snip = snippetMatch ? `${dict.snippetPrefix}: "${snippetMatch[1]}" — ` : "";
+        p.textContent = `${snip}${dict.safeDesc} | ${dict.actionPrefix}: ${dict.safeAction}`;
+        return;
+      }
+
+      const itemObj = dict.items[baseTitle];
+      if (itemObj) {
+        h5.textContent = sevLocalized ? `${itemObj.title} (${sevLocalized})` : itemObj.title;
+        if (snippetMatch) {
+          p.textContent = `${dict.snippetPrefix}: "${snippetMatch[1]}" — ${itemObj.impact} | ${dict.actionPrefix}: ${itemObj.action}`;
+        } else if (noSnippetMatch) {
+          p.textContent = `${itemObj.impact} | ${dict.actionPrefix}: ${itemObj.action}`;
+        }
+      }
+    });
+
+    tldrListEl.querySelectorAll("li").forEach((li) => {
+      if (!li.dataset.origLi) li.dataset.origLi = li.textContent || "";
+      const origLi = li.dataset.origLi;
+
+      const safeMatch = origLi.match(/^Safe \/ Low Risk \((\d+)\/100\):/);
+      if (safeMatch) {
+        li.textContent = dict.safeTldr(safeMatch[1]);
+        return;
+      }
+
+      const hdrMatch = origLi.match(
+        /^Policy Breakdown — Score is (\d+)\/100 \(([^)]+)\) after balancing clauses and safeguards \(-(\d+) safeguard credit\)\./
+      );
+      if (hdrMatch) {
+        li.textContent = dict.breakdownHdr(hdrMatch[1], hdrMatch[2], hdrMatch[3]);
+        return;
+      }
+
+      if (origLi.startsWith("Safeguards Noted: ")) {
+        const rawSafeguards = origLi.replace("Safeguards Noted: ", "");
+        const translatedSafeguards = rawSafeguards
+          .split(" | ")
+          .map((part) => dict.safeguardsMap[part.trim()] || part.trim())
+          .join(" | ");
+        li.textContent = `${dict.safeguardsPrefix}${translatedSafeguards}`;
+        return;
+      }
+
+      const colonIdx = origLi.indexOf(": ");
+      if (colonIdx > -1) {
+        const keyPart = origLi.slice(0, colonIdx).trim();
+        const itemObj = dict.items[keyPart];
+        if (itemObj) {
+          li.textContent = `${itemObj.title}: ${itemObj.impact}`;
+        }
+      }
+    });
+  }
   function translateNonDomainResults(lang) {
     const targetLang = Object.prototype.hasOwnProperty.call(DS_I18N, lang) ? lang : "en";
     const dict = DS_I18N[targetLang] || DS_I18N.en;
@@ -1621,6 +2605,7 @@ if (targetInput) {
         level === "high" ? dict.descHigh : level === "medium" ? dict.descMedium : dict.descLow
       );
     }
+      translatePolicyItemsToLang(targetLang);
   }
 window.translateNonDomainResults = translateNonDomainResults;
   window.applyAppLanguage = function (lang) {
