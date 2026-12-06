@@ -703,6 +703,9 @@ html.ds-hide-splash-today #ds-splash-screen *,
       }
       if (scoreEl) scoreEl.className = "text-2xl font-black text-emerald-400";
     }
+      if (typeof window.translateNonDomainResults === "function" && typeof window.getCurrentLang === "function") {
+  window.translateNonDomainResults(window.getCurrentLang());
+}
   }
 
  async function inspectDomainSafety(rawInput) {
@@ -1540,7 +1543,7 @@ if (targetInput) {
       );
     }
   }
-
+window.translateNonDomainResults = translateNonDomainResults;
   window.applyAppLanguage = function (lang) {
     const targetLang = DS_I18N[lang] ? lang : "en";
     try {
