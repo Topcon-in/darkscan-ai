@@ -749,8 +749,11 @@ html.ds-hide-splash-today #ds-splash-screen *,
   }
 
 async function inspectDomainSafety(rawInput) {
-  const cleanDomain = rawInput
-    .trim()
+  const trimmedRaw = rawInput.trim();
+  const hasHttpProtocol = /^http:\/\//i.test(trimmedRaw);
+  const hasTrackingParams = /[?&](utm_[a-z0-9_-]+|fbclid|gclid|igshid|ref|aff|affiliate|click_id)=/i.test(trimmedRaw);
+
+  const cleanDomain = trimmedRaw
     .toLowerCase()
     .replace(/^https?:\/\//, "")
     .replace(/\/.*$/, "")
@@ -763,10 +766,23 @@ async function inspectDomainSafety(rawInput) {
   const domainParts = cleanDomain.split(".");
   const rdapDomain = domainParts.length > 2 ? domainParts.slice(-2).join(".") : cleanDomain;
 
-  let riskScore = 4;
+  let riskScore = 8;
   let strongRiskSignals = 0;
+  let moderateSignalsCount = 0;
   const signals = [];
   const dnsSummary = { aRecords: [], mxRecords: [], hasSpf: false };
+
+  if (hasHttpProtocol) {
+    riskScore += 14;
+    moderateSignalsCount += 1;
+    signals.push("Link uses plain HTTP instead of HTTPS — connection traffic is not encrypted in transit.");
+  }
+
+  if (hasTrackingParams) {
+    riskScore += 22;
+    moderateSignalsCount += 1;
+    signals.push("URL contains campaign, referral, or click-tracking parameters — review destination and tracking exposure.");
+  }
 
   try {
     const [aRes, mxRes, txtRes] = await Promise.all([
@@ -785,13 +801,14 @@ async function inspectDomainSafety(rawInput) {
       signals.push("No active IPv4 (A) record found — the domain may be inactive, parked, or unresolvable.");
     }
     if (dnsSummary.mxRecords.length === 0) {
-      riskScore += 2;
+      riskScore += 4;
     }
     if (!dnsSummary.hasSpf) {
-      riskScore += 2;
+      riskScore += 4;
     }
   } catch {
-    riskScore += 4;
+    riskScore += 8;
+    moderateSignalsCount += 1;
     signals.push("Live DNS lookup could not complete; verify the destination independently.");
   }
 
@@ -811,15 +828,17 @@ async function inspectDomainSafety(rawInput) {
           riskScore += 46;
           strongRiskSignals += 1;
           signals.push(`Very recently registered domain (${ageDays} days old) — newly registered domains carry higher scam/phishing risk.`);
-        } else if (ageDays < 90) {
-          riskScore += 22;
-          signals.push(`Young domain (${ageDays} days old) — verify trustworthiness before sharing sensitive or payment info.`);
         } else if (ageDays < 180) {
+          riskScore += 22;
+          moderateSignalsCount += 1;
+          signals.push(`Relatively new domain (${ageDays} days old) — verify trustworthiness before sharing sensitive or payment info.`);
+        } else if (ageDays < 365) {
           riskScore += 10;
-          signals.push(`Relatively new domain (${ageDays} days old) — check reputation and reviews carefully.`);
+          moderateSignalsCount += 1;
+          signals.push(`Domain is under 1 year old (${ageDays} days) — check reputation and reviews carefully.`);
         } else {
           isEstablishedDomain = true;
-          riskScore = Math.max(4, riskScore - 4);
+          riskScore = Math.max(8, riskScore - 2);
         }
       }
     }
@@ -855,11 +874,15 @@ async function inspectDomainSafety(rawInput) {
     signals.push("Complex domain/subdomain structure detected — often used in deceptive or lookalike links.");
   }
 
-  if (isEstablishedDomain && strongRiskSignals === 0 && riskScore >= 25) {
-    riskScore = 18;
+  if (isEstablishedDomain && strongRiskSignals === 0) {
+    if (moderateSignalsCount > 0 && riskScore < 25) {
+      riskScore = 28;
+    } else if (moderateSignalsCount === 0 && riskScore >= 25) {
+      riskScore = 16;
+    }
   }
 
-  riskScore = Math.max(4, Math.min(95, riskScore));
+  riskScore = Math.max(8, Math.min(95, riskScore));
   const verdict = riskScore >= 60 ? "RISKY / HIGH RISK" : riskScore >= 25 ? "MODERATE RISK" : "SAFE";
 
   return {
