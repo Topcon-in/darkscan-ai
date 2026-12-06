@@ -900,25 +900,134 @@ async function inspectDomainSafety(rawInput) {
 }
 
 function analyzePolicyInDetail(rawText) {
-  const cleanText = rawText.replace(/\s+/g, " ").trim();
+  const cleanText = String(rawText || "").replace(/\s+/g, " ").trim();
   const lower = cleanText.toLowerCase();
   const sentences = cleanText
     .split(/(?<=[.!?])\s+/)
     .map((s) => s.trim())
-    .filter((s) => s.length > 8);
+    .filter((s) => s.length > 6);
 
-  const negationRegex = /\b(do not|don't|does not|doesn't|never|no|not|without)\b[^.?!]{0,65}/i;
+  const negationRegex = /\b(do not|don't|does not|doesn't|never|no|not|without)\b[^.?!]{0,55}/i;
   const isNegatedSentence = (sentence) => negationRegex.test(sentence);
 
-  const findRiskySnippet = (patterns) => {
+  const findSnippet = (patterns) => {
     const hit = sentences.find((s) => {
-      if (isNegatedSentence(s)) return false;
       const l = s.toLowerCase();
       return patterns.some((p) => l.includes(p));
     });
     if (!hit) return "";
     return hit.length > 180 ? hit.slice(0, 177) + "..." : hit;
   };
+
+  const deceptiveRules = [
+    {
+      phrase: "irrevocable license",
+      title: "Irrevocable Content License",
+      severity: "High Risk",
+      points: 18,
+      impact: "Grants rights that cannot be taken back even if you stop using the service.",
+      action: "Check whether you retain ownership and whether rights end upon account deletion."
+    },
+    {
+      phrase: "perpetual license",
+      title: "Perpetual Content License",
+      severity: "High Risk",
+      points: 18,
+      impact: "Allows indefinite use of your submitted content over time.",
+      action: "Avoid uploading sensitive or private content if perpetual rights apply."
+    },
+    {
+      phrase: "without notice",
+      title: "Changes or Sharing Without Notice",
+      severity: "High Risk",
+      points: 16,
+      impact: "Terms or data practices may change or apply without advance warning to you.",
+      action: "Revisit policy terms periodically and avoid storing critical data solely on the platform."
+    },
+    {
+      phrase: "automatic renewal",
+      title: "Automatic Subscription Renewal",
+      severity: "High Risk",
+      points: 16,
+      impact: "Subscriptions can renew automatically and charge your payment method unless canceled.",
+      action: "Set a reminder before renewal dates and check cancellation terms upfront."
+    },
+    {
+      phrase: "cannot opt out",
+      title: "No Opt-Out Option",
+      severity: "High Risk",
+      points: 18,
+      impact: "Restricts your ability to opt out of certain data uses or billing terms.",
+      action: "Review privacy and billing controls before committing personal or payment info."
+    },
+    {
+      phrase: "no right to opt out",
+      title: "No Right to Opt Out",
+      severity: "High Risk",
+      points: 18,
+      impact: "Explicitly limits or removes opt-out rights on key terms.",
+      action: "Proceed cautiously and avoid sharing sensitive data if opt-out is blocked."
+    },
+    {
+      phrase: "forced arbitration",
+      title: "Forced Arbitration Clause",
+      severity: "High Risk",
+      points: 16,
+      impact: "Requires disputes to be handled via arbitration rather than standard court claims.",
+      action: "Read dispute-resolution terms carefully before signing up for paid services."
+    },
+    {
+      phrase: "waive your right",
+      title: "Rights Waiver Clause",
+      severity: "High Risk",
+      points: 16,
+      impact: "Asks you to give up certain legal or collective claims.",
+      action: "Review legal terms closely before accepting."
+    },
+    {
+      phrase: "sell your personal data",
+      title: "Personal Data Sale",
+      severity: "High Risk",
+      points: 20,
+      impact: "Indicates personal data may be sold or monetized with third parties.",
+      action: "Look for opt-out or 'Do Not Sell/Share' controls where applicable."
+    },
+    {
+      phrase: "sell personal information",
+      title: "Personal Information Sale",
+      severity: "High Risk",
+      points: 20,
+      impact: "Indicates personal information may be sold to external buyers.",
+      action: "Limit personal details shared and review privacy settings."
+    }
+  ];
+
+  const moderateChecks = [
+    {
+      title: "Third-Party & Advertiser Data Sharing",
+      severity: "Moderate",
+      basePoints: 14,
+      patterns: ["third party", "third parties", "advertisers", "advertising networks", "affiliates", "share personal data", "share information"],
+      impact: "Information may be shared with external partners, advertisers, or service providers.",
+      action: "Check ad/privacy settings and limit non-essential data sharing."
+    },
+    {
+      title: "Billing, Payment & Retention Terms",
+      severity: "Moderate",
+      basePoints: 14,
+      patterns: ["billing", "payment", "indefinitely", "retain", "retention", "government id", "identity verification"],
+      impact: "Billing/payment details or data retention/identity clauses are present.",
+      action: "Verify official billing pages and check data deletion or retention limits."
+    },
+    {
+      title: "Cookies, IP & Technical Telemetry",
+      severity: "Low–Moderate",
+      basePoints: 9,
+      patterns: ["browser type", "ip address", "cookies", "analytics", "operating system", "device type"],
+      impact: "Standard technical, cookie, or analytics data is collected for operation and diagnostics.",
+      action: "Manage browser cookie or analytics preferences as needed."
+    }
+  ];
 
   let riskPoints = 8;
   let protectionCredits = 0;
@@ -927,138 +1036,80 @@ function analyzePolicyInDetail(rawText) {
   const protections = [];
   const tldr = [];
 
-  const checks = [
-    {
-      title: "Third-Party & Partner Data Sharing",
-      severity: "Moderate",
-      basePoints: 16,
-      patterns: [
-        "share information",
-        "share your personal information",
-        "share data",
-        "third party",
-        "third parties",
-        "affiliates",
-        "advertising networks",
-        "advertisers",
-        "analytics partners"
-      ],
-      userImpact: "Data may be shared with service providers, affiliates, partners, or advertising networks per policy terms.",
-      action: "Review privacy preferences and opt-out controls where available."
-    },
-    {
-      title: "Financial, Billing & Identity Verification Terms",
-      severity: "Moderate",
-      basePoints: 16,
-      patterns: ["payment", "billing", "credit", "loan", "bank", "identity verification", "government id", "tax id"],
-      userImpact: "Financial, payment, billing, or identity verification disclosures are mentioned in the text.",
-      action: "Only provide payment or identity details on verified official services."
-    },
-    {
-      title: "Device Permissions, Location & Data Retention",
-      severity: "Moderate",
-      basePoints: 13,
-      patterns: ["precise location", "camera", "microphone", "contacts", "indefinitely", "retain", "retention"],
-      userImpact: "Device permissions, location access, or retention rules are described in the policy.",
-      action: "Grant only necessary permissions and check data retention or deletion options."
-    },
-    {
-      title: "Cookies, IP & Standard Technical Telemetry",
-      severity: "Low–Moderate",
-      basePoints: 10,
-      patterns: ["browser type", "ip address", "cookies", "operating system", "device type", "general location", "analytics"],
-      userImpact: "Standard technical, analytics, or cookie signals are used for service functionality and diagnostics.",
-      action: "Manage cookie and analytics settings in your browser or app."
-    },
-    {
-      title: "Policy Updates & Legal / Corporate Transfers",
-      severity: "Low–Moderate",
-      basePoints: 9,
-      patterns: ["merger", "acquisition", "business transfer", "amend", "update our privacy policy", "law enforcement", "legal obligations"],
-      userImpact: "Standard clauses regarding policy updates, legal obligations, or corporate transfers are present.",
-      action: "Review updated terms when material changes are announced."
-    }
-  ];
-
-  const deceptivePhrases = [
-    "sell your personal data",
-    "sell personal information",
-    "cannot opt out",
-    "no right to opt out",
-    "irrevocable license",
-    "perpetual license",
-    "without notice",
-    "automatic renewal",
-    "forced arbitration",
-    "waive your right"
-  ];
-
-  deceptivePhrases.forEach((phrase) => {
-    if (lower.includes(phrase) && !lower.includes("do not sell") && !lower.includes("don't sell")) {
+  deceptiveRules.forEach((rule) => {
+    if (lower.includes(rule.phrase)) {
+      if (
+        (rule.phrase === "sell your personal data" || rule.phrase === "sell personal information") &&
+        (lower.includes("do not sell") || lower.includes("don't sell"))
+      ) {
+        return;
+      }
       deceptiveSignals += 1;
-      riskPoints += 16;
+      riskPoints += rule.points;
+      const snippet = findSnippet([rule.phrase]);
+      findings.push({
+        title: rule.title,
+        severity: rule.severity,
+        evidence: snippet,
+        userImpact: rule.impact,
+        action: rule.action
+      });
+      tldr.push(`${rule.title}: ${rule.impact}`);
     }
   });
 
-  checks.forEach((c) => {
-    const matchingSentences = sentences.filter((s) => {
-      if (isNegatedSentence(s)) return false;
+  moderateChecks.forEach((c) => {
+    const matched = sentences.filter((s) => {
       const l = s.toLowerCase();
-      return c.patterns.some((p) => l.includes(p));
+      if (!c.patterns.some((p) => l.includes(p))) return false;
+      if (deceptiveSignals === 0 && isNegatedSentence(s)) return false;
+      return true;
     });
 
-    if (matchingSentences.length > 0) {
-      const hasUserControl = matchingSentences.some((s) => {
-        const l = s.toLowerCase();
-        return (
-          l.includes("consent") ||
-          l.includes("choice") ||
-          l.includes("opt out") ||
-          l.includes("opt-out") ||
-          l.includes("settings") ||
-          l.includes("control") ||
-          l.includes("manage") ||
-          l.includes("delete")
-        );
-      });
-
-      const adjustedPoints = hasUserControl ? Math.max(7, Math.round(c.basePoints * 0.75)) : c.basePoints;
-      riskPoints += adjustedPoints;
-
-      const snippet = findRiskySnippet(c.patterns);
-      findings.push({
-        title: c.title,
-        severity: c.severity,
-        evidence: snippet,
-        userImpact: c.userImpact,
-        action: c.action
-      });
-      tldr.push(`${c.title}: ${c.userImpact}`);
+    if (matched.length > 0) {
+      const hasControl =
+        deceptiveSignals === 0 &&
+        matched.some((s) => {
+          const l = s.toLowerCase();
+          return l.includes("opt out") || l.includes("opt-out") || l.includes("settings") || l.includes("consent") || l.includes("delete");
+        });
+      riskPoints += hasControl ? Math.max(6, Math.round(c.basePoints * 0.75)) : c.basePoints;
+      const alreadyListed = findings.some((f) => f.title === c.title);
+      if (!alreadyListed) {
+        findings.push({
+          title: c.title,
+          severity: c.severity,
+          evidence: findSnippet(c.patterns),
+          userImpact: c.impact,
+          action: c.action
+        });
+        tldr.push(`${c.title}: ${c.impact}`);
+      }
     }
   });
 
-  if (lower.includes("end-to-end encryption") || lower.includes("encrypted") || lower.includes("encryption")) {
+  if (lower.includes("encryption") || lower.includes("encrypted")) {
     protectionCredits += 4;
-    protections.push("Encryption safeguards mentioned.");
+    protections.push("Encryption mentioned.");
   }
-  if (lower.includes("delete my account") || lower.includes("delete your account") || lower.includes("deletion")) {
+  if (lower.includes("delete my account") || lower.includes("delete your account") || lower.includes("account deletion")) {
     protectionCredits += 3;
-    protections.push("Account or data deletion controls mentioned.");
+    protections.push("Account deletion mentioned.");
   }
-  if (lower.includes("opt out") || lower.includes("opt-out") || lower.includes("your choices") || lower.includes("privacy settings") || lower.includes("settings")) {
+  if (lower.includes("opt out") || lower.includes("opt-out") || lower.includes("privacy settings") || lower.includes("settings")) {
     protectionCredits += 3;
-    protections.push("User choice / settings controls mentioned.");
+    protections.push("Settings / opt-out controls mentioned.");
   }
   if (lower.includes("consent")) {
     protectionCredits += 2;
-    protections.push("Consent-based handling referenced.");
+    protections.push("Consent mentioned.");
   }
 
   protectionCredits = Math.min(12, protectionCredits);
   let finalScore = Math.max(8, Math.min(92, riskPoints - protectionCredits));
 
-  if (deceptiveSignals >= 2 && finalScore < 65) {
-    finalScore = 65;
+  if (deceptiveSignals >= 1 && finalScore < 65) {
+    finalScore = 68;
   } else if (deceptiveSignals === 0) {
     if (finalScore >= 60) {
       finalScore = 48;
@@ -1078,24 +1129,22 @@ function analyzePolicyInDetail(rawText) {
           title: "No High-Risk Clauses Detected",
           severity: "Safe Signal",
           evidence: cleanText.slice(0, 160),
-          userImpact: "No deceptive dark patterns or high-risk data traps were detected in this text.",
-          action: "Maintain standard privacy habits and review permissions periodically."
+          userImpact: "No high-risk clauses or deceptive traps were detected in this text.",
+          action: "Keep standard privacy practices and review permissions periodically."
         }
       ],
       tldr: [
-        `Safe / Low Risk (${safeScore}/100): No major privacy or financial traps found in this text.`,
-        protections.length > 0
-          ? `Safeguards & Controls Noted: ${protections.join(" | ")}`
-          : "User privacy protections look reasonable in the provided text."
+        `Safe / Low Risk (${safeScore}/100): No major traps found in this policy text.`,
+        protections.length > 0 ? `Safeguards Noted: ${protections.join(" | ")}` : "Standard privacy wording detected."
       ]
     };
   }
 
   const label = finalScore >= 60 ? "High Risk" : finalScore >= 25 ? "Moderate" : "Safe";
-  const summaryHeader = `Policy Breakdown — Score is ${finalScore}/100 (${label}) after balancing clauses and safeguards (-${protectionCredits} safeguard credit).`;
-  const fullTldr = [summaryHeader, ...tldr];
+  const header = `Policy Breakdown — Score is ${finalScore}/100 (${label}) after balancing clauses and safeguards (-${protectionCredits} safeguard credit).`;
+  const fullTldr = [header, ...tldr];
   if (protections.length > 0) {
-    fullTldr.push(`Safeguards & Controls Noted: ${protections.join(" | ")}`);
+    fullTldr.push(`Safeguards Noted: ${protections.join(" | ")}`);
   }
 
   return { score: finalScore, findings, tldr: fullTldr };
