@@ -789,73 +789,86 @@ async function inspectDomainSafety(rawInput) {
   const normalizedRaw = normalizeDomainInput(rawInput);
   const hasHttpProtocol = /^http:\/\//i.test(normalizedRaw);
   const hasTrackingParams = /[?&](utm_[a-z0-9_-]+|fbclid|gclid|igshid|ref|aff|affiliate|click_id)=/i.test(normalizedRaw);
-const cleanDomain = normalizedRaw
-  .toLowerCase()
-  .replace(/^https?:\/\//, "")
-  .split(/[/?#]/)[0]
-  .replace(/^www\./, "");
+  const cleanDomain = normalizedRaw
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .split(/[/?#]/)[0]
+    .replace(/^www\./, "");
 
   if (!cleanDomain || !cleanDomain.includes(".")) {
     return { error: "Please enter a valid domain name (e.g., example.com)." };
   }
 
   const domainParts = cleanDomain.split(".");
-
-  let riskScore = 12;
-  let strongRiskSignals = 0;
-  let moderateSignalsCount = 0;
+  const rdapDomain = getRegistrableDomain(cleanDomain);
+  let riskScore = 10;
   const signals = [];
   const dnsSummary = { aRecords: [], mxRecords: [], hasSpf: false };
 
   if (hasHttpProtocol) {
     riskScore += 16;
-    moderateSignalsCount += 1;
     signals.push("Link uses plain HTTP instead of HTTPS — connection traffic is not encrypted in transit.");
   }
+
   if (hasTrackingParams) {
-    riskScore += 20;
-    moderateSignalsCount += 1;
+    riskScore += 18;
     signals.push("URL contains campaign, referral, or click-tracking parameters — review destination and tracking exposure.");
   }
 
+  let rootHasA = false;
+
   try {
-    const [aRes, mxRes, txtRes] = await Promise.all([
+    const lookups = [
       fetch(`https://dns.google/resolve?name=${encodeURIComponent(cleanDomain)}&type=A`).then((r) => r.json()),
       fetch(`https://dns.google/resolve?name=${encodeURIComponent(cleanDomain)}&type=MX`).then((r) => r.json()),
       fetch(`https://dns.google/resolve?name=${encodeURIComponent(cleanDomain)}&type=TXT`).then((r) => r.json())
-    ]);
+    ];
+    if (rdapDomain && rdapDomain !== cleanDomain) {
+      lookups.push(fetch(`https://dns.google/resolve?name=${encodeURIComponent(rdapDomain)}&type=A`).then((r) => r.json()));
+    }
+
+    const results = await Promise.all(lookups);
+    const aRes = results[0];
+    const mxRes = results[1];
+    const txtRes = results[2];
+    const rootARes = results[3];
+
     dnsSummary.aRecords = (aRes.Answer || []).filter((x) => x.type === 1).map((x) => x.data);
     dnsSummary.mxRecords = (mxRes.Answer || []).filter((x) => x.type === 15).map((x) => x.data);
     const txtValues = (txtRes.Answer || []).map((x) => x.data || "");
     dnsSummary.hasSpf = txtValues.some((v) => v.toLowerCase().includes("v=spf1"));
+    rootHasA = rootARes
+      ? (rootARes.Answer || []).some((x) => x.type === 1)
+      : dnsSummary.aRecords.length > 0;
 
-    if (dnsSummary.aRecords.length === 0) {
-      riskScore += 36;
-      strongRiskSignals += 1;
-      signals.push("No active IPv4 (A) record found — domain may be inactive, parked, unresolvable, or sinkholed.");
-    } else {
+    if (dnsSummary.aRecords.length > 0) {
       riskScore -= 8;
+    } else if (rootHasA) {
+      riskScore += 8;
+      signals.push("Subdomain has no direct A record of its own while the root domain resolves.");
+    } else {
+      riskScore += 28;
+      signals.push("No active IPv4 (A) record found — domain may be inactive, parked, or unresolvable.");
     }
+
     if (dnsSummary.mxRecords.length === 0) {
-      riskScore += 6;
-      moderateSignalsCount += 1;
+      riskScore += 2;
       signals.push("No MX (mail exchange) record found for this domain.");
     }
+
     if (!dnsSummary.hasSpf) {
-      riskScore += 6;
-      moderateSignalsCount += 1;
+      riskScore += 2;
       signals.push("No SPF email sender policy record detected.");
     }
   } catch {
-    riskScore += 18;
-    moderateSignalsCount += 1;
+    riskScore += 12;
     signals.push("Live DNS lookup could not complete; verify domain reputation independently.");
   }
 
   let registrationDate = null;
   let ageDays = null;
   let rdapFound = false;
-const rdapDomain = getRegistrableDomain(cleanDomain);
+
   try {
     const rdapRes = await fetch(`https://rdap.org/domain/${encodeURIComponent(rdapDomain)}`);
     if (rdapRes.ok) {
@@ -865,73 +878,62 @@ const rdapDomain = getRegistrableDomain(cleanDomain);
       if (regEvent && regEvent.eventDate) {
         registrationDate = regEvent.eventDate.split("T")[0];
         ageDays = Math.floor((Date.now() - new Date(regEvent.eventDate).getTime()) / 86400000);
-        if (ageDays < 21) {
+        if (ageDays < 30) {
           riskScore += 45;
-          strongRiskSignals += 1;
           signals.push(`Very recently registered domain (${ageDays} days old) — newly registered domains carry higher scam/phishing risk.`);
         } else if (ageDays < 180) {
-          riskScore += 22;
-          moderateSignalsCount += 1;
+          riskScore += 20;
           signals.push(`Relatively new domain (${ageDays} days old) — verify trustworthiness before sharing sensitive or payment info.`);
         } else if (ageDays < 365) {
           riskScore += 10;
-          moderateSignalsCount += 1;
           signals.push(`Domain is under 1 year old (${ageDays} days) — check reputation and reviews carefully.`);
         } else {
           riskScore -= 8;
         }
       }
     } else {
-      riskScore += 14;
-      moderateSignalsCount += 1;
+      riskScore += 10;
       signals.push("RDAP registration record not publicly returned for this domain.");
     }
   } catch {
-    riskScore += 10;
-    moderateSignalsCount += 1;
+    riskScore += 8;
     signals.push("RDAP lookup could not be verified at scan time.");
   }
 
   const highRiskTlds = [".tk", ".ml", ".ga", ".cf", ".gq", ".top", ".xyz", ".click", ".zip", ".loan", ".work", ".rest", ".icu"];
-  const deceptiveUrlTokens = [
-    "login-", "-login", "verify-", "-verify", "update-", "-update", "secure-", "-secure",
-    "support-", "-support", "wallet-", "-wallet", "claim-", "free-", "bonus-", "reward-",
-    "prize-", "kyc-", "-kyc", "refund-", "-refund", ".apk", "-apk", "mod-"
-  ];
+  const deceptiveUrlTokens = ["login-", "-login", "verify-", "-verify", "update-", "-update", "secure-", "-secure", "support-", "-support", "wallet-", "-wallet", "claim-", "free-", "bonus-", "reward-", "prize-", "kyc-", "-kyc", "refund-", "-refund", ".apk", "-apk", "mod-"];
 
   if (highRiskTlds.some((tld) => cleanDomain.endsWith(tld))) {
-    riskScore += 28;
-    strongRiskSignals += 1;
+    riskScore += 34;
     signals.push("High-abuse top-level domain (TLD) detected — frequently associated with spam or deceptive links.");
   }
+
   if (deceptiveUrlTokens.some((token) => cleanDomain.includes(token))) {
-    riskScore += 30;
-    strongRiskSignals += 1;
+    riskScore += 36;
     signals.push("Domain name contains urgency, account-verification, reward, or executable/file patterns.");
   }
 
   const hyphenCount = (cleanDomain.match(/-/g) || []).length;
   const subdomainDepth = Math.max(0, domainParts.length - 2);
-const hasSuspiciousKeyword = /(login|verify|update|secure|support|wallet|claim|free|bonus|reward|prize|kyc|refund|apk|mod)/i.test(cleanDomain);
-const tld = domainParts[domainParts.length - 1] || "";
-const isHighRiskTld = ["tk", "ml", "ga", "cf", "gq", "xyz", "top", "click", "buzz", "rest", "icu", "cam", "sbs"].includes(tld);
+  const hasSuspiciousKeyword = /(login|verify|update|secure|support|wallet|claim|free|bonus|reward|prize|kyc|refund|apk|mod)/i.test(cleanDomain);
+  const tld = domainParts[domainParts.length - 1] || "";
+  const isHighRiskTld = ["tk", "ml", "ga", "cf", "gq", "xyz", "top", "click", "buzz", "rest", "icu", "cam", "sbs"].includes(tld);
 
-if (hyphenCount >= 2 || subdomainDepth >= 3) {
+  if (hyphenCount >= 2 || subdomainDepth >= 3) {
     if (hasSuspiciousKeyword || isHighRiskTld) {
-        riskScore += 18;
-        strongRiskSignals += 1;
-        signals.push("Multi-part domain structure combined with suspicious keywords or high-risk TLD.");
+      riskScore += 18;
+      signals.push("Multi-part domain structure combined with suspicious keywords or high-risk TLD.");
     } else {
-        riskScore += 6;
-        moderateSignalsCount += 1;
-        signals.push("Multi-part or hyphenated domain structure detected.");
+      riskScore += 4;
+      signals.push("Multi-part or hyphenated domain structure detected.");
     }
-}
-  if (!rdapFound && dnsSummary.aRecords.length === 0) {
+  }
+
+  if (!rdapFound && dnsSummary.aRecords.length === 0 && !rootHasA) {
     riskScore = Math.max(riskScore, 65);
   }
 
-  riskScore = Math.max(10, Math.min(95, riskScore));
+  riskScore = Math.max(8, Math.min(95, riskScore));
   const verdict = riskScore >= 60 ? "RISKY / HIGH RISK" : riskScore >= 25 ? "MODERATE RISK" : "SAFE";
 
   return {
@@ -941,9 +943,7 @@ if (hyphenCount >= 2 || subdomainDepth >= 3) {
     registrationDate: registrationDate || "Not available",
     ageDays,
     dnsSummary,
-    signals: signals.length
-      ? signals
-      : ["Live DNS and registration checks completed; review domain reputation independently before trusting."]
+    signals: signals.length ? signals : ["Live DNS and registration checks completed; review domain reputation independently before trusting."]
   };
 }
 
