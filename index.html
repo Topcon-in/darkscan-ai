@@ -648,6 +648,52 @@ async function runAnalysis() {
         const domainReport = await inspectDomainSafety(normalizedInput);
         if (domainReport && !domainReport.error) {
           applyVerdictStyle(domainReport.riskScore);
+            const scoreValueEl = document.getElementById("scoreValue");
+        if (scoreValueEl && typeof domainReport.riskScore === "number") {
+          scoreValueEl.textContent = `${domainReport.riskScore}/100`;
+        }
+
+        const ageText =
+          typeof domainReport.ageDays === "number"
+            ? `${domainReport.ageDays} days (${domainReport.registrationDate})`
+            : domainReport.registrationDate || "Not available";
+        const dnsText = domainReport.dnsSummary
+          ? `A: ${domainReport.dnsSummary.aRecords.length || 0}, MX: ${domainReport.dnsSummary.mxRecords.length || 0}, SPF: ${domainReport.dnsSummary.hasSpf ? "Yes" : "No"}`
+          : "DNS info unavailable";
+
+        const items = [
+          {
+            title: `Domain Lookup: ${domainReport.domain} (${domainReport.verdict})`,
+            desc: `Registration Age: ${ageText} | DNS Summary: ${dnsText}`
+          },
+          ...(domainReport.signals || []).map((sig, idx) => ({
+            title: `Domain Signal #${idx + 1}`,
+            desc: sig
+          }))
+        ];
+
+        if (trapsListEl) {
+          trapsListEl.innerHTML = items
+            .map(
+              (t) =>
+                '<div class="bg-black/40 border border-gray-800/80 p-4 rounded-xl flex items-start space-x-3">' +
+                '<span class="text-indigo-400 mt-0.5 font-bold">></span>' +
+                "<div>" +
+                '<h5 class="text-sm font-bold text-gray-200">' +
+                t.title +
+                "</h5>" +
+                '<p class="text-xs text-gray-400 mt-1 leading-relaxed">' +
+                t.desc +
+                "</p>" +
+                "</div>" +
+                "</div>"
+            )
+            .join("");
+        }
+
+        if (tldrListEl) {
+          tldrListEl.innerHTML = `<li>${domainReport.domain} — ${domainReport.verdict} (${domainReport.riskScore}/100) | ${dnsText} | Age: ${ageText}</li>`;
+        }
           const ageText =
             typeof domainReport.ageDays === "number"
               ? `${domainReport.ageDays} days (${domainReport.registrationDate})`
@@ -1161,6 +1207,10 @@ function analyzePolicyInDetail(rawText) {
 
   if (typeof applyVerdictStyle === "function" && typeof report.riskScore === "number") {
     applyVerdictStyle(report.riskScore);
+  }
+          const scoreValueEl = document.getElementById("scoreValue");
+  if (scoreValueEl && typeof report.riskScore === "number") {
+    scoreValueEl.textContent = `${report.riskScore}/100`;
   }
 
   const ageText =
