@@ -801,17 +801,17 @@ async function inspectDomainSafety(rawInput) {
 
   const domainParts = cleanDomain.split(".");
   const rdapDomain = getRegistrableDomain(cleanDomain);
-  let riskScore = 10;
+  let riskScore = 12;
   const signals = [];
   const dnsSummary = { aRecords: [], mxRecords: [], hasSpf: false };
 
   if (hasHttpProtocol) {
-    riskScore += 18;
+    riskScore += 22;
     signals.push("Link uses plain HTTP instead of HTTPS — connection traffic is not encrypted in transit.");
   }
 
   if (hasTrackingParams) {
-    riskScore += 20;
+    riskScore += 22;
     signals.push("URL contains campaign, referral, or click-tracking parameters — review destination and tracking exposure.");
   }
 
@@ -842,7 +842,7 @@ async function inspectDomainSafety(rawInput) {
       : dnsSummary.aRecords.length > 0;
 
     if (dnsSummary.aRecords.length > 0) {
-      riskScore -= 6;
+      riskScore -= 4;
     } else if (rootHasA) {
       riskScore += 12;
       signals.push("Subdomain has no direct A record of its own while the root domain resolves.");
@@ -888,7 +888,7 @@ async function inspectDomainSafety(rawInput) {
           riskScore += 12;
           signals.push(`Domain is under 1 year old (${ageDays} days) — check reputation and reviews carefully.`);
         } else {
-          riskScore -= 4;
+          riskScore -= 2;
         }
       }
     } else {
@@ -933,7 +933,7 @@ async function inspectDomainSafety(rawInput) {
     riskScore = Math.max(riskScore, 65);
   }
 
-  riskScore = Math.max(8, Math.min(95, riskScore));
+  riskScore = Math.max(6, Math.min(95, riskScore));
   const verdict = riskScore >= 60 ? "RISKY / HIGH RISK" : riskScore >= 25 ? "MODERATE RISK" : "SAFE";
 
   return {
