@@ -580,6 +580,40 @@ html.ds-hide-splash-today #ds-splash-screen *,
     </footer>
 <!-- Final Deep Heuristic & Realistic Scanner Engine -->
 <script>
+function applyVerdictStyle(score) {
+  const numScore = Number(score) || 0;
+  const scoreEl = document.getElementById("scoreValue");
+  const verdictEl = document.getElementById("verdictTitle");
+  const descEl = document.getElementById("verdictDesc");
+  const borderEl = document.getElementById("scoreCardBorder");
+
+  const level = numScore >= 60 ? "high" : numScore >= 25 ? "medium" : "low";
+
+  if (scoreEl) {
+    scoreEl.classList.remove("text-red-400", "text-amber-400", "text-emerald-400");
+    scoreEl.classList.add(
+      level === "high" ? "text-red-400" : level === "medium" ? "text-amber-400" : "text-emerald-400"
+    );
+  }
+
+  if (borderEl) {
+    borderEl.classList.remove("border-red-500", "border-amber-500", "border-emerald-500");
+    borderEl.classList.add(
+      level === "high" ? "border-red-500" : level === "medium" ? "border-amber-500" : "border-emerald-500"
+    );
+  }
+
+  if (typeof window.t === "function") {
+    if (verdictEl) {
+      verdictEl.textContent =
+        level === "high" ? window.t("verdictHigh") : level === "medium" ? window.t("verdictMedium") : window.t("verdictLow");
+    }
+    if (descEl) {
+      descEl.textContent =
+        level === "high" ? window.t("descHigh") : level === "medium" ? window.t("descMedium") : window.t("descLow");
+    }
+  }
+}    
 function normalizeDomainInput(rawInput) {
   return String(rawInput || "")
     .trim()
