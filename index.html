@@ -647,23 +647,6 @@ function isDomainOrLinkInput(rawInput) {
   return /^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#].*)?$/i.test(normalized);
 }
 
-function getRegistrableDomain(cleanDomain) {
-  const parts = String(cleanDomain || "").toLowerCase().split(".").filter(Boolean);
-  if (parts.length <= 2) return parts.join(".");
-  const multiPartSecondLevel = new Set([
-    "co.in", "com.in", "net.in", "org.in", "gen.in", "ind.in",
-    "co.uk", "org.uk", "me.uk", "ltd.uk", "plc.uk",
-    "com.au", "net.au", "org.au", "edu.au",
-    "co.jp", "or.jp", "ne.jp",
-    "com.br", "com.mx", "co.za"
-  ]);
-  const lastTwo = parts.slice(-2).join(".");
-  if (multiPartSecondLevel.has(lastTwo) && parts.length >= 3) {
-    return parts.slice(-3).join(".");
-  }
-  return parts.slice(-2).join(".");
-}
-
 async function runAnalysis() {
   const inputField = document.getElementById("targetInput");
   const rawInputVal = inputField ? inputField.value.trim() : "";
@@ -818,7 +801,7 @@ const cleanDomain = normalizedRaw
 
   const domainParts = cleanDomain.split(".");
 
-  let riskScore = 26;
+  let riskScore = 12;
   let strongRiskSignals = 0;
   let moderateSignalsCount = 0;
   const signals = [];
@@ -929,12 +912,21 @@ const rdapDomain = getRegistrableDomain(cleanDomain);
 
   const hyphenCount = (cleanDomain.match(/-/g) || []).length;
   const subdomainDepth = Math.max(0, domainParts.length - 2);
-  if (hyphenCount >= 2 || subdomainDepth >= 3) {
-    riskScore += 18;
-    strongRiskSignals += 1;
-    signals.push("Hyphenated or multi-subdomain structure detected — often used in lookalike or deceptive domains.");
-  }
+const hasSuspiciousKeyword = /(login|verify|update|secure|support|wallet|claim|free|bonus|reward|prize|kyc|refund|apk|mod)/i.test(cleanDomain);
+const tld = domainParts[domainParts.length - 1] || "";
+const isHighRiskTld = ["tk", "ml", "ga", "cf", "gq", "xyz", "top", "click", "buzz", "rest", "icu", "cam", "sbs"].includes(tld);
 
+if (hyphenCount >= 2 || subdomainDepth >= 3) {
+    if (hasSuspiciousKeyword || isHighRiskTld) {
+        riskScore += 18;
+        strongRiskSignals += 1;
+        signals.push("Multi-part domain structure combined with suspicious keywords or high-risk TLD.");
+    } else {
+        riskScore += 6;
+        moderateSignalsCount += 1;
+        signals.push("Multi-part or hyphenated domain structure detected.");
+    }
+}
   if (!rdapFound && dnsSummary.aRecords.length === 0) {
     riskScore = Math.max(riskScore, 65);
   }
