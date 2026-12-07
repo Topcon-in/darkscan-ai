@@ -817,7 +817,6 @@ const cleanDomain = normalizedRaw
   }
 
   const domainParts = cleanDomain.split(".");
-  const rdapDomain = domainParts.length > 2 ? domainParts.slice(-2).join(".") : cleanDomain;
 
   let riskScore = 26;
   let strongRiskSignals = 0;
