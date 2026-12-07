@@ -580,183 +580,152 @@ html.ds-hide-splash-today #ds-splash-screen *,
     </footer>
 <!-- Final Deep Heuristic & Realistic Scanner Engine -->
 <script>
-  function runAnalysis() {
-    const inputField = document.getElementById("targetInput");
-    const inputVal = inputField ? inputField.value.trim() : "";
-    if (!inputVal) {
-      alert("Please enter a website/app link or paste Terms/Policy text to analyze!");
+function normalizeDomainInput(rawInput) {
+  return String(rawInput || "")
+    .trim()
+    .replace(/\[\.\]/g, ".")
+    .replace(/\(dot\)/gi, ".");
+}
+
+function isDomainOrLinkInput(rawInput) {
+  const normalized = normalizeDomainInput(rawInput);
+  if (!normalized || normalized.length > 220 || /\s/.test(normalized)) return false;
+  if (/^https?:\/\//i.test(normalized)) return true;
+  if (normalized.includes("play.google.com") || normalized.includes("apps.apple.com")) return true;
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#].*)?$/i.test(normalized);
+}
+
+async function runAnalysis() {
+  const inputField = document.getElementById("targetInput");
+  const rawInputVal = inputField ? inputField.value.trim() : "";
+  if (!rawInputVal) {
+    alert("Please enter a website/app link or paste Terms/Policy text to analyze!");
+    return;
+  }
+
+  const normalizedInput = normalizeDomainInput(rawInputVal);
+  const isDomainOrLink = isDomainOrLinkInput(normalizedInput);
+
+  const prevDomainCard = document.getElementById("domainSafetyReportCard");
+  if (prevDomainCard) prevDomainCard.remove();
+
+  const resultsContainer = document.getElementById("resultsContainer");
+  const loadingState = document.getElementById("loadingState");
+  if (resultsContainer) resultsContainer.classList.add("hidden");
+  if (loadingState) loadingState.classList.remove("hidden");
+
+  setTimeout(async function () {
+    if (loadingState) loadingState.classList.add("hidden");
+    if (resultsContainer) {
+      resultsContainer.classList.remove("hidden");
+      resultsContainer.scrollIntoView({ behavior: "smooth" });
+    }
+
+    const offlineNoticeEl = document.getElementById("offlineNotice");
+    if (offlineNoticeEl) offlineNoticeEl.classList.add("hidden");
+
+    const trapsListEl = document.getElementById("trapsList");
+    const tldrListEl = document.getElementById("tldrList");
+
+    if (isDomainOrLink) {
+      if (!navigator.onLine) {
+        if (resultsContainer) resultsContainer.classList.add("hidden");
+        if (offlineNoticeEl) {
+          offlineNoticeEl.classList.remove("hidden");
+          offlineNoticeEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+        return;
+      }
+
+      if (tldrListEl) {
+        tldrListEl.innerHTML =
+          "<li>Domain & Link Scan Mode: Checking live DNS records (A, MX, SPF), RDAP registration age, URL structure, and risk signals.</li>";
+      }
+
+      await renderDomainReportIntoScanner(normalizedInput);
+
+      if (typeof inspectDomainSafety === "function" && trapsListEl) {
+        const domainReport = await inspectDomainSafety(normalizedInput);
+        if (domainReport && !domainReport.error) {
+          applyVerdictStyle(domainReport.riskScore);
+          const ageText =
+            typeof domainReport.ageDays === "number"
+              ? `${domainReport.ageDays} days (${domainReport.registrationDate})`
+              : domainReport.registrationDate || "Not available";
+          const dnsText = domainReport.dnsSummary
+            ? `A: ${domainReport.dnsSummary.aRecords.length || 0}, MX: ${domainReport.dnsSummary.mxRecords.length || 0}, SPF: ${domainReport.dnsSummary.hasSpf ? "Yes" : "No"}`
+            : "DNS info unavailable";
+
+          const items = [
+            {
+              title: `Domain Lookup: ${domainReport.domain} (${domainReport.verdict})`,
+              desc: `Registration Age: ${ageText} | DNS Summary: ${dnsText}`
+            },
+            ...(domainReport.signals || []).map((sig, idx) => ({
+              title: `Domain Signal #${idx + 1}`,
+              desc: sig
+            }))
+          ];
+
+          trapsListEl.innerHTML = items
+            .map(
+              (t) =>
+                '<div class="bg-black/40 border border-gray-800/80 p-4 rounded-xl flex items-start space-x-3">' +
+                '<span class="text-indigo-400 mt-0.5 font-bold">></span>' +
+                "<div>" +
+                '<h5 class="text-sm font-bold text-gray-200">' +
+                t.title +
+                "</h5>" +
+                '<p class="text-xs text-gray-400 mt-1 leading-relaxed">' +
+                t.desc +
+                "</p>" +
+                "</div>" +
+                "</div>"
+            )
+            .join("");
+        }
+      }
       return;
     }
-const prevDomainCard = document.getElementById("domainSafetyReportCard");
-if (prevDomainCard) prevDomainCard.remove();
-    const resultsContainer = document.getElementById("resultsContainer");
-    const loadingState = document.getElementById("loadingState");
-    if (resultsContainer) resultsContainer.classList.add("hidden");
-    if (loadingState) loadingState.classList.remove("hidden");
 
-    setTimeout(async function () {
-      if (loadingState) loadingState.classList.add("hidden");
-      if (resultsContainer) {
-        resultsContainer.classList.remove("hidden");
-        resultsContainer.scrollIntoView({ behavior: "smooth" });
-      }
+    const detailed = analyzePolicyInDetail(rawInputVal);
+    applyVerdictStyle(detailed.score);
 
-      const trimmed = inputVal.trim();
-      const isShortUrlOrDomain =
-        trimmed.length > 0 &&
-        trimmed.length < 150 &&
-        !/\s/.test(trimmed) &&
-        (trimmed.startsWith("http://") ||
-          trimmed.startsWith("https://") ||
-          trimmed.includes("play.google.com") ||
-          trimmed.includes("apps.apple.com") ||
-          /\.[a-z]{2,}(\/|$)/i.test(trimmed));
+    const traps = detailed.findings.map((f) => ({
+      title: `${f.title} (${f.severity})`,
+      desc: `${f.evidence ? `Policy Snippet: "${f.evidence}" — ` : ""}${f.userImpact} | Recommended Action: ${f.action}`
+    }));
 
-      let score = 15;
-      let traps = [];
-      let tldr = [];
-
-      if (isShortUrlOrDomain) {
-        tldr.push(
-          "Link and domain checks evaluate public DNS records (A, MX, SPF), RDAP domain registration age, URL tracking parameters, and app store package identifiers. For clause-level policy analysis, paste the full terms or privacy policy text."
-        );
-      } else {
-        const detailed = analyzePolicyInDetail(trimmed);
-        score = detailed.score;
-        traps = detailed.findings.map((f) => ({
-          title: `${f.title} (${f.severity})`,
-          desc: `${f.evidence ? `Policy Snippet: "${f.evidence}" — ` : ""}${f.userImpact} | Recommended Action: ${f.action}`
-        }));
-        tldr = detailed.tldr;
-      }
-
-      applyVerdictStyle(score);
-
-      const trapsListEl = document.getElementById("trapsList");
-      if (trapsListEl) {
-        trapsListEl.innerHTML = traps
-          .map(
-            (t) =>
-              '<div class="bg-black/40 border border-gray-800/80 p-4 rounded-xl flex items-start space-x-3">' +
-              '<span class="text-indigo-400 mt-0.5 font-bold">></span>' +
-              "<div>" +
-              '<h5 class="text-sm font-bold text-gray-200">' +
-              t.title +
-              "</h5>" +
-              '<p class="text-xs text-gray-400 mt-1 leading-relaxed">' +
-              t.desc +
-              "</p>" +
-              "</div>" +
-              "</div>"
-          )
-          .join("");
-      }
-
-      const tldrListEl = document.getElementById("tldrList");
-      if (tldrListEl) {
-        tldrListEl.innerHTML = tldr.map((item) => "<li>" + item + "</li>").join("");
-      }
-
-      const offlineNoticeEl = document.getElementById("offlineNotice");
-        if (offlineNoticeEl) offlineNoticeEl.classList.add("hidden");
-        if (isShortUrlOrDomain) {
-          if (!navigator.onLine) {
-            if (resultsContainer) resultsContainer.classList.add("hidden");
-            if (offlineNoticeEl) {
-              offlineNoticeEl.classList.remove("hidden");
-              offlineNoticeEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-            }
-            return;
-          }
-          await renderDomainReportIntoScanner(trimmed);
-            if (typeof inspectDomainSafety === "function" && trapsListEl) {
-          const domainReport = await inspectDomainSafety(trimmed);
-          if (domainReport && !domainReport.error) {
-            const ageText =
-              typeof domainReport.ageDays === "number"
-                ? `${domainReport.ageDays} days (${domainReport.registrationDate})`
-                : domainReport.registrationDate || "Not available";
-            const dnsText = domainReport.dnsSummary
-              ? `A: ${domainReport.dnsSummary.aRecords.length || 0}, MX: ${domainReport.dnsSummary.mxRecords.length || 0}, SPF: ${domainReport.dnsSummary.hasSpf ? "Yes" : "No"}`
-              : "DNS info unavailable";
-
-            const items = [
-              {
-                title: `Domain Assessment: ${domainReport.domain} (${domainReport.verdict})`,
-                desc: `Registration Age: ${ageText} | DNS Summary: ${dnsText}`
-              },
-              ...(domainReport.signals || []).map((sig, idx) => ({
-                title: `Domain Check Signal #${idx + 1}`,
-                desc: sig
-              }))
-            ];
-
-            trapsListEl.innerHTML = items
-              .map(
-                (t) =>
-                  '<div class="bg-black/40 border border-gray-800/80 p-4 rounded-xl flex items-start space-x-3">' +
-                  '<span class="text-indigo-400 mt-0.5 font-bold">></span>' +
-                  "<div>" +
-                  '<h5 class="text-sm font-bold text-gray-200">' +
-                  t.title +
-                  "</h5>" +
-                  '<p class="text-xs text-gray-400 mt-1 leading-relaxed">' +
-                  t.desc +
-                  "</p>" +
-                  "</div>" +
-                  "</div>"
-              )
-              .join("");
-          }
-        }
-        }
-    }, 450);
-  }
-
-  function applyVerdictStyle(score) {
-    const borderCard = document.getElementById("scoreCardBorder");
-    const scoreEl = document.getElementById("scoreValue");
-    const titleEl = document.getElementById("verdictTitle");
-    const descEl = document.getElementById("verdictDesc");
-
-    if (scoreEl) scoreEl.innerText = score + "/100";
-
-    if (score >= 60) {
-      if (borderCard) borderCard.className = "glass-card rounded-2xl p-6 md:p-8 border-l-4 border-rose-500";
-      if (titleEl) titleEl.innerText = "High Risk / Privacy & Financial Trap Warning";
-      if (descEl) {
-        descEl.innerText =
-          "High-risk data sharing, sensitive identity or financial collection, tracking indicators, or risky domain/app signals were detected.";
-      }
-      if (scoreEl) scoreEl.className = "text-2xl font-black text-rose-500";
-    } else if (score >= 25) {
-      if (borderCard) borderCard.className = "glass-card rounded-2xl p-6 md:p-8 border-l-4 border-amber-500";
-      if (titleEl) titleEl.innerText = "Moderate Risk / Review Carefully";
-      if (descEl) {
-        descEl.innerText =
-          "Tracking parameters, standard data processing, DNS/mail configuration signals, or policy clauses worth reviewing carefully were found.";
-      }
-      if (scoreEl) scoreEl.className = "text-2xl font-black text-amber-400";
-    } else {
-      if (borderCard) borderCard.className = "glass-card rounded-2xl p-6 md:p-8 border-l-4 border-emerald-500";
-      if (titleEl) titleEl.innerText = "Safe / Low Risk Signals";
-      if (descEl) {
-        descEl.innerText =
-          "No major privacy traps, high-risk permissions, or severe domain warning signals were detected in this input.";
-      }
-      if (scoreEl) scoreEl.className = "text-2xl font-black text-emerald-400";
+    if (trapsListEl) {
+      trapsListEl.innerHTML = traps
+        .map(
+          (t) =>
+            '<div class="bg-black/40 border border-gray-800/80 p-4 rounded-xl flex items-start space-x-3">' +
+            '<span class="text-indigo-400 mt-0.5 font-bold">></span>' +
+            "<div>" +
+            '<h5 class="text-sm font-bold text-gray-200">' +
+            t.title +
+            "</h5>" +
+            '<p class="text-xs text-gray-400 mt-1 leading-relaxed">' +
+            t.desc +
+            "</p>" +
+            "</div>" +
+            "</div>"
+        )
+        .join("");
     }
-      if (typeof window.translateNonDomainResults === "function" && typeof window.getCurrentLang === "function") {
-  window.translateNonDomainResults(window.getCurrentLang());
+
+    if (tldrListEl) {
+      tldrListEl.innerHTML = detailed.tldr.map((item) => "<li>" + item + "</li>").join("");
+    }
+  }, 450);
 }
-  }
 
 async function inspectDomainSafety(rawInput) {
-  const trimmedRaw = rawInput.trim();
-  const hasHttpProtocol = /^http:\/\//i.test(trimmedRaw);
-  const hasTrackingParams = /[?&](utm_[a-z0-9_-]+|fbclid|gclid|igshid|ref|aff|affiliate|click_id)=/i.test(trimmedRaw);
-
-  const cleanDomain = trimmedRaw
+  const normalizedRaw = normalizeDomainInput(rawInput);
+  const hasHttpProtocol = /^http:\/\//i.test(normalizedRaw);
+  const hasTrackingParams = /[?&](utm_[a-z0-9_-]+|fbclid|gclid|igshid|ref|aff|affiliate|click_id)=/i.test(normalizedRaw);
+  const cleanDomain = normalizedRaw
     .toLowerCase()
     .replace(/^https?:\/\//, "")
     .replace(/\/.*$/, "")
@@ -769,20 +738,19 @@ async function inspectDomainSafety(rawInput) {
   const domainParts = cleanDomain.split(".");
   const rdapDomain = domainParts.length > 2 ? domainParts.slice(-2).join(".") : cleanDomain;
 
-  let riskScore = 8;
+  let riskScore = 26;
   let strongRiskSignals = 0;
   let moderateSignalsCount = 0;
   const signals = [];
   const dnsSummary = { aRecords: [], mxRecords: [], hasSpf: false };
 
   if (hasHttpProtocol) {
-    riskScore += 14;
+    riskScore += 16;
     moderateSignalsCount += 1;
     signals.push("Link uses plain HTTP instead of HTTPS — connection traffic is not encrypted in transit.");
   }
-
   if (hasTrackingParams) {
-    riskScore += 22;
+    riskScore += 20;
     moderateSignalsCount += 1;
     signals.push("URL contains campaign, referral, or click-tracking parameters — review destination and tracking exposure.");
   }
@@ -801,34 +769,41 @@ async function inspectDomainSafety(rawInput) {
     if (dnsSummary.aRecords.length === 0) {
       riskScore += 36;
       strongRiskSignals += 1;
-      signals.push("No active IPv4 (A) record found — the domain may be inactive, parked, or unresolvable.");
+      signals.push("No active IPv4 (A) record found — domain may be inactive, parked, unresolvable, or sinkholed.");
+    } else {
+      riskScore -= 8;
     }
     if (dnsSummary.mxRecords.length === 0) {
-      riskScore += 4;
+      riskScore += 6;
+      moderateSignalsCount += 1;
+      signals.push("No MX (mail exchange) record found for this domain.");
     }
     if (!dnsSummary.hasSpf) {
-      riskScore += 4;
+      riskScore += 6;
+      moderateSignalsCount += 1;
+      signals.push("No SPF email sender policy record detected.");
     }
   } catch {
-    riskScore += 8;
+    riskScore += 18;
     moderateSignalsCount += 1;
-    signals.push("Live DNS lookup could not complete; verify the destination independently.");
+    signals.push("Live DNS lookup could not complete; verify domain reputation independently.");
   }
 
   let registrationDate = null;
   let ageDays = null;
-  let isEstablishedDomain = false;
+  let rdapFound = false;
 
   try {
     const rdapRes = await fetch(`https://rdap.org/domain/${encodeURIComponent(rdapDomain)}`);
     if (rdapRes.ok) {
+      rdapFound = true;
       const rdapData = await rdapRes.json();
       const regEvent = (rdapData.events || []).find((e) => e.eventAction === "registration");
       if (regEvent && regEvent.eventDate) {
         registrationDate = regEvent.eventDate.split("T")[0];
         ageDays = Math.floor((Date.now() - new Date(regEvent.eventDate).getTime()) / 86400000);
         if (ageDays < 21) {
-          riskScore += 46;
+          riskScore += 45;
           strongRiskSignals += 1;
           signals.push(`Very recently registered domain (${ageDays} days old) — newly registered domains carry higher scam/phishing risk.`);
         } else if (ageDays < 180) {
@@ -840,21 +815,25 @@ async function inspectDomainSafety(rawInput) {
           moderateSignalsCount += 1;
           signals.push(`Domain is under 1 year old (${ageDays} days) — check reputation and reviews carefully.`);
         } else {
-          isEstablishedDomain = true;
-          riskScore = Math.max(8, riskScore - 2);
+          riskScore -= 8;
         }
       }
+    } else {
+      riskScore += 14;
+      moderateSignalsCount += 1;
+      signals.push("RDAP registration record not publicly returned for this domain.");
     }
   } catch {
-    // Ignore transient RDAP lookup errors
+    riskScore += 10;
+    moderateSignalsCount += 1;
+    signals.push("RDAP lookup could not be verified at scan time.");
   }
 
   const highRiskTlds = [".tk", ".ml", ".ga", ".cf", ".gq", ".top", ".xyz", ".click", ".zip", ".loan", ".work", ".rest", ".icu"];
   const deceptiveUrlTokens = [
-    "login-", "-login", "verify-", "-verify", "update-", "-update",
-    "secure-", "-secure", "support-", "-support", "wallet-", "-wallet",
-    "claim-", "free-", "bonus-", "reward-", "prize-", "kyc-", "-kyc",
-    "refund-", "-refund", ".apk", "-apk", "mod-"
+    "login-", "-login", "verify-", "-verify", "update-", "-update", "secure-", "-secure",
+    "support-", "-support", "wallet-", "-wallet", "claim-", "free-", "bonus-", "reward-",
+    "prize-", "kyc-", "-kyc", "refund-", "-refund", ".apk", "-apk", "mod-"
   ];
 
   if (highRiskTlds.some((tld) => cleanDomain.endsWith(tld))) {
@@ -862,7 +841,6 @@ async function inspectDomainSafety(rawInput) {
     strongRiskSignals += 1;
     signals.push("High-abuse top-level domain (TLD) detected — frequently associated with spam or deceptive links.");
   }
-
   if (deceptiveUrlTokens.some((token) => cleanDomain.includes(token))) {
     riskScore += 30;
     strongRiskSignals += 1;
@@ -871,21 +849,17 @@ async function inspectDomainSafety(rawInput) {
 
   const hyphenCount = (cleanDomain.match(/-/g) || []).length;
   const subdomainDepth = Math.max(0, domainParts.length - 2);
-  if (hyphenCount >= 3 || subdomainDepth >= 3) {
+  if (hyphenCount >= 2 || subdomainDepth >= 3) {
     riskScore += 18;
     strongRiskSignals += 1;
-    signals.push("Complex domain/subdomain structure detected — often used in deceptive or lookalike links.");
+    signals.push("Hyphenated or multi-subdomain structure detected — often used in lookalike or deceptive domains.");
   }
 
-  if (isEstablishedDomain && strongRiskSignals === 0) {
-    if (moderateSignalsCount > 0 && riskScore < 25) {
-      riskScore = 28;
-    } else if (moderateSignalsCount === 0 && riskScore >= 25) {
-      riskScore = 16;
-    }
+  if (!rdapFound && dnsSummary.aRecords.length === 0) {
+    riskScore = Math.max(riskScore, 65);
   }
 
-  riskScore = Math.max(8, Math.min(95, riskScore));
+  riskScore = Math.max(10, Math.min(95, riskScore));
   const verdict = riskScore >= 60 ? "RISKY / HIGH RISK" : riskScore >= 25 ? "MODERATE RISK" : "SAFE";
 
   return {
@@ -897,7 +871,7 @@ async function inspectDomainSafety(rawInput) {
     dnsSummary,
     signals: signals.length
       ? signals
-      : ["Domain structure, DNS records, and age signals appear normal with no obvious risk indicators."]
+      : ["Live DNS and registration checks completed; review domain reputation independently before trusting."]
   };
 }
 
