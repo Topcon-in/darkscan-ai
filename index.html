@@ -592,7 +592,6 @@ html.ds-hide-splash-today #ds-splash-screen *,
     <!-- Footer -->
     <footer class="w-full border-t border-gray-800/80 py-8 px-6 glass-card mt-16 text-center text-xs text-gray-500 space-y-2">
         <p class="font-bold text-gray-300">DarkScan.ai — Built for Privacy, Transparency & Consumer Rights.</p>
-        <p class="text-indigo-400 font-semibold mt-2">Disclaimer: This tool is created strictly for educational, informational, and research purposes only.</p>
         <div class="ds-mobile-quick-links" aria-label="Quick Links">
   <a href="about.html">About</a>
   <a href="privacy.html">Privacy Policy</a>
@@ -600,6 +599,25 @@ html.ds-hide-splash-today #ds-splash-screen *,
   <a href="faq.html">FAQ</a>
 </div>
     </footer>
+    <div id="ds-first-run-modal" class="hidden fixed inset-0 z-[10000] flex items-center justify-center bg-black/80 px-4">
+  <div class="w-full max-w-md rounded-2xl border border-white/15 bg-[#13151f] p-5 text-gray-100 shadow-2xl space-y-4">
+    <p class="text-xs sm:text-sm leading-relaxed text-amber-300 font-semibold">
+      Disclaimer: This tool is created strictly for educational, informational, and research purposes only.
+    </p>
+
+    <label class="flex items-start gap-2.5 text-xs sm:text-sm leading-relaxed text-gray-200 cursor-pointer">
+      <input id="ds-privacy-ack-checkbox" type="checkbox" class="mt-1 h-4 w-4 rounded border-gray-600 accent-indigo-600 cursor-pointer" />
+      <span>
+        Pehle Privacy Policy ko padh lein —
+        <a href="privacy.html" class="text-indigo-400 underline font-semibold hover:text-indigo-300">Privacy Policy</a>
+      </span>
+    </label>
+
+    <button id="ds-understand-btn" type="button" disabled class="hidden w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 font-bold text-white text-sm cursor-pointer">
+      I Understand
+    </button>
+  </div>
+</div>
 <!-- Final Deep Heuristic & Realistic Scanner Engine -->
 <script>
 function applyVerdictStyle(score) {
@@ -2774,6 +2792,45 @@ const resultsEl = document.getElementById("resultsContainer");
       });
     }
     window.applyAppLanguage(initialLang);
+  });
+})();
+</script>
+    <script>
+(function () {
+  const SEEN_KEY = "ds_first_run_disclaimer_accepted_v1";
+  const modal = document.getElementById("ds-first-run-modal");
+  const checkbox = document.getElementById("ds-privacy-ack-checkbox");
+  const understandBtn = document.getElementById("ds-understand-btn");
+  if (!modal || !checkbox || !understandBtn) return;
+
+  let alreadyAccepted = false;
+  try {
+    alreadyAccepted = localStorage.getItem(SEEN_KEY) === "1";
+  } catch (e) {}
+
+  if (!alreadyAccepted) {
+    modal.classList.remove("hidden");
+  }
+
+  checkbox.addEventListener("change", function () {
+    if (checkbox.checked) {
+      understandBtn.disabled = false;
+      understandBtn.classList.remove("hidden");
+    } else {
+      understandBtn.disabled = true;
+      understandBtn.classList.add("hidden");
+    }
+  });
+
+  understandBtn.addEventListener("click", function () {
+    if (!checkbox.checked) return;
+    try {
+      localStorage.setItem(SEEN_KEY, "1");
+    } catch (e) {}
+    modal.classList.add("hidden");
+    const homeEl = document.getElementById("ds-home-screen");
+    if (homeEl) homeEl.style.display = "block";
+    window.scrollTo({ top: 0, behavior: "auto" });
   });
 })();
 </script>
