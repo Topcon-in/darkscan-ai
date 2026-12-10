@@ -87,12 +87,47 @@
           </ul>
         </div>
 
-        <figure class="bg-black/40 border border-gray-800 rounded-2xl p-4 space-y-3">
-          <img src="https://www.indusface.com/wp-content/uploads/2024/10/DNS-lookup-process-.png" alt="DNS Lookup Process diagram showing user query to recursive resolver, root server, TLD server, and authoritative resolver" class="w-full max-h-72 object-contain rounded-xl bg-black/50 p-3 mx-auto" loading="lazy" />
-          <figcaption class="text-xs text-gray-400 text-center">
-            Figure 2: Public DNS lookups help inspect hosting records (A), mail servers (MX), and mail authentication signals (SPF) for a domain.
-          </figcaption>
-        </figure>
+      <figure class="my-6 rounded-xl border border-white/10 bg-[#0d1018] p-4">
+  <svg viewBox="0 0 820 230" class="w-full h-auto rounded-lg" role="img" aria-label="DarkScan.ai DNS and domain lookup flow using dns.google and RDAP">
+    <rect width="820" height="230" rx="12" fill="#131722" />
+
+    <!-- Step 1: Scanner / User -->
+    <rect x="28" y="55" width="175" height="110" rx="10" fill="#1b2234" stroke="#6366f1" stroke-width="1.5" />
+    <text x="115" y="92" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">1. Scanner Input</text>
+    <text x="115" y="116" fill="#cbd5e1" font-size="12" text-anchor="middle">Domain / URL / Link</text>
+    <text x="115" y="138" fill="#94a3b8" font-size="11" text-anchor="middle">Online check requested</text>
+
+    <!-- Arrow 1 -> 2 -->
+    <line x1="203" y1="110" x2="298" y2="110" stroke="#93c5fd" stroke-width="2" />
+    <polygon points="298,105 308,110 298,115" fill="#93c5fd" />
+    <text x="255" y="98" fill="#cbd5e1" font-size="11" text-anchor="middle">Query</text>
+
+    <!-- Step 2: Public DNS & RDAP -->
+    <rect x="308" y="55" width="205" height="110" rx="10" fill="#1b2234" stroke="#38bdf8" stroke-width="1.5" />
+    <text x="410" y="92" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">2. Public Lookups</text>
+    <text x="410" y="116" fill="#7dd3fc" font-size="12" text-anchor="middle">dns.google &amp; rdap.org</text>
+    <text x="410" y="138" fill="#94a3b8" font-size="11" text-anchor="middle">DNS records &amp; domain age</text>
+
+    <!-- Arrow 2 -> 3 -->
+    <line x1="513" y1="110" x2="608" y2="110" stroke="#86efac" stroke-width="2" />
+    <polygon points="608,105 618,110 608,115" fill="#86efac" />
+    <text x="560" y="98" fill="#cbd5e1" font-size="11" text-anchor="middle">Signals</text>
+
+    <!-- Step 3: Risk Signals -->
+    <rect x="618" y="55" width="174" height="110" rx="10" fill="#1b2234" stroke="#4ade80" stroke-width="1.5" />
+    <text x="705" y="92" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">3. Checked Signals</text>
+    <text x="705" y="116" fill="#cbd5e1" font-size="12" text-anchor="middle">A, MX &amp; SPF records</text>
+    <text x="705" y="138" fill="#94a3b8" font-size="11" text-anchor="middle">Registration &amp; URL clues</text>
+
+    <!-- Bottom Note -->
+    <text x="410" y="198" fill="#94a3b8" font-size="12" text-anchor="middle">
+      DarkScan.ai Diagram — Public network lookups only; no private servers or internal code accessed.
+    </text>
+  </svg>
+  <figcaption class="mt-2 text-xs text-gray-400 text-center">
+    Figure 2: Public DNS lookups (such as A, MX, and SPF) and RDAP domain signals help evaluate links and domains without any third-party watermark.
+  </figcaption>
+</figure>
 
         <div class="border-b border-gray-800/80 pb-5 space-y-2">
           <h2 class="text-lg md:text-xl font-bold text-white">3. What happens when I enter a website domain, URL, or Play Store / App Store link?</h2>
