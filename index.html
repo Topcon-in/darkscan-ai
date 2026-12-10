@@ -718,9 +718,13 @@ async function runAnalysis() {
   const resultsContainer = document.getElementById("resultsContainer");
   const loadingState = document.getElementById("loadingState");
   if (resultsContainer) resultsContainer.classList.add("hidden");
-  if (loadingState) loadingState.classList.remove("hidden");
-    if (loadingState) {
-  loadingState.scrollIntoView({ behavior: "smooth", block: "center" });
+if (loadingState) {
+  loadingState.classList.remove("hidden");
+  requestAnimationFrame(() => {
+    const rect = loadingState.getBoundingClientRect();
+    const targetY = window.scrollY + rect.top - 96;
+    window.scrollTo({ top: Math.max(0, targetY), behavior: "auto" });
+  });
 }
 
   setTimeout(async function () {
