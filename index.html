@@ -407,7 +407,59 @@ html.ds-hide-splash-today #ds-splash-screen *,
     padding-bottom: 16px !important;
   }
 }
-        
+  html.ds-light-mode body {
+  background-color: #f4f6fb !important;
+  color: #111827 !important;
+}
+html.ds-light-mode header,
+html.ds-light-mode footer {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #111827 !important;
+}
+html.ds-light-mode .glass-card,
+html.ds-light-mode .ds-hero-card,
+html.ds-light-mode .ds-guide-card,
+html.ds-light-mode .ds-step-box,
+html.ds-light-mode #ds-settings-card,
+html.ds-light-mode #ds-first-run-modal > div {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  color: #111827 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.ds-light-mode .ds-hero-title,
+html.ds-light-mode .ds-guide-title,
+html.ds-light-mode .ds-step-title,
+html.ds-light-mode h1,
+html.ds-light-mode h2,
+html.ds-light-mode h3,
+html.ds-light-mode h4,
+html.ds-light-mode h5,
+html.ds-light-mode label,
+html.ds-light-mode footer p {
+  color: #111827 !important;
+}
+html.ds-light-mode .ds-hero-desc,
+html.ds-light-mode .ds-guide-sub,
+html.ds-light-mode .ds-step-desc,
+html.ds-light-mode .text-gray-300,
+html.ds-light-mode .text-gray-400,
+html.ds-light-mode .text-gray-500,
+html.ds-light-mode nav a,
+html.ds-light-mode .ds-mobile-quick-links a {
+  color: #4b5563 !important;
+}
+html.ds-light-mode textarea,
+html.ds-light-mode input[type="text"],
+html.ds-light-mode input[type="url"],
+html.ds-light-mode select,
+html.ds-light-mode .ds-btn-secondary {
+  background-color: #f8fafc !important;
+  color: #111827 !important;
+  border-color: rgba(15, 23, 42, 0.18) !important;
+}      
 </style>
 </head>
 <body class="bg-darkbg text-gray-100 min-h-screen flex flex-col justify-between selection:bg-indigo-600 selection:text-white">
@@ -434,6 +486,18 @@ html.ds-hide-splash-today #ds-splash-screen *,
   <a href="guide.html" class="hover:text-indigo-400 transition-colors">Guide</a>
   <a href="faq.html" class="hover:text-indigo-400 transition-colors">FAQ</a>
 </nav>
+        <button
+  id="dsSettingsBtn"
+  type="button"
+  aria-label="Settings"
+  title="Settings"
+  class="w-9 h-9 rounded-xl border border-gray-700/80 bg-[#1b1f30]/90 text-gray-200 hover:border-indigo-400 hover:text-white flex items-center justify-center transition cursor-pointer shrink-0"
+>
+  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="3"></circle>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+  </svg>
+</button>
     </header>
 
     <!-- Main Container -->
@@ -639,6 +703,27 @@ html.ds-hide-splash-today #ds-splash-screen *,
     <button id="ds-understand-btn" type="button" disabled class="hidden w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 font-bold text-white text-sm cursor-pointer">
       I Understand
     </button>
+  </div>
+</div>
+<div id="ds-settings-modal" class="hidden fixed inset-0 z-[10001] flex items-center justify-center bg-black/75 px-4">
+  <div id="ds-settings-card" class="w-full max-w-sm rounded-2xl border border-white/15 bg-[#13151f] p-5 text-gray-100 shadow-2xl space-y-4">
+    <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+      <h3 class="text-base font-bold">Settings</h3>
+      <button id="dsCloseSettingsBtn" type="button" aria-label="Close Settings" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-gray-700 hover:bg-gray-800 cursor-pointer">
+        ✕
+      </button>
+    </div>
+    <div class="space-y-2">
+      <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Display / Screen Mode</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="dsModeDarkBtn" type="button" class="py-2.5 px-3 rounded-xl text-xs font-bold border border-indigo-500 bg-indigo-600/20 text-white cursor-pointer">
+          🌙 Dark Mode
+        </button>
+        <button id="dsModeLightBtn" type="button" class="py-2.5 px-3 rounded-xl text-xs font-bold border border-gray-700 bg-black/30 text-gray-300 cursor-pointer">
+          ☀️ Light Mode
+        </button>
+      </div>
+    </div>
   </div>
 </div>
 <!-- Final Deep Heuristic & Realistic Scanner Engine -->
@@ -2883,6 +2968,135 @@ const resultsEl = document.getElementById("resultsContainer");
     if (homeEl) homeEl.style.display = "block";
     window.scrollTo({ top: 0, behavior: "auto" });
   });
+})();
+</script>
+    <script id="ds-theme-settings">
+(function () {
+  const THEME_KEY = "ds_theme_mode_v1";
+
+  function getSavedTheme() {
+    try {
+      return localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+    } catch (e) {
+      return "dark";
+    }
+  }
+
+  function updateModeButtons(mode) {
+    const darkBtn = document.getElementById("dsModeDarkBtn");
+    const lightBtn = document.getElementById("dsModeLightBtn");
+    if (darkBtn) {
+      darkBtn.className = mode === "dark"
+        ? "py-2.5 px-3 rounded-xl text-xs font-bold border border-indigo-500 bg-indigo-600/20 text-white cursor-pointer"
+        : "py-2.5 px-3 rounded-xl text-xs font-bold border border-gray-700 bg-black/30 text-gray-300 cursor-pointer";
+    }
+    if (lightBtn) {
+      lightBtn.className = mode === "light"
+        ? "py-2.5 px-3 rounded-xl text-xs font-bold border border-indigo-500 bg-indigo-600 text-white cursor-pointer"
+        : "py-2.5 px-3 rounded-xl text-xs font-bold border border-gray-700 bg-black/30 text-gray-300 cursor-pointer";
+    }
+  }
+
+  function applyThemeMode(mode) {
+    const cleanMode = mode === "light" ? "light" : "dark";
+    try {
+      localStorage.setItem(THEME_KEY, cleanMode);
+    } catch (e) {}
+    document.documentElement.classList.toggle("ds-light-mode", cleanMode === "light");
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute("content", cleanMode === "light" ? "#ffffff" : "#13151f");
+    }
+    updateModeButtons(cleanMode);
+  }
+
+  function ensureSettingsModalExists() {
+    if (document.getElementById("ds-settings-modal")) return;
+    const modalWrap = document.createElement("div");
+    modalWrap.id = "ds-settings-modal";
+    modalWrap.className = "hidden fixed inset-0 z-[10001] flex items-center justify-center bg-black/75 px-4";
+    modalWrap.innerHTML =
+      '<div id="ds-settings-card" class="w-full max-w-sm rounded-2xl border border-white/15 bg-[#13151f] p-5 text-gray-100 shadow-2xl space-y-4">' +
+        '<div class="flex items-center justify-between border-b border-gray-800 pb-3">' +
+          '<h3 class="text-base font-bold">Settings</h3>' +
+          '<button id="dsCloseSettingsBtn" type="button" aria-label="Close Settings" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-gray-700 hover:bg-gray-800 cursor-pointer">✕</button>' +
+        "</div>" +
+        '<div class="space-y-2">' +
+          '<p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Display / Screen Mode</p>' +
+          '<div class="grid grid-cols-2 gap-2.5">' +
+            '<button id="dsModeDarkBtn" type="button" class="py-2.5 px-3 rounded-xl text-xs font-bold border border-indigo-500 bg-indigo-600/20 text-white cursor-pointer">🌙 Dark Mode</button>' +
+            '<button id="dsModeLightBtn" type="button" class="py-2.5 px-3 rounded-xl text-xs font-bold border border-gray-700 bg-black/30 text-gray-300 cursor-pointer">☀️ Light Mode</button>' +
+          "</div>" +
+        "</div>" +
+      "</div>";
+    document.body.appendChild(modalWrap);
+  }
+
+  function ensureHeaderSettingsButton() {
+    const header = document.querySelector("header");
+    if (!header) return;
+    if (!document.getElementById("dsSettingsBtn")) {
+      const btn = document.createElement("button");
+      btn.id = "dsSettingsBtn";
+      btn.type = "button";
+      btn.setAttribute("aria-label", "Settings");
+      btn.title = "Settings";
+      btn.className = "w-9 h-9 rounded-xl border border-gray-700/80 bg-[#1b1f30]/90 text-gray-200 hover:border-indigo-400 hover:text-white flex items-center justify-center transition cursor-pointer shrink-0";
+      btn.innerHTML =
+        '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<circle cx="12" cy="12" r="3"></circle>' +
+          '<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>' +
+        "</svg>";
+      header.appendChild(btn);
+    }
+  }
+
+  ensureHeaderSettingsButton();
+  ensureSettingsModalExists();
+
+  const initialTheme = getSavedTheme();
+  applyThemeMode(initialTheme);
+
+  const settingsBtn = document.getElementById("dsSettingsBtn");
+  const settingsModal = document.getElementById("ds-settings-modal");
+  const closeBtn = document.getElementById("dsCloseSettingsBtn");
+  const darkBtn = document.getElementById("dsModeDarkBtn");
+  const lightBtn = document.getElementById("dsModeLightBtn");
+
+  if (settingsBtn && settingsModal) {
+    settingsBtn.addEventListener("click", function () {
+      updateModeButtons(getSavedTheme());
+      settingsModal.classList.remove("hidden");
+    });
+  }
+
+  if (closeBtn && settingsModal) {
+    closeBtn.addEventListener("click", function () {
+      settingsModal.classList.add("hidden");
+    });
+  }
+
+  if (settingsModal) {
+    settingsModal.addEventListener("click", function (e) {
+      if (e.target === settingsModal) {
+        settingsModal.classList.add("hidden");
+      }
+    });
+  }
+
+  if (darkBtn) {
+    darkBtn.addEventListener("click", function () {
+      applyThemeMode("dark");
+    });
+  }
+
+  if (lightBtn) {
+    lightBtn.addEventListener("click", function () {
+      applyThemeMode("light");
+    });
+  }
+
+  window.setDarkScanTheme = applyThemeMode;
 })();
 </script>
 </body>
