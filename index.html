@@ -394,8 +394,17 @@ html.ds-hide-splash-today #ds-splash-screen *,
     -webkit-backdrop-filter: none !important;
     background: rgba(19, 21, 31, 0.98) !important;
   }
-  body {
-    justify-content: flex-start !important;
+  body.min-h-screen {
+    min-height: 100vh !important;
+    justify-content: space-between !important;
+  }
+  main {
+    flex-grow: 1 !important;
+  }
+  footer {
+    margin-top: auto !important;
+    padding-top: 14px !important;
+    padding-bottom: 16px !important;
   }
 }
         
