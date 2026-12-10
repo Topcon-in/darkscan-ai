@@ -69,9 +69,44 @@
           </p>
         </div>
 
-        <figure class="bg-black/40 border border-gray-800 rounded-2xl p-4 space-y-3">
-  <img src="https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcQ7NkzpZRJ5AunndWSAg4MKFv8MhK6TgSykrTKbVM5M0X5h2sFG79qlz1uIfCIDiECdXYGUD1ISAdxma9U" alt="App and website flow diagram showing user trust and risk checks" class="w-full max-h-72 object-contain rounded-xl bg-black/50 p-3 mx-auto" loading="lazy" />
-  <figcaption class="text-xs text-gray-400 text-center">
+       <figure class="my-6 rounded-xl border border-white/10 bg-[#0d1018] p-4">
+  <svg viewBox="0 0 820 230" class="w-full h-auto rounded-lg" role="img" aria-label="DarkScan.ai guide flow checking permissions, policy clauses, and user risk">
+    <rect width="820" height="230" rx="12" fill="#131722" />
+
+    <!-- Step 1: App / Site Flow -->
+    <rect x="28" y="55" width="175" height="110" rx="10" fill="#1b2234" stroke="#6366f1" stroke-width="1.5" />
+    <text x="115" y="92" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">1. App / Site Flow</text>
+    <text x="115" y="116" fill="#cbd5e1" font-size="12" text-anchor="middle">Prompts &amp; permissions</text>
+    <text x="115" y="138" fill="#94a3b8" font-size="11" text-anchor="middle">Spot urgency or hidden traps</text>
+
+    <!-- Arrow 1 -> 2 -->
+    <line x1="203" y1="110" x2="298" y2="110" stroke="#93c5fd" stroke-width="2" />
+    <polygon points="298,105 308,110 298,115" fill="#93c5fd" />
+    <text x="255" y="98" fill="#cbd5e1" font-size="11" text-anchor="middle">Check</text>
+
+    <!-- Step 2: Policy & Link Check -->
+    <rect x="308" y="55" width="205" height="110" rx="10" fill="#1b2234" stroke="#38bdf8" stroke-width="1.5" />
+    <text x="410" y="92" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">2. Policy &amp; Link Review</text>
+    <text x="410" y="116" fill="#7dd3fc" font-size="12" text-anchor="middle">Sharing, retention &amp; URL</text>
+    <text x="410" y="138" fill="#94a3b8" font-size="11" text-anchor="middle">Read terms before trusting</text>
+
+    <!-- Arrow 2 -> 3 -->
+    <line x1="513" y1="110" x2="608" y2="110" stroke="#86efac" stroke-width="2" />
+    <polygon points="608,105 618,110 608,115" fill="#86efac" />
+    <text x="560" y="98" fill="#cbd5e1" font-size="11" text-anchor="middle">Decide</text>
+
+    <!-- Step 3: Safer Choice -->
+    <rect x="618" y="55" width="174" height="110" rx="10" fill="#1b2234" stroke="#4ade80" stroke-width="1.5" />
+    <text x="705" y="92" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">3. Safer Choice</text>
+    <text x="705" y="116" fill="#cbd5e1" font-size="12" text-anchor="middle">Minimal access &amp; care</text>
+    <text x="705" y="138" fill="#94a3b8" font-size="11" text-anchor="middle">Avoid rushed sign-ups</text>
+
+    <!-- Bottom Note -->
+    <text x="410" y="198" fill="#94a3b8" font-size="12" text-anchor="middle">
+      DarkScan.ai Guide Diagram — Built for clear user checks without third-party watermarks.
+    </text>
+  </svg>
+  <figcaption class="mt-2 text-xs text-gray-400 text-center">
     Figure 2: Checking user flows, permissions, and privacy disclosures helps spot risky patterns early.
   </figcaption>
 </figure>
