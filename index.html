@@ -521,20 +521,29 @@ html.ds-light-mode #scoreValue.text-amber-400 {
 html.ds-light-mode #scoreValue.text-red-400 {
   color: #b91c1c !important;
 }
-.ds-scanner-topbar {
+#ds-scanner-screen .ds-scanner-topbar {
   justify-content: flex-start !important;
-  margin-bottom: 4px !important;
-  padding-top: 2px !important;
+  margin: 0 0 6px 0 !important;
+  padding: 2px 16px 0 16px !important;
 }
-#ds-scanner-screen main,
+#ds-scanner-screen,
+#ds-scanner-screen #ds-existing-scanner-slot,
 #ds-scanner-screen #scanner {
   margin-top: 0 !important;
   padding-top: 0 !important;
 }
-#ds-scanner-screen #scanner p.bg-indigo-950\/40 {
-  margin-top: 2px !important;
-  margin-bottom: 8px !important;
-}        
+#ds-scanner-screen #scanner p {
+  margin-top: 0 !important;
+  margin-bottom: 10px !important;
+} 
+        html.ds-light-mode .ds-guide-note {
+  background-color: #e0e7ff !important;
+  border-color: #818cf8 !important;
+  color: #1e1b4b !important;
+}
+html.ds-light-mode .ds-guide-note strong {
+  color: #312e81 !important;
+}
 </style>
 </head>
 <body class="bg-darkbg text-gray-100 min-h-screen flex flex-col justify-between selection:bg-indigo-600 selection:text-white">
