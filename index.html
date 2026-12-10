@@ -384,7 +384,21 @@ html.ds-hide-splash-today #ds-splash-screen *,
     margin-bottom: 6px !important;
     line-height: 1.35 !important;
   }
-}       
+}
+        @media (max-width: 767px) {
+  html, body {
+    overscroll-behavior-y: auto !important;
+  }
+  .glass-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(19, 21, 31, 0.98) !important;
+  }
+  body {
+    justify-content: flex-start !important;
+  }
+}
+        
 </style>
 </head>
 <body class="bg-darkbg text-gray-100 min-h-screen flex flex-col justify-between selection:bg-indigo-600 selection:text-white">
