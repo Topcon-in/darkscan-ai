@@ -719,6 +719,9 @@ async function runAnalysis() {
   const loadingState = document.getElementById("loadingState");
   if (resultsContainer) resultsContainer.classList.add("hidden");
   if (loadingState) loadingState.classList.remove("hidden");
+    if (loadingState) {
+  loadingState.scrollIntoView({ behavior: "smooth", block: "center" });
+}
 
   setTimeout(async function () {
     if (loadingState) loadingState.classList.add("hidden");
