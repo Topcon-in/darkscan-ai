@@ -7,27 +7,31 @@
   <link rel="icon" type="image/png" href="/icon-193.png" />
   <style>
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: Inter, system-ui, -apple-system, sans-serif;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: #090a0f;
       color: #e5e7eb;
-      line-height: 1.65;
-      padding: 24px 16px 48px;
+      line-height: 1.7;
+      padding: 24px 16px 56px;
     }
     .wrap {
-      max-width: 780px;
+      max-width: 820px;
       margin: 0 auto;
       background: #13151f;
       border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 18px;
-      padding: 28px 22px;
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
     .top-nav {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
+      gap: 14px;
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       font-size: 14px;
     }
     .top-nav a {
@@ -35,67 +39,240 @@
       text-decoration: none;
       font-weight: 600;
     }
-    .top-nav a:hover { text-decoration: underline; }
-    h1 { margin: 0 0 8px; font-size: 28px; color: #ffffff; }
-    .meta { font-size: 13px; color: #9ca3af; margin-bottom: 22px; }
-    h2 { font-size: 18px; color: #c7d2fe; margin: 24px 0 8px; }
-    p, li { font-size: 14px; color: #d1d5db; }
-    ul { padding-left: 20px; margin: 6px 0 14px; }
-    .notice {
+    .top-nav a:hover {
+      color: #c7d2fe;
+      text-decoration: underline;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 30px;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+    .meta {
+      font-size: 13px;
+      color: #9ca3af;
+      margin-bottom: 18px;
+    }
+    .lead {
+      font-size: 15px;
+      color: #d1d5db;
+      margin: 0 0 20px;
+    }
+    .toc {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 26px;
+    }
+    .toc-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #a5b4fc;
+      margin-bottom: 8px;
+    }
+    .toc-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 6px 14px;
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+    }
+    .toc-list a {
+      color: #cbd5e1;
+      text-decoration: none;
+    }
+    .toc-list a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+    section {
+      padding-top: 8px;
+      margin-top: 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    section:first-of-type {
+      border-top: none;
+      margin-top: 0;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 19px;
+      color: #c7d2fe;
+    }
+    h3 {
+      margin: 14px 0 6px;
+      font-size: 15px;
+      color: #e0e7ff;
+    }
+    p {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: #d1d5db;
+    }
+    ul {
+      margin: 6px 0 14px;
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 7px;
+      font-size: 14px;
+      color: #d1d5db;
+    }
+    code {
+      background: rgba(255, 255, 255, 0.07);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+    }
+    .warn-box {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      color: #fde68a;
+      font-size: 13.5px;
+    }
+    .info-box {
       background: rgba(79, 70, 229, 0.14);
       border: 1px solid rgba(129, 140, 248, 0.35);
       border-radius: 12px;
       padding: 14px 16px;
+      margin-top: 24px;
       color: #e0e7ff;
-      font-size: 13px;
-      margin-top: 20px;
+      font-size: 13.5px;
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 20px 16px; border-radius: 16px; }
+      h1 { font-size: 25px; }
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="top-nav">
+    <nav class="top-nav" aria-label="Page navigation">
       <a href="index.html">&larr; Scanner Home</a>
       <a href="about.html">About</a>
       <a href="guide.html">Guide</a>
       <a href="faq.html">FAQ</a>
-    </div>
+    </nav>
 
     <h1>Privacy Policy</h1>
-    <div class="meta">Last updated: December 2026 &bull; Product: DarkScan.ai</div>
+    <div class="meta">Last updated: December 10, 2026 &bull; Application: DarkScan.ai</div>
 
-    <p>
-      DarkScan.ai helps users inspect links, app store URLs, and privacy/terms text for potential privacy risks,
-      deceptive clauses, and domain signals. We design DarkScan.ai with a privacy-first, client-side approach.
+    <p class="lead">
+      This Privacy Policy explains how <strong>DarkScan.ai</strong> handles information when you inspect links, app store URLs,
+      website domains, or privacy/terms text. DarkScan.ai is built around a client-side, privacy-conscious workflow so you can
+      evaluate digital risks without creating an account or handing over personal profiles.
     </p>
 
-    <h2>1. Client-Side Policy &amp; Text Analysis</h2>
-    <ul>
-      <li>Terms, privacy policy text, and links entered into DarkScan.ai are analyzed locally in your browser/device.</li>
-      <li>DarkScan.ai does not require user accounts or login to run scans.</li>
-      <li><strong>Do Not Paste Sensitive Data:</strong> Never enter passwords, OTPs, bank/card numbers, government IDs, or private credentials into the scanner.</li>
-    </ul>
-
-    <h2>2. Public Domain, DNS &amp; Link Lookups</h2>
-    <ul>
-      <li>When you scan a website domain, URL, or app link while connected to the internet, your browser queries public DNS services (such as <code>dns.google</code>) and public domain registration records (such as <code>rdap.org</code>) to check A/MX/SPF records, registration age, and URL structure.</li>
-      <li>Offline policy text analysis can still run without a live internet connection.</li>
-    </ul>
-
-    <h2>3. Local Storage &amp; Preferences</h2>
-    <ul>
-      <li>Your selected language (such as English or Hindi), display mode (Dark or Light Mode), daily splash screen state, and optional input draft may be stored locally on your device via browser storage (<code>localStorage</code> / <code>sessionStorage</code>).</li>
-    </ul>
-
-    <h2>4. Educational &amp; Informational Purpose</h2>
-    <p>
-      DarkScan.ai provides automated heuristic risk scores and summaries for educational and informational guidance only.
-      It is not legal, financial, or security counsel. Always verify official policies and app store listings directly.
-    </p>
-
-    <div class="notice">
-      <strong>Contact &amp; Updates:</strong> As DarkScan.ai evolves, this Privacy Policy may be updated on this page to reflect feature or compliance improvements.
+    <div class="toc">
+      <div class="toc-title">On This Page</div>
+      <ol class="toc-list">
+        <li><a href="#sec-1">1. Scope &amp; Core Philosophy</a></li>
+        <li><a href="#sec-2">2. Client-Side Text &amp; Policy Scans</a></li>
+        <li><a href="#sec-3">3. Domain, URL, DNS &amp; RDAP Lookups</a></li>
+        <li><a href="#sec-4">4. Browser Storage &amp; Preferences</a></li>
+        <li><a href="#sec-5">5. Sensitive Information Warning</a></li>
+        <li><a href="#sec-6">6. Scoring Limits &amp; No Legal Advice</a></li>
+        <li><a href="#sec-7">7. Your Controls &amp; Policy Updates</a></li>
+      </ol>
     </div>
+
+    <section id="sec-1">
+      <h2>1. Scope &amp; Core Philosophy</h2>
+      <p>
+        DarkScan.ai provides heuristic scanning tools to help users spot potentially risky clauses, deceptive terms, and
+        suspicious link or domain signals before trusting a service, website, or application.
+      </p>
+      <ul>
+        <li><strong>No Mandatory Sign-Up:</strong> You can open the scanner, adjust preferences, and run checks without registering an account or logging in.</li>
+        <li><strong>Client-First Execution:</strong> Text parsing, clause matching, and risk score calculations are designed to run locally in your browser or app webview environment.</li>
+      </ul>
+    </section>
+
+    <section id="sec-2">
+      <h2>2. Client-Side Text &amp; Policy Scans</h2>
+      <p>
+        When you paste privacy policies, terms of service, or text snippets into the scanner and run a scan:
+      </p>
+      <ul>
+        <li><strong>Local Evaluation:</strong> The text is evaluated locally on your device to detect risk indicators (such as broad data sharing, perpetual/irrevocable licenses, unilateral policy changes, or auto-renewal wording) alongside protective signals (such as encryption, consent, opt-out options, or account deletion).</li>
+        <li><strong>Offline Capability:</strong> Local text/policy scanning can work without an active internet connection once the app or page is loaded.</li>
+        <li><strong>No Central Policy Database Upload Required:</strong> Pasted policy text is processed to generate your local scan output rather than requiring a user profile.</li>
+      </ul>
+    </section>
+
+    <section id="sec-3">
+      <h2>3. Domain, URL, DNS &amp; RDAP Lookups</h2>
+      <p>
+        When you enter a website domain, URL, or store/app link and have an active internet connection, DarkScan.ai inspects
+        link structure and queries public network/registry endpoints to gather technical signals:
+      </p>
+      <ul>
+        <li><strong>DNS Lookups (<code>dns.google</code>):</strong> Your device may query public DNS over HTTPS (such as Google Public DNS) to check records like A, MX, and SPF associated with the target domain.</li>
+        <li><strong>Domain Registration Lookups (<code>rdap.org</code>):</strong> Your device may query public RDAP endpoints to inspect registration and domain-age signals where available.</li>
+        <li><strong>URL &amp; Link Signals:</strong> Checks evaluate elements such as protocol (HTTPS vs. HTTP), domain structure/subdomains, and query/tracking parameters.</li>
+        <li><strong>Third-Party Infrastructure Behavior:</strong> Contacting external DNS or RDAP endpoints is standard network traffic between your client and those public services; their own privacy policies govern how they handle network requests.</li>
+      </ul>
+    </section>
+
+    <section id="sec-4">
+      <h2>4. Browser Storage &amp; Preferences</h2>
+      <p>
+        To keep your experience smooth across visits and screens, DarkScan.ai may store non-sensitive state locally on your device
+        using browser storage mechanisms such as <code>localStorage</code> and <code>sessionStorage</code>:
+      </p>
+      <ul>
+        <li><strong>Display &amp; Theme Settings:</strong> Your preferred mode (Dark Mode or Light Mode, such as <code>ds-light-mode</code>) and UI layout state.</li>
+        <li><strong>Language Selection:</strong> Your chosen interface language (such as English, Hindi, or other supported languages).</li>
+        <li><strong>Session &amp; App State:</strong> Daily splash screen flags, navigation state, or temporary input/scan state so your screen behaves consistently.</li>
+      </ul>
+    </section>
+
+    <section id="sec-5">
+      <h2>5. Sensitive Information Warning</h2>
+      <div class="warn-box">
+        <strong>Important Safety Rule:</strong> Never paste passwords, OTPs, PINs, bank/UPI/credit card numbers, government IDs,
+        private keys, medical records, or confidential personal secrets into any scan box.
+      </div>
+      <p>
+        DarkScan.ai is intended for public links, app URLs, and publicly available terms or privacy policy text—not private or
+        regulated personal credentials.
+      </p>
+    </section>
+
+    <section id="sec-6">
+      <h2>6. Scoring Limits &amp; No Legal Advice</h2>
+      <p>
+        Results generated by DarkScan.ai—including the <strong>0&ndash;100 Risk Score</strong>, risk labels, detected patterns,
+        domain/DNS observations, and plain-English summaries—are automated heuristic estimates.
+      </p>
+      <ul>
+        <li><strong>Educational &amp; Informational Only:</strong> Nothing on DarkScan.ai constitutes legal, regulatory, financial, or professional cybersecurity advice.</li>
+        <li><strong>False Positives &amp; Nuance:</strong> Legitimate websites or subdomains may occasionally trigger technical notes (such as missing mail records or multi-part hostnames), and complex legal clauses may carry nuance that automated rules cannot fully judge.</li>
+        <li><strong>Verify Directly:</strong> Always read official terms and verify app listings directly before making financial, legal, or security decisions.</li>
+      </ul>
+    </section>
+
+    <section id="sec-7">
+      <h2>7. Your Controls &amp; Policy Updates</h2>
+      <ul>
+        <li><strong>Clear Input &amp; Browser Data:</strong> You can clear the scanner input anytime using the Clear control or clear site data/storage in your browser or app settings.</li>
+        <li><strong>Updates to This Policy:</strong> We may update this Privacy Policy periodically as DarkScan.ai adds features, refines checks, or updates compliance disclosures. The updated date at the top reflects the latest revision.</li>
+      </ul>
+
+      <div class="info-box">
+        <strong>Summary:</strong> DarkScan.ai focuses on client-side policy/text analysis, public DNS/RDAP signal checks for links,
+        and local device preferences—without requiring an account. Always keep sensitive personal secrets out of scan inputs.
+      </div>
+    </section>
   </div>
 </body>
 </html>
