@@ -1248,7 +1248,28 @@ function analyzePolicyInDetail(rawText) {
   if (protections.length > 0) {
     fullTldr.push(`Safeguards Noted: ${protections.join(" | ")}`);
   }
+const lockedFinalScore = Number(finalScore);
+window.__dsLastPolicyScore = lockedFinalScore;
 
+const syncFinalPolicyScoreEverywhere = () => {
+  const scoreEl = document.getElementById("scoreValue");
+  if (scoreEl) {
+    scoreEl.textContent = `${lockedFinalScore}/100`;
+  }
+  if (typeof applyVerdictStyle === "function") {
+    applyVerdictStyle(lockedFinalScore);
+  }
+  const tldrFirstLi = document.querySelector("#tldrList li");
+  if (tldrFirstLi) {
+    tldrFirstLi.textContent = tldrFirstLi.textContent.replace(
+      /(\d+)\s*\/\s*100/g,
+      `${lockedFinalScore}/100`
+    );
+  }
+};
+
+syncFinalPolicyScoreEverywhere();
+setTimeout(syncFinalPolicyScoreEverywhere, 60);
   return { score: finalScore, findings, tldr: fullTldr };
 }
   </script>
