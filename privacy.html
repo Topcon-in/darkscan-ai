@@ -1,224 +1,101 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy Policy — DarkScan.ai</title>
-  <meta name="description" content="Detailed Privacy Policy for DarkScan.ai explaining how policy text, URLs, domains, app links, analytics, advertising, and user privacy are handled." />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" type="image/png" href="/icon-193.png" />
   <style>
+    * { box-sizing: border-box; }
     body {
-      background-color: #07090f;
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: #090a0f;
       color: #e5e7eb;
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      padding: 24px 16px 48px;
     }
-    .glass-card {
-      background: rgba(17, 24, 39, 0.72);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(75, 85, 99, 0.35);
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #13151f;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 28px 22px;
     }
-    @media (max-width: 767px) {
-  html, body {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  html::-webkit-scrollbar,
-  body::-webkit-scrollbar {
-    display: none;
-    width: 0;
-    height: 0;
-  }
-}
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    .top-nav a {
+      color: #a5b4fc;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .top-nav a:hover { text-decoration: underline; }
+    h1 { margin: 0 0 8px; font-size: 28px; color: #ffffff; }
+    .meta { font-size: 13px; color: #9ca3af; margin-bottom: 22px; }
+    h2 { font-size: 18px; color: #c7d2fe; margin: 24px 0 8px; }
+    p, li { font-size: 14px; color: #d1d5db; }
+    ul { padding-left: 20px; margin: 6px 0 14px; }
+    .notice {
+      background: rgba(79, 70, 229, 0.14);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #e0e7ff;
+      font-size: 13px;
+      margin-top: 20px;
+    }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
-  <!-- Top Back to Home Bar for privacy.html -->
-<header class="w-full border-b border-gray-800/80 py-4 px-6 md:px-12 flex items-center justify-between bg-[#13151f]/90 backdrop-blur-md sticky top-0 z-50">
-  <a href="index.html" aria-label="Back to Home" class="inline-flex items-center space-x-2 text-sm font-semibold text-gray-200 hover:text-indigo-400 transition-colors">
-    <span class="text-lg leading-none">&#8592;</span>
-    <span>Back to Home</span>
-  </a>
-
-  <a href="index.html" class="flex items-center space-x-2 text-base font-extrabold tracking-tight text-white">
-  <span class="w-7 h-7 rounded-lg bg-[#13151f] border border-gray-700/80 flex items-center justify-center overflow-hidden">
-    <img src="/icon-193.png" alt="DarkScan.ai Shield" class="w-5 h-5 object-contain" />
-  </span>
-  <span>DarkScan<span class="text-indigo-500">.ai</span></span>
-</a>
-</header>
-
-  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-    <!-- Page Header -->
-    <section class="glass-card rounded-2xl p-6 sm:p-10 space-y-4">
-      <div class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
-        Legal &amp; Data Protection Documentation
-      </div>
-      <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">
-        Privacy Policy — DarkScan.ai
-      </h1>
-      <p class="text-sm text-gray-400">
-        <strong>Last Updated:</strong> December 2026 &nbsp;|&nbsp;
-        <strong>Applies To:</strong> DarkScan.ai Web Scanner &amp; Companion Mobile Application
-      </p>
-      <p class="text-gray-300 leading-relaxed">
-        DarkScan.ai ("we," "our," or "us") is built to help users evaluate privacy policies, terms, domains, website URLs, and app store links for potential privacy risks, tracking indicators, and deceptive clauses. Because our service focuses on digital transparency and privacy awareness, we aim to keep our own data collection clear, minimal, and easy to understand.
-      </p>
-    </section>
-
-    <!-- Quick Table of Contents -->
-    <section class="glass-card rounded-2xl p-6 space-y-3">
-      <h2 class="text-base font-bold text-white">Contents</h2>
-      <div class="grid sm:grid-cols-2 gap-2 text-sm text-indigo-300">
-        <a href="#sec-1" class="hover:underline">1. Information You Provide &amp; Scan Inputs</a>
-        <a href="#sec-2" class="hover:underline">2. Automated Technical &amp; Network Signals</a>
-        <a href="#sec-3" class="hover:underline">3. How We Use Information</a>
-        <a href="#sec-4" class="hover:underline">4. Third-Party Services, DNS/RDAP &amp; Ads</a>
-        <a href="#sec-5" class="hover:underline">5. Cookies, Local Storage &amp; Caching</a>
-        <a href="#sec-6" class="hover:underline">6. Data Retention &amp; Security</a>
-        <a href="#sec-7" class="hover:underline">7. Your Privacy Choices &amp; Rights</a>
-        <a href="#sec-8" class="hover:underline">8. Children's Privacy, Policy Updates &amp; Contact</a>
-        <a href="#sec-9" class="hover:underline">9. Client-Side Processing, Multi-Language &amp; App Builds</a>
-      </div>
-    </section>
-
-    <!-- Section 1 -->
-    <section id="sec-1" class="glass-card rounded-2xl p-6 sm:p-8 space-y-4">
-      <h2 class="text-xl font-bold text-white">1. Information You Provide &amp; Scan Inputs</h2>
-      <p class="text-gray-300 leading-relaxed">
-        When you use DarkScan.ai, you may voluntarily enter or paste content into the scanner input box, including:
-      </p>
-      <ul class="list-disc pl-6 space-y-2 text-gray-300 text-sm sm:text-base leading-relaxed">
-        <li><strong>Privacy Policies &amp; Terms Text:</strong> Clauses, agreements, or disclosures you paste to check for data-sharing, retention, permission, or financial/identity collection signals.</li>
-        <li><strong>Website Domains &amp; URLs:</strong> Web addresses you submit for domain age, DNS configuration, or query-parameter inspection.</li>
-        <li><strong>App Store Links &amp; Package Identifiers:</strong> Public store URLs (such as Google Play or Apple App Store links) entered to inspect package structure and common review/permission considerations.</li>
-      </ul>
-      <p class="text-gray-300 leading-relaxed">
-        We do not require you to create an account or submit government identification numbers (such as Aadhaar, PAN, passport, or financial account credentials) to run a standard scan. Please avoid pasting confidential personal secrets, passwords, or private credentials into any scanning tool.
-      </p>
-    </section>
-
-    <!-- Section 2 -->
-    <section id="sec-2" class="glass-card rounded-2xl p-6 sm:p-8 space-y-4">
-      <h2 class="text-xl font-bold text-white">2. Automated Technical &amp; Network Signals</h2>
-      <p class="text-gray-300 leading-relaxed">
-        Like most web and mobile applications, accessing DarkScan.ai or loading hosting and external lookup resources may involve standard technical metadata:
-      </p>
-      <ul class="list-disc pl-6 space-y-2 text-gray-300 text-sm sm:text-base leading-relaxed">
-        <li><strong>Device &amp; Browser Metadata:</strong> Browser type, operating system, screen resolution, language preferences, and basic diagnostic/performance logs needed to render the interface properly.</li>
-        <li><strong>Network &amp; Hosting Logs:</strong> Standard server or CDN request logs (such as IP address, timestamp, HTTP status, and referrer headers) generated by hosting infrastructure for security, abuse prevention, and reliability.</li>
-        <li><strong>External Lookup Queries:</strong> When you scan a domain or URL, public DNS or RDAP queries may be sent to resolve public records for that target domain.</li>
-      </ul>
-      <p>When live domain or URL checks run, requests may be sent to public endpoints such as Google DNS (<code>dns.google</code>) and RDAP (<code>rdap.org</code>) to fetch publicly available records, while policy text evaluation runs locally in your browser or app environment.</p>
-    </section>
-
-    <!-- Section 3 -->
-    <section id="sec-3" class="glass-card rounded-2xl p-6 sm:p-8 space-y-4">
-      <h2 class="text-xl font-bold text-white">3. How We Use Information</h2>
-      <p class="text-gray-300 leading-relaxed">
-        We process information strictly for legitimate operational purposes:
-      </p>
-      <ul class="list-disc pl-6 space-y-2 text-gray-300 text-sm sm:text-base leading-relaxed">
-        <li><strong>Delivering Scan Results:</strong> Evaluating submitted policy text, domains, URLs, and app links to generate risk scores, highlighted findings, and plain-language summaries.</li>
-        <li><strong>Maintaining Performance &amp; Stability:</strong> Fixing bugs, optimizing load times, preventing spam or automated abuse, and keeping the application compatible across browsers and devices.</li>
-        <li><strong>Improving Heuristic Rules:</strong> Refining pattern checks and explanations so users receive clearer, more accurate educational guidance.</li>
-        <li><strong>Local Policy Analysis &amp; 10-Language Display:</strong> Evaluating submitted policy clauses locally in your browser or app environment and rendering summaries, findings, and recommendations in your selected language (such as English, Hindi, Spanish, French, German, Portuguese, Arabic, Japanese, Korean, or Indonesian) without requiring external AI translation servers for the policy text.</li>
-        <li><strong>Companion Mobile App &amp; Testing Builds:</strong> The Android companion build (such as <code>com.darkscan.ai</code> delivered via Trusted Web Activity / PWABuilder) loads the hosted web experience and follows this same Privacy Policy; testing builds may also involve standard diagnostics or Google Play testing workflows.</li>
-      </ul>
-    </section>
-
-    <!-- Section 4 -->
-    <section id="sec-4" class="glass-card rounded-2xl p-6 sm:p-8 space-y-4">
-      <h2 class="text-xl font-bold text-white">4. Third-Party Services, DNS/RDAP &amp; Ads</h2>
-      <p class="text-gray-300 leading-relaxed">
-        DarkScan.ai may interact with third-party infrastructure or service providers depending on how you access the platform:
-      </p>
-      <ul class="list-disc pl-6 space-y-2 text-gray-300 text-sm sm:text-base leading-relaxed">
-        <li><strong>Hosting &amp; Content Delivery:</strong> Static assets and pages may be served through cloud hosting/CDN providers (such as Vercel or GitHub Pages).</li>
-        <li><strong>Public DNS &amp; RDAP Resolvers:</strong> Domain and registration lookups rely on public resolution endpoints to retrieve publicly available DNS/RDAP records.</li>
-        <li><strong>Advertising &amp; Analytics (If Enabled):</strong> If advertising networks (such as Google AdMob or AdSense) or analytics tools are enabled in web or mobile builds, those partners may use cookies, mobile advertising IDs, or SDK signals according to their own privacy policies and applicable regional consent rules.</li>
-      </ul>
-      <p class="text-gray-300 leading-relaxed">
-        We do not sell user personal data as a data broker. Any external service operates under its own terms and privacy practices.
-      </p>
-    </section>
-
-    <!-- Section 5 -->
-    <section id="sec-5" class="glass-card rounded-2xl p-6 sm:p-8 space-y-4">
-      <h2 class="text-xl font-bold text-white">5. Cookies, Local Storage &amp; Caching</h2>
-      <p class="text-gray-300 leading-relaxed">
-        Your browser or app environment may use local storage, session storage, or browser cache to remember UI preferences, improve loading speed, and keep pages responsive. You can clear site data, cache, or cookies at any time through your browser or device settings.
-      </p>
-      <p>Interface preferences (such as selected language, splash-screen state, or saved scan input) and offline cache files may be stored locally in browser storage or app cache on your device, and you can clear them anytime from your browser or device settings.</p>
-    </section>
-
-    <!-- Section 6 -->
-    <section id="sec-6" class="glass-card rounded-2xl p-6 sm:p-8 space-y-4">
-      <h2 class="text-xl font-bold text-white">6. Data Retention &amp; Security</h2>
-      <p class="text-gray-300 leading-relaxed">
-        We retain operational or diagnostic logs only as long as reasonably necessary for security, debugging, legal compliance, or service reliability. While we use HTTPS/TLS transport security and standard web safeguards where supported, no internet transmission or electronic storage method is 100% immune to risk.
-      </p>
-    </section>
-
-    <!-- Section 7 -->
-    <section id="sec-7" class="glass-card rounded-2xl p-6 sm:p-8 space-y-4">
-      <h2 class="text-xl font-bold text-white">7. Your Privacy Choices &amp; Rights</h2>
-      <ul class="list-disc pl-6 space-y-2 text-gray-300 text-sm sm:text-base leading-relaxed">
-        <li><strong>Control What You Submit:</strong> You choose what text, domain, or link to scan.</li>
-        <li><strong>Browser &amp; Device Controls:</strong> You can block or delete cookies/storage, use private browsing, or adjust ad/permission settings on your device.</li>
-        <li><strong>Disclaimer on Automated Scores:</strong> DarkScan.ai provides automated heuristic and informational analysis—not legal, financial, or cybersecurity advice. Always verify critical decisions independently.</li>
-      </ul>
-    </section>
-
-    <!-- Section 8 -->
-    <section id="sec-8" class="glass-card rounded-2xl p-6 sm:p-8 space-y-4">
-      <h2 class="text-xl font-bold text-white">8. Children's Privacy, Policy Updates &amp; Contact</h2>
-      <p class="text-gray-300 leading-relaxed">
-        DarkScan.ai is intended for general informational use and does not knowingly collect personal information from children under the applicable minimum age in their jurisdiction without appropriate consent where required by law.
-      </p>
-      <p class="text-gray-300 leading-relaxed">
-        We may update this Privacy Policy from time to time as features, legal requirements, or integrations evolve. Updates will be reflected on this page with a revised "Last Updated" date.
-      </p>
-      <div class="bg-black/40 border border-gray-800 rounded-xl p-4 text-sm text-gray-300 space-y-1">
-        <div><strong class="text-white">Project:</strong> DarkScan.ai</div>
-        <div><strong class="text-white">Contact:</strong> Reach out via your official project contact / support channel listed on DarkScan.ai.</div>
-      </div>
-      <p>For privacy questions, policy updates, or support regarding DarkScan.ai, contact us at <a href="mailto:darkscanes@gmail.com">darkscanes@gmail.com</a>.</p>
-    </section>
-    <!-- Section 9 -->
-    <section id="sec-9" class="glass-card rounded-2xl p-6 sm:p-8 space-y-4">
-      <h2 class="text-xl font-bold text-white">9. Client-Side Processing, Multi-Language &amp; App Builds</h2>
-      <p class="text-gray-300 leading-relaxed">
-        DarkScan.ai is structured around client-side inspection and local state handling so users can test policy text, domains, URLs, and app links quickly without creating an account:
-      </p>
-      <ul class="list-disc pl-6 space-y-2 text-gray-300 text-sm sm:text-base leading-relaxed">
-        <li><strong>On-Device Clause Scoring &amp; Language Selection:</strong> Policy risk scoring, heuristic clause matching, and multi-language result rendering run on the client side using your chosen language setting, while UI preferences (such as selected language, active view, saved scan input, and daily splash status) are stored locally in browser/app storage until cleared.</li>
-        <li><strong>Public Domain &amp; Link Signals:</strong> When you inspect a website URL or domain, public DNS (such as DNS-over-HTTPS queries) and public RDAP registration lookups may be queried to evaluate domain age, TLS/HTTPS usage, and risky query parameters.</li>
-        <li><strong>Educational &amp; Non-Advisory Scope:</strong> Risk scores (0–100), severity labels, and plain-language summaries reflect rule-based pattern checks and public signals—they do not constitute legal counsel, formal security audits, or guarantees about any third-party service.</li>
-      </ul>
-      <p class="text-xs text-gray-400 leading-relaxed mt-3">
-              When you scan a domain, website link, or app URL while online, DarkScan.ai makes public lookup requests
-              (such as DNS queries via <strong>dns.google</strong> and domain registration lookups via <strong>rdap.org</strong>)
-              to inspect technical domain signals. Those external services receive the queried domain/link information
-              needed to respond to the lookup.
-            </p>
-            <p class="text-xs text-gray-400 leading-relaxed mt-2">
-              Domain risk scores and signals are automated technical and heuristic indicators provided for informational
-              and educational purposes only—they do not guarantee that a domain or link is completely safe or free of risk.
-            </p>
-    </section>
-  </main>
-
-  <footer class="border-t border-gray-800/80 py-6 text-center text-xs text-gray-500">
-    <div class="max-w-5xl mx-auto px-4 flex flex-wrap items-center justify-between gap-4">
-      <span>© 2026 DarkScan.ai. All rights reserved.</span>
-      <div class="flex items-center gap-4">
-        <a href="index.html" class="hover:text-gray-300">Home / Scanner</a>
-        <a href="privacy.html" class="hover:text-gray-300">Privacy Policy</a>
-        <a href="about.html" class="hover:text-gray-300">About</a>
-            <a href="guide.html" class="hover:text-gray-300">SEO Guide</a>
-            <a href="faq.html" class="hover:text-gray-300">FAQ</a>
-      </div>
+<body>
+  <div class="wrap">
+    <div class="top-nav">
+      <a href="index.html">&larr; Scanner Home</a>
+      <a href="about.html">About</a>
+      <a href="guide.html">Guide</a>
+      <a href="faq.html">FAQ</a>
     </div>
-  </footer>
+
+    <h1>Privacy Policy</h1>
+    <div class="meta">Last updated: December 2026 &bull; Product: DarkScan.ai</div>
+
+    <p>
+      DarkScan.ai helps users inspect links, app store URLs, and privacy/terms text for potential privacy risks,
+      deceptive clauses, and domain signals. We design DarkScan.ai with a privacy-first, client-side approach.
+    </p>
+
+    <h2>1. Client-Side Policy &amp; Text Analysis</h2>
+    <ul>
+      <li>Terms, privacy policy text, and links entered into DarkScan.ai are analyzed locally in your browser/device.</li>
+      <li>DarkScan.ai does not require user accounts or login to run scans.</li>
+      <li><strong>Do Not Paste Sensitive Data:</strong> Never enter passwords, OTPs, bank/card numbers, government IDs, or private credentials into the scanner.</li>
+    </ul>
+
+    <h2>2. Public Domain, DNS &amp; Link Lookups</h2>
+    <ul>
+      <li>When you scan a website domain, URL, or app link while connected to the internet, your browser queries public DNS services (such as <code>dns.google</code>) and public domain registration records (such as <code>rdap.org</code>) to check A/MX/SPF records, registration age, and URL structure.</li>
+      <li>Offline policy text analysis can still run without a live internet connection.</li>
+    </ul>
+
+    <h2>3. Local Storage &amp; Preferences</h2>
+    <ul>
+      <li>Your selected language (such as English or Hindi), display mode (Dark or Light Mode), daily splash screen state, and optional input draft may be stored locally on your device via browser storage (<code>localStorage</code> / <code>sessionStorage</code>).</li>
+    </ul>
+
+    <h2>4. Educational &amp; Informational Purpose</h2>
+    <p>
+      DarkScan.ai provides automated heuristic risk scores and summaries for educational and informational guidance only.
+      It is not legal, financial, or security counsel. Always verify official policies and app store listings directly.
+    </p>
+
+    <div class="notice">
+      <strong>Contact &amp; Updates:</strong> As DarkScan.ai evolves, this Privacy Policy may be updated on this page to reflect feature or compliance improvements.
+    </div>
+  </div>
 </body>
 </html>
