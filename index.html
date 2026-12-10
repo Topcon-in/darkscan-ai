@@ -521,6 +521,20 @@ html.ds-light-mode #scoreValue.text-amber-400 {
 html.ds-light-mode #scoreValue.text-red-400 {
   color: #b91c1c !important;
 }
+.ds-scanner-topbar {
+  justify-content: flex-start !important;
+  margin-bottom: 4px !important;
+  padding-top: 2px !important;
+}
+#ds-scanner-screen main,
+#ds-scanner-screen #scanner {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+#ds-scanner-screen #scanner p.bg-indigo-950\/40 {
+  margin-top: 2px !important;
+  margin-bottom: 8px !important;
+}        
 </style>
 </head>
 <body class="bg-darkbg text-gray-100 min-h-screen flex flex-col justify-between selection:bg-indigo-600 selection:text-white">
@@ -656,7 +670,6 @@ html.ds-light-mode #scoreValue.text-red-400 {
     <button type="button" id="dsBackHomeBtn" class="ds-btn-secondary">
       &larr; Home
     </button>
-    <span class="ds-scanner-label">DarkScan.ai Scanner</span>
   </div>
 
   <div id="ds-existing-scanner-slot">
