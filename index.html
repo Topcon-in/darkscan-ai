@@ -948,24 +948,23 @@ if (loadingState) {
           scoreValueEl.textContent = `${domainReport.riskScore}/100`;
         }
 
-        const ageText =
-          typeof domainReport.ageDays === "number"
-            ? `${domainReport.ageDays} days (${domainReport.registrationDate})`
-            : domainReport.registrationDate || "Not available";
-        const dnsText = domainReport.dnsSummary
-          ? `A: ${domainReport.dnsSummary.aRecords.length || 0}, MX: ${domainReport.dnsSummary.mxRecords.length || 0}, SPF: ${domainReport.dnsSummary.hasSpf ? "Yes" : "No"}`
-          : "DNS info unavailable";
-
-        const items = [
-          {
-            title: `Domain Lookup: ${domainReport.domain} (${domainReport.verdict})`,
-            desc: `Registration Age: ${ageText} | DNS Summary: ${dnsText}`
-          },
-          ...(domainReport.signals || []).map((sig, idx) => ({
-            title: `Domain Signal #${idx + 1}`,
-            desc: sig
-          }))
-        ];
+        const dl = typeof window.getDomainLabels === "function" ? window.getDomainLabels() : null;
+const ageText = typeof domainReport.ageDays === "number"
+  ? `${domainReport.ageDays} ${dl ? dl.daysUnit : "days"} (${domainReport.registrationDate})`
+  : domainReport.registrationDate || (dl ? dl.na : "Not available");
+const dnsText = domainReport.dnsSummary
+  ? `A: ${domainReport.dnsSummary.aRecords.length || 0}, MX: ${domainReport.dnsSummary.mxRecords.length || 0}, SPF: ${domainReport.dnsSummary.hasSpf ? "Yes" : "No"}`
+  : "DNS info unavailable";
+const items = [
+  {
+    title: dl ? dl.lookupTitle(domainReport.domain, domainReport.verdict) : `Domain Lookup: ${domainReport.domain} (${domainReport.verdict})`,
+    desc: `${dl ? dl.ageLabel : "Registration Age"}: ${ageText} | ${dl ? dl.dnsLabel : "DNS Summary"}: ${dnsText}`
+  },
+  ...(domainReport.signals || []).map((sig, idx) => ({
+    title: dl ? dl.signalTitle(idx + 1) : `Domain Signal #${idx + 1}`,
+    desc: typeof window.translateDomainSignalText === "function" ? window.translateDomainSignalText(sig) : sig
+  }))
+];
 
         if (trapsListEl) {
           trapsListEl.innerHTML = items
@@ -1863,7 +1862,223 @@ scannerTip: "Paste full Terms or Privacy Policy text for accurate results.",
       descLow: "Tidak terdeteksi jebakan privasi besar, izin berisiko, atau peringatan domain kritis pada input ini."
     }
   };
+const DOMAIN_I18N = {
+  en: {
+    lookupTitle: (domain, verdict) => `Domain Lookup: ${domain} (${verdict})`,
+    ageLabel: "Registration Age",
+    dnsLabel: "DNS Summary",
+    na: "Not available",
+    daysUnit: "days",
+    signalTitle: (n) => `Domain Signal #${n}`,
+    noMx: "No MX (mail exchange) record found for this domain — emails cannot be received on this domain directly.",
+    noSpf: "No SPF email sender policy record detected — sender email verification is not set up.",
+    noA: "No active IPv4 (A) record found — the domain or subdomain may be inactive or parked.",
+    subNoA: "Subdomain has no direct A record of its own while the root domain resolves.",
+    plainHttp: "Uses plain HTTP instead of HTTPS — traffic is not encrypted.",
+    trackingUrl: "URL contains tracking or referral parameters.",
+    highTld: "Uses a high-risk or frequently abused domain extension (TLD).",
+    deceptiveToken: "Domain name includes urgency, login, reward, or file-like keywords.",
+    multiPart: "Multi-part or hyphenated domain structure detected.",
+    defaultSig: "Live DNS and registration checks completed."
+  },
+  hi: {
+    lookupTitle: (domain, verdict) => `डोमेन जांच: ${domain} (${verdict})`,
+    ageLabel: "रजिस्ट्रेशन उम्र",
+    dnsLabel: "DNS सारांश",
+    na: "उपलब्ध नहीं",
+    daysUnit: "दिन",
+    signalTitle: (n) => `डोमेन संकेत #${n}`,
+    noMx: "इस डोमेन पर कोई MX (मेल एक्सचेंज) रिकॉर्ड नहीं मिला — यानी इस डोमेन से सीधे ईमेल प्राप्त नहीं किए जा सकते (वेबसाइट/ऐप होस्टिंग के लिए यह सामान्य है)।",
+    noSpf: "कोई SPF ईमेल सेंडर रिकॉर्ड नहीं मिला — इस डोमेन से ईमेल भेजने की सुरक्षा सत्यापित नहीं है।",
+    noA: "कोई सक्रिय IPv4 (A) रिकॉर्ड नहीं मिला — डोमेन या सबडोमेन निष्क्रिय या पार्क्ड हो सकता है।",
+    subNoA: "सबडोमेन का अपना सीधा A रिकॉर्ड नहीं है, जबकि मुख्य (root) डोमेन सक्रिय है।",
+    plainHttp: "HTTPS के बजाय साधारण HTTP इस्तेमाल हो रहा है — कनेक्शन एन्क्रिप्टेड नहीं है।",
+    trackingUrl: "लिंक में ट्रैकिंग या रेफरल पैरामीटर मौजूद हैं।",
+    highTld: "ऐसा डोमेन एक्सटेंशन (TLD) है जिसका दुरुपयोग अक्सर देखा जाता है।",
+    deceptiveToken: "डोमेन नाम में लॉगिन, रिवॉर्ड, वेरिफिकेशन या फ़ाइल जैसे शब्द दिख रहे हैं।",
+    multiPart: "डोमेन में कई हिस्से या हाइफ़न (-) मौजूद हैं।",
+    defaultSig: "लाइव DNS और रजिस्ट्रेशन जांच पूरी हो गई है।"
+  },
+  es: {
+    lookupTitle: (domain, verdict) => `Consulta de dominio: ${domain} (${verdict})`,
+    ageLabel: "Antigüedad de registro",
+    dnsLabel: "Resumen DNS",
+    na: "No disponible",
+    daysUnit: "días",
+    signalTitle: (n) => `Señal de dominio #${n}`,
+    noMx: "No se encontró registro MX — este dominio no recibe correos directamente.",
+    noSpf: "No se detectó registro SPF — falta verificación de remitente de correo.",
+    noA: "No se encontró registro IPv4 (A) activo — el dominio puede estar inactivo.",
+    subNoA: "El subdominio no tiene registro A propio, aunque el dominio principal responde.",
+    plainHttp: "Usa HTTP sin cifrar en lugar de HTTPS.",
+    trackingUrl: "El enlace contiene parámetros de seguimiento o referido.",
+    highTld: "Extensión de dominio (TLD) asociada con frecuencia a abusos.",
+    deceptiveToken: "El nombre incluye palabras de acceso, recompensas o verificación.",
+    multiPart: "Estructura de dominio con guiones o varios subniveles.",
+    defaultSig: "Verificaciones DNS y de registro completadas."
+  },
+  fr: {
+    lookupTitle: (domain, verdict) => `Analyse du domaine : ${domain} (${verdict})`,
+    ageLabel: "Ancienneté d'enregistrement",
+    dnsLabel: "Résumé DNS",
+    na: "Non disponible",
+    daysUnit: "jours",
+    signalTitle: (n) => `Signal du domaine #${n}`,
+    noMx: "Aucun enregistrement MX trouvé — ce domaine ne reçoit pas d'e-mails directement.",
+    noSpf: "Aucun enregistrement SPF détecté — l'authentification des e-mails n'est pas configurée.",
+    noA: "Aucun enregistrement IPv4 (A) actif trouvé — le domaine peut être inactif ou parqué.",
+    subNoA: "Le sous-domaine n'a pas d'enregistrement A propre alors que le domaine racine répond.",
+    plainHttp: "Utilise HTTP non chiffré au lieu de HTTPS.",
+    trackingUrl: "L'URL contient des paramètres de suivi ou de parrainage.",
+    highTld: "Extension de domaine (TLD) souvent associée à des abus.",
+    deceptiveToken: "Le nom contient des mots liés à la connexion, aux récompenses ou à l'urgence.",
+    multiPart: "Structure de domaine avec tirets ou plusieurs sous-niveaux détectée.",
+    defaultSig: "Vérifications DNS et d'enregistrement terminées."
+  },
+  de: {
+    lookupTitle: (domain, verdict) => `Domain-Prüfung: ${domain} (${verdict})`,
+    ageLabel: "Registrierungsalter",
+    dnsLabel: "DNS-Übersicht",
+    na: "Nicht verfügbar",
+    daysUnit: "Tage",
+    signalTitle: (n) => `Domain-Signal #${n}`,
+    noMx: "Kein MX-Eintrag gefunden — über diese Domain werden keine E-Mails direkt empfangen.",
+    noSpf: "Kein SPF-Eintrag erkannt — Absenderprüfung für E-Mails ist nicht eingerichtet.",
+    noA: "Kein aktiver IPv4-(A)-Eintrag gefunden — die Domain ist möglicherweise inaktiv.",
+    subNoA: "Die Subdomain hat keinen eigenen A-Eintrag, während die Hauptdomain auflöst.",
+    plainHttp: "Verwendet unverschlüsseltes HTTP statt HTTPS.",
+    trackingUrl: "Die URL enthält Tracking- oder Referral-Parameter.",
+    highTld: "Domain-Endung (TLD), die häufiger für Missbrauch genutzt wird.",
+    deceptiveToken: "Der Domainname enthält Login-, Belohnungs-, Dringlichkeits- oder Prüfbegriffe.",
+    multiPart: "Domain mit Bindestrichen oder mehreren Teilbereichen erkannt.",
+    defaultSig: "Live-DNS- und Registrierungsprüfungen abgeschlossen."
+  },
+  pt: {
+    lookupTitle: (domain, verdict) => `Consulta de domínio: ${domain} (${verdict})`,
+    ageLabel: "Idade de registro",
+    dnsLabel: "Resumo DNS",
+    na: "Não disponível",
+    daysUnit: "dias",
+    signalTitle: (n) => `Sinal do domínio #${n}`,
+    noMx: "Nenhum registro MX encontrado — este domínio não recebe e-mails diretamente.",
+    noSpf: "Nenhum registro SPF detectado — verificação de remetente de e-mail não configurada.",
+    noA: "Nenhum registro IPv4 (A) ativo encontrado — o domínio pode estar inativo.",
+    subNoA: "O subdomínio não tem registro A próprio, mas o domínio raiz responde.",
+    plainHttp: "Usa HTTP simples em vez de HTTPS — tráfego sem criptografia.",
+    trackingUrl: "A URL contém parâmetros de rastreamento ou referência.",
+    highTld: "Extensão de domínio (TLD) frequentemente associada a abusos.",
+    deceptiveToken: "O nome inclui termos de login, recompensa, urgência ou verificação.",
+    multiPart: "Estrutura de domínio com hífens ou vários níveis detectada.",
+    defaultSig: "Verificações de DNS e registro concluídas."
+  },
+  ar: {
+    lookupTitle: (domain, verdict) => `فحص النطاق: ${domain} (${verdict})`,
+    ageLabel: "عمر التسجيل",
+    dnsLabel: "ملخص DNS",
+    na: "غير متاح",
+    daysUnit: "أيام",
+    signalTitle: (n) => `إشارة النطاق #${n}`,
+    noMx: "لم يتم العثور على سجل MX — لا يستقبل هذا النطاق رسائل البريد مباشرة.",
+    noSpf: "لم يتم اكتشاف سجل SPF — التحقق من مرسل البريد غير مضبوط.",
+    noA: "لم يتم العثور على سجل IPv4 (A) نشط — قد يكون النطاق غير نشط.",
+    subNoA: "النطاق الفرعي لا يملك سجل A خاصًا بينما النطاق الرئيسي يعمل.",
+    plainHttp: "يستخدم HTTP غير المشفر بدلاً من HTTPS.",
+    trackingUrl: "يحتوي الرابط على معاملات تتبع أو إحالة.",
+    highTld: "امتداد نطاق (TLD) يُلاحظ فيه إساءة استخدام بشكل متكرر.",
+    deceptiveToken: "يتضمن اسم النطاق كلمات تتعلق بتسجيل الدخول أو المكافآت أو التحقق.",
+    multiPart: "تم رصد بنية نطاق متعددة الأجزاء أو تحتوي على شرطات.",
+    defaultSig: "اكتملت فحوصات DNS والتسجيل المباشرة."
+  },
+  ja: {
+    lookupTitle: (domain, verdict) => `ドメイン調査: ${domain} (${verdict})`,
+    ageLabel: "登録期間",
+    dnsLabel: "DNS概要",
+    na: "利用不可",
+    daysUnit: "日",
+    signalTitle: (n) => `ドメインシグナル #${n}`,
+    noMx: "MXレコードが見つかりません — このドメインで直接メールを受信することはできません。",
+    noSpf: "SPFレコードが検出されませんでした — 送信元メール認証が設定されていません。",
+    noA: "有効なIPv4（A）レコードが見つかりません — ドメインが非アクティブの可能性があります。",
+    subNoA: "サブドメイン独自のAレコードはありませんが、ルートドメインは解決されます。",
+    plainHttp: "HTTPSではなく暗号化されていないHTTPを使用しています。",
+    trackingUrl: "URLにトラッキングまたはリファラルパラメータが含まれています。",
+    highTld: "悪用が見られることが多いドメイン拡張子（TLD）です。",
+    deceptiveToken: "ドメイン名にログイン、報酬、緊急性、確認などのキーワードが含まれています。",
+    multiPart: "ハイフンや複数階層を含むドメイン構造が検出されました。",
+    defaultSig: "ライブDNSおよび登録確認が完了しました。"
+  },
+  ko: {
+    lookupTitle: (domain, verdict) => `도메인 조회: ${domain} (${verdict})`,
+    ageLabel: "등록 기간",
+    dnsLabel: "DNS 요약",
+    na: "사용 불가",
+    daysUnit: "일",
+    signalTitle: (n) => `도메인 신호 #${n}`,
+    noMx: "MX 레코드가 없습니다 — 이 도메인으로 직접 이메일을 수신할 수 없습니다.",
+    noSpf: "SPF 레코드가 감지되지 않았습니다 — 발신자 이메일 인증이 설정되지 않았습니다.",
+    noA: "활성 IPv4(A) 레코드가 없습니다 — 도메인이 비활성 상태일 수 있습니다.",
+    subNoA: "하위 도메인에 자체 A 레코드가 없지만 루트 도메인은 정상 응답합니다.",
+    plainHttp: "HTTPS 대신 암호화되지 않은 HTTP를 사용합니다.",
+    trackingUrl: "URL에 추적 또는 추천 매개변수가 포함되어 있습니다.",
+    highTld: "악용 사례가 비교적 흔한 도메인 확장자(TLD)입니다.",
+    deceptiveToken: "도메인 이름에 로그인, 보상, 긴급성, 인증 관련 키워드가 포함되어 있습니다.",
+    multiPart: "하이픈 또는 여러 단계로 구성된 도메인 구조가 감지되었습니다.",
+    defaultSig: "실시간 DNS 및 등록 확인이 완료되었습니다."
+  },
+  id: {
+    lookupTitle: (domain, verdict) => `Pengecekan Domain: ${domain} (${verdict})`,
+    ageLabel: "Usia Registrasi",
+    dnsLabel: "Ringkasan DNS",
+    na: "Tidak tersedia",
+    daysUnit: "hari",
+    signalTitle: (n) => `Sinyal Domain #${n}`,
+    noMx: "Catatan MX tidak ditemukan — domain ini tidak menerima email secara langsung.",
+    noSpf: "Catatan SPF tidak terdeteksi — verifikasi pengirim email belum diatur.",
+    noA: "Catatan IPv4 (A) aktif tidak ditemukan — domain mungkin tidak aktif.",
+    subNoA: "Subdomain tidak memiliki catatan A sendiri, sedangkan domain utama aktif.",
+    plainHttp: "Menggunakan HTTP biasa alih-alih HTTPS — koneksi tidak terenkripsi.",
+    trackingUrl: "URL mengandung parameter pelacakan atau rujukan.",
+    highTld: "Ekstensi domain (TLD) yang sering dikaitkan dengan penyalahgunaan.",
+    deceptiveToken: "Nama domain memuat kata login, hadiah, urgensi, atau verifikasi.",
+    multiPart: "Struktur domain ber tanda hubung atau multi-bagian terdeteksi.",
+    defaultSig: "Pemeriksaan DNS langsung dan registrasi selesai."
+  }
+};
 
+window.translateDomainSignalText = function (rawSig) {
+  const lang = typeof window.getCurrentLang === "function" ? window.getCurrentLang() : "en";
+  const d = DOMAIN_I18N[lang] || DOMAIN_I18N.en;
+  const s = String(rawSig || "");
+  if (s.includes("No MX")) return d.noMx;
+  if (s.includes("No SPF")) return d.noSpf;
+  if (s.includes("No active IPv4")) return d.noA;
+  if (s.includes("Subdomain has no direct A")) return d.subNoA;
+  if (s.includes("plain HTTP")) return d.plainHttp;
+  if (s.includes("tracking")) return d.trackingUrl;
+  if (s.includes("High-abuse")) return d.highTld;
+  if (s.includes("urgency, account-verification")) return d.deceptiveToken;
+  if (s.includes("Multi-part")) return d.multiPart;
+  if (s.includes("recently registered domain")) {
+    const m = s.match(/\((\d+)\s+days old\)/i);
+    const days = m ? m[1] : "";
+    if (lang === "hi") return `यह डोमेन हाल ही में (${days} दिन पहले) रजिस्टर हुआ है — नए डोमेन पर अतिरिक्त सावधानी बरतें।`;
+    if (lang === "es") return `Dominio registrado recientemente (${days} días) — ten precaución adicional.`;
+    if (lang === "fr") return `Domaine enregistré récemment (${days} jours) — faites preuve d'une vigilance accrue.`;
+    if (lang === "de") return `Kürzlich registrierte Domain (${days} Tage alt) — besondere Vorsicht geboten.`;
+    if (lang === "pt") return `Domínio registrado recentemente (${days} dias) — tenha cautela redobrada.`;
+    if (lang === "ar") return `تم تسجيل النطاق مؤخرًا (${days} أيام) — يُنصح بالحذر الإضافي.`;
+    if (lang === "ja") return `最近登録されたドメインです（${days}日前）— ご注意ください。`;
+    if (lang === "ko") return `최근 등록된 도메인입니다(${days}일 전) — 각별히 주의하세요.`;
+    if (lang === "id") return `Domain baru didaftarkan (${days} hari lalu) — harap lebih berhati-hati.`;
+    return s;
+  }
+  return d.defaultSig;
+};
+
+window.getDomainLabels = function () {
+  const lang = typeof window.getCurrentLang === "function" ? window.getCurrentLang() : "en";
+  return DOMAIN_I18N[lang] || DOMAIN_I18N.en;
+};
   function getSavedLang() {
     try {
       const saved = localStorage.getItem(LANG_STORAGE_KEY);
