@@ -1471,23 +1471,19 @@ setTimeout(syncFinalPolicyScoreEverywhere, 60);
 
  let card = document.getElementById("domainSafetyReportCard");
   if (!card) {
-    card = document.createElement("div");
+card = document.createElement("div");
     card.id = "domainSafetyReportCard";
     card.className = "glass-card rounded-2xl p-6 md:p-8 border border-indigo-500/25 space-y-3 mt-4";
   }
 
-  const anchorEl = document.getElementById("loadingState") || document.getElementById("scanBtn");
-  if (anchorEl && anchorEl.parentNode) {
-    anchorEl.insertAdjacentElement("afterend", card);
-  }
-  card.classList.remove("hidden");
-  card.style.display = "block";
-
+  resultsContainer.appendChild(card);
   card.innerHTML =
     '<div class="flex items-center space-x-3 text-sm text-indigo-300 font-semibold">' +
     '<span class="inline-block w-4 h-4 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin"></span>' +
     "<span>Checking live DNS & domain registration signals...</span>" +
     "</div>";
+
+  const report = await inspectDomainSafety(rawInput);
 
   const [report] = await Promise.all([
     inspectDomainSafety(rawInput),
