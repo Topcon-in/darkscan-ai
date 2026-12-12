@@ -1029,6 +1029,66 @@ applyVerdictStyle(detailed.score);
     }
   }, 450);
 }
+    function detectFake404Cloaking(inputText = "", urlString = "") {
+  const normalizedText = String(inputText || "").trim();
+  const lowerText = normalizedText.toLowerCase();
+  const signals = [];
+  let cloakingPoints = 0;
+
+  if (lowerText.includes("bbb404codeaaa")) {
+    cloakingPoints += 28;
+    signals.push({
+      id: "known_fake_404_marker",
+      label: "Fake-404 Cloaking Marker (bbb404codeaaa)",
+      severity: "high",
+      weight: 28,
+      detail:
+        "Matches a known fake-404 / cloaking placeholder string often used to hide redirect or scam pages from scanners or mismatched visitors."
+    });
+  }
+
+  const has404Token = /\b404\b|not found/i.test(normalizedText);
+  if (has404Token && normalizedText.length > 0 && normalizedText.length < 60) {
+    cloakingPoints += 12;
+    signals.push({
+      id: "minimal_404_response",
+      label: "Minimal / Non-Standard 404 Response",
+      severity: "moderate",
+      weight: 12,
+      detail:
+        "Very short 404/placeholder output without standard server or site context can indicate custom filtering or cloaking."
+    });
+  }
+
+  if (urlString) {
+    try {
+      const parsed = new URL(urlString);
+      const paramKeys = Array.from(parsed.searchParams.keys());
+      const hasCampaignOrShareParam =
+        parsed.searchParams.has("s") ||
+        parsed.searchParams.has("t") ||
+        paramKeys.some((k) => /^(utm_|ref|click|sub|tid|sid)/i.test(k));
+
+      if (hasCampaignOrShareParam && cloakingPoints > 0) {
+        cloakingPoints += 8;
+        signals.push({
+          id: "cloaking_with_tracking_params",
+          label: "Cloaking Signal Combined with Tracking Query Params",
+          severity: "high",
+          weight: 8,
+          detail:
+            "Link carries share/campaign/session parameters alongside a fake-404 signal, typical of filtered traffic routing."
+        });
+      }
+    } catch (_) {}
+  }
+
+  return {
+    detected: signals.length > 0,
+    cloakingPoints,
+    signals
+  };
+}
 
 async function inspectDomainSafety(rawInput) {
   const normalizedRaw = normalizeDomainInput(rawInput);
@@ -1177,7 +1237,13 @@ async function inspectDomainSafety(rawInput) {
   if (!rdapFound && dnsSummary.aRecords.length === 0 && !rootHasA) {
     riskScore = Math.max(riskScore, 65);
   }
-
+const domainCloaking = detectFake404Cloaking(normalizedRaw, normalizedRaw);
+if (domainCloaking.detected) {
+  riskScore += domainCloaking.cloakingPoints;
+  domainCloaking.signals.forEach((sig) => {
+    signals.push(`${sig.label}: ${sig.detail}`);
+  });
+}
   riskScore = Math.max(6, Math.min(95, riskScore));
   const verdict = riskScore >= 60 ? "RISKY / HIGH RISK" : riskScore >= 25 ? "MODERATE RISK" : "SAFE";
 
@@ -1294,7 +1360,23 @@ function analyzePolicyInDetail(rawText) {
       action: "Limit personal details shared and review privacy settings."
     }
   ];
+const cloakingCheck = detectFake404Cloaking(rawText, rawText);
 
+if (cloakingCheck.detected) {
+  riskPoints += cloakingCheck.cloakingPoints;
+  deceptiveSignals += cloakingCheck.signals.filter((s) => s.severity === "high").length;
+
+  cloakingCheck.signals.forEach((sig) => {
+    findings.push({
+      title: sig.label,
+      severity: sig.severity === "high" ? "High Risk" : "Moderate",
+      evidence: sig.detail,
+      userImpact: sig.detail,
+      action: "Do not enter personal/payment data or download files from filtered/cloaked pages."
+    });
+    tldr.push(`${sig.label}: ${sig.detail}`);
+  });
+}
   const moderateChecks = [
     {
       title: "Third-Party & Advertiser Data Sharing",
