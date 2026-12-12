@@ -1415,8 +1415,22 @@ if (deceptiveSignals >= 2) {
 }
 
   if (findings.length === 0) {
-  const safeScore = Math.max(8, Math.min(15, 13 - Math.floor(protectionCredits / 4)));
+  const positiveSignals = [];
+  if (/\b(do not sell|don't sell|no data sale|never sell)\b/i.test(lower)) positiveSignals.push("No data sale");
+  if (/\b(locally|on your device|device only|local storage)\b/i.test(lower)) positiveSignals.push("Local/on-device storage");
+  if (/\b(no account|without creating an account|no sign[- ]?in)\b/i.test(lower)) positiveSignals.push("No forced account");
+  if (/\b(no (behavioral |targeted )?ads|no tracking|no recurring)\b/i.test(lower)) positiveSignals.push("No ad/billing traps");
+  if (protections.length > 0) positiveSignals.push(...protections.map((p) => p.replace(/\.$/, "")));
+
+  // Base safe risk starts at 20, then reduces based on real privacy safeguards found
+  const rawSafeScore = 20 - Math.min(12, positiveSignals.length * 2);
+  const safeScore = Math.max(6, Math.min(22, rawSafeScore));
   window.__dsLastPolicyScore = safeScore;
+
+  const signalSummary = positiveSignals.length > 0
+    ? `Verified safeguards: ${positiveSignals.join(", ")}.`
+    : "No deceptive traps found, though explicit safeguard clauses were limited.";
+
   return {
     score: safeScore,
     findings: [
@@ -1424,13 +1438,13 @@ if (deceptiveSignals >= 2) {
         title: "No High-Risk Clauses Detected",
         severity: "Safe Signal",
         evidence: cleanText.slice(0, 160),
-        userImpact: "No high-risk clauses or deceptive traps were detected in this text.",
+        userImpact: `${signalSummary} No high-risk clauses or deceptive traps were detected in this text.`,
         action: "Keep standard privacy practices and review permissions periodically."
       }
     ],
     tldr: [
-      `Safe / Low Risk (${safeScore}/100): No major traps found in this policy text.`,
-      protections.length > 0 ? `Safeguards Noted: ${protections.join(" | ")}` : "Standard privacy wording detected."
+      `Safe / Low Risk (${safeScore}/100): ${signalSummary}`,
+      protections.length > 0 ? `Safeguards Noted: ${protections.join(" | ")}` : "Standard safe wording detected."
     ]
   };
 }
