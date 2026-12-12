@@ -1469,9 +1469,9 @@ setTimeout(syncFinalPolicyScoreEverywhere, 60);
   const resultsContainer = document.getElementById("resultsContainer");
   if (!resultsContainer || typeof inspectDomainSafety !== "function") return;
 
- let card = document.getElementById("domainSafetyReportCard");
+  let card = document.getElementById("domainSafetyReportCard");
   if (!card) {
-card = document.createElement("div");
+    card = document.createElement("div");
     card.id = "domainSafetyReportCard";
     card.className = "glass-card rounded-2xl p-6 md:p-8 border border-indigo-500/25 space-y-3 mt-4";
   }
@@ -1484,16 +1484,6 @@ card = document.createElement("div");
     "</div>";
 
   const report = await inspectDomainSafety(rawInput);
-
-  const [report] = await Promise.all([
-    inspectDomainSafety(rawInput),
-    new Promise((resolve) => setTimeout(resolve, 450))
-  ]);
-
-  resultsContainer.appendChild(card);
-
-  const report = await inspectDomainSafety(rawInput);
-          resultsContainer.appendChild(card);
   if (!report || report.error) {
     card.innerHTML =
       '<p class="text-sm text-amber-300">' +
@@ -1505,7 +1495,7 @@ card = document.createElement("div");
   if (typeof applyVerdictStyle === "function" && typeof report.riskScore === "number") {
     applyVerdictStyle(report.riskScore);
   }
-          const scoreValueEl = document.getElementById("scoreValue");
+  const scoreValueEl = document.getElementById("scoreValue");
   if (scoreValueEl && typeof report.riskScore === "number") {
     scoreValueEl.textContent = `${report.riskScore}/100`;
   }
