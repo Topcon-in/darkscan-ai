@@ -1394,19 +1394,20 @@ function analyzePolicyInDetail(rawText) {
   }
 
   protectionCredits = Math.min(12, protectionCredits);
-  let finalScore = Math.max(8, Math.min(92, riskPoints - protectionCredits));
-
-  if (deceptiveSignals >= 1 && finalScore < 65) {
-    finalScore = 68;
-  } else if (deceptiveSignals === 0) {
-    if (finalScore >= 60) {
-      finalScore = 48;
-    } else if (findings.length >= 2 && finalScore < 26) {
-      finalScore = 28;
-    } else if (findings.length === 1 && finalScore >= 25) {
-      finalScore = 20;
-    }
+ let finalScore = Math.max(8, Math.min(85, riskPoints - protectionCredits));
+if (deceptiveSignals >= 2) {
+  finalScore = Math.max(finalScore, 62);
+} else if (deceptiveSignals === 1) {
+  finalScore = Math.min(48, Math.max(finalScore, 36));
+} else {
+  if (finalScore >= 60) {
+    finalScore = 45;
+  } else if (findings.length >= 2 && finalScore < 26) {
+    finalScore = 26;
+  } else if (findings.length === 1 && finalScore >= 25) {
+    finalScore = 18;
   }
+}
 
   if (findings.length === 0) {
     const safeScore = Math.max(8, Math.min(20, 15 - Math.floor(protectionCredits / 3)));
