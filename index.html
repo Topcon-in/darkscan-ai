@@ -1400,20 +1400,35 @@ function analyzePolicyInDetail(rawText) {
 
   protectionCredits = Math.min(12, protectionCredits);
  let finalScore = Math.max(8, Math.min(85, riskPoints - protectionCredits));
-if (deceptiveSignals >= 2) {
-  finalScore = Math.max(finalScore, 62);
-} else if (deceptiveSignals === 1) {
-  finalScore = Math.min(48, Math.max(finalScore, 36));
+    if (deceptiveSignals >= 2) {
+        const computedHighRisk =
+            58 +
+            (deceptiveSignals * 4) +
+            Math.round(riskPoints * 0.25) -
+            Math.round(protectionCredits * 0.35);
+        finalScore = Math.max(62, Math.min(85, computedHighRisk));
+    } else if (deceptiveSignals === 1) {
+        const computedSingleTrap =
+            34 +
+            (findings.length * 3) +
+            Math.round(riskPoints * 0.2) -
+            Math.round(protectionCredits * 0.4);
+        finalScore = Math.min(48, Math.max(36, computedSingleTrap));
 } else {
-  if (finalScore >= 60) {
-    finalScore = 45;
-  } else if (findings.length >= 2 && finalScore < 26) {
-    finalScore = 26;
-  } else if (findings.length === 1 && finalScore >= 25) {
-    finalScore = 18;
-  }
-}
+        // Real policy-driven score across the full 26–59 Moderate range
+        // Uses actual riskPoints, number of detected findings, and protectionCredits
+        if (findings.length >= 1) {
+            const rawModerateScore =
+                24 +
+                (findings.length * 7) +
+                Math.round(riskPoints * 0.4) -
+                Math.round(protectionCredits * 0.5);
 
+            finalScore = Math.max(26, Math.min(59, rawModerateScore));
+        } else if (finalScore >= 60) {
+            finalScore = 45;
+        }
+    }
   if (findings.length === 0) {
   const positiveSignals = [];
   if (/\b(do not sell|don't sell|no data sale|never sell)\b/i.test(lower)) positiveSignals.push("No data sale");
