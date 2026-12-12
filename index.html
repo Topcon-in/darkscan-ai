@@ -1410,24 +1410,24 @@ if (deceptiveSignals >= 2) {
 }
 
   if (findings.length === 0) {
-    const safeScore = Math.max(8, Math.min(20, 15 - Math.floor(protectionCredits / 3)));
-    return {
-      score: safeScore,
-      findings: [
-        {
-          title: "No High-Risk Clauses Detected",
-          severity: "Safe Signal",
-          evidence: cleanText.slice(0, 160),
-          userImpact: "No high-risk clauses or deceptive traps were detected in this text.",
-          action: "Keep standard privacy practices and review permissions periodically."
-        }
-      ],
-      tldr: [
-        `Safe / Low Risk (${safeScore}/100): No major traps found in this policy text.`,
-        protections.length > 0 ? `Safeguards Noted: ${protections.join(" | ")}` : "Standard privacy wording detected."
-      ]
-    };
-  }
+  const safeScore = Math.max(8, Math.min(15, 13 - Math.floor(protectionCredits / 4)));
+  return {
+    score: safeScore,
+    findings: [
+      {
+        title: "No High-Risk Clauses Detected",
+        severity: "Safe Signal",
+        evidence: cleanText.slice(0, 160),
+        userImpact: "No high-risk clauses or deceptive traps were detected in this text.",
+        action: "Keep standard privacy practices and review permissions periodically."
+      }
+    ],
+    tldr: [
+      `Safe / Low Risk (${safeScore}/100): No major traps found in this policy text.`,
+      protections.length > 0 ? `Safeguards Noted: ${protections.join(" | ")}` : "Standard privacy wording detected."
+    ]
+  };
+}
 
   const label = finalScore >= 60 ? "High Risk" : finalScore >= 25 ? "Moderate" : "Safe";
   const header = `Policy Breakdown — Score is ${finalScore}/100 (${label}) after balancing clauses and safeguards (-${protectionCredits} safeguard credit).`;
