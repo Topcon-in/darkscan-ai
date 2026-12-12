@@ -1360,23 +1360,7 @@ function analyzePolicyInDetail(rawText) {
       action: "Limit personal details shared and review privacy settings."
     }
   ];
-const cloakingCheck = detectFake404Cloaking(rawText, rawText);
 
-if (cloakingCheck.detected) {
-  riskPoints += cloakingCheck.cloakingPoints;
-  deceptiveSignals += cloakingCheck.signals.filter((s) => s.severity === "high").length;
-
-  cloakingCheck.signals.forEach((sig) => {
-    findings.push({
-      title: sig.label,
-      severity: sig.severity === "high" ? "High Risk" : "Moderate",
-      evidence: sig.detail,
-      userImpact: sig.detail,
-      action: "Do not enter personal/payment data or download files from filtered/cloaked pages."
-    });
-    tldr.push(`${sig.label}: ${sig.detail}`);
-  });
-}
   const moderateChecks = [
     {
       title: "Third-Party & Advertiser Data Sharing",
@@ -1433,6 +1417,23 @@ if (cloakingCheck.detected) {
     }
   });
 
+    const cloakingCheck = detectFake404Cloaking(rawText, rawText);
+
+if (cloakingCheck.detected) {
+  riskPoints += cloakingCheck.cloakingPoints;
+  deceptiveSignals += cloakingCheck.signals.filter((s) => s.severity === "high").length;
+
+  cloakingCheck.signals.forEach((sig) => {
+    findings.push({
+      title: sig.label,
+      severity: sig.severity === "high" ? "High Risk" : "Moderate",
+      evidence: sig.detail,
+      userImpact: sig.detail,
+      action: "Do not enter personal/payment data or download files from filtered/cloaked pages."
+    });
+    tldr.push(`${sig.label}: ${sig.detail}`);
+  });
+}
   moderateChecks.forEach((c) => {
     const matched = sentences.filter((s) => {
       const l = s.toLowerCase();
