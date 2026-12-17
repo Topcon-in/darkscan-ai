@@ -3431,5 +3431,289 @@ const resultsEl = document.getElementById("resultsContainer");
   window.setDarkScanTheme = applyThemeMode;
 })();
 </script>
+    <style id="ds-history-highlight-styles">
+  #ds-addon-panel {
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(129, 140, 248, 0.25);
+    color: #e5e7eb;
+    font-size: 13px;
+  }
+  #ds-addon-panel h4 {
+    margin: 0 0 8px 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #c7d2fe;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ds-addon-btn {
+    background: rgba(99, 102, 241, 0.2);
+    color: #e0e7ff;
+    border: 1px solid rgba(129, 140, 248, 0.4);
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .ds-addon-btn:hover {
+    background: rgba(99, 102, 241, 0.35);
+  }
+  #ds-highlighted-box {
+    max-height: 170px;
+    overflow-y: auto;
+    padding: 10px;
+    border-radius: 10px;
+    background: rgba(2, 6, 23, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 12px;
+    font-size: 12px;
+  }
+  mark.ds-risk-hit {
+    background: rgba(245, 158, 11, 0.28);
+    color: #fde68a;
+    border-bottom: 1px solid #f59e0b;
+    padding: 1px 3px;
+    border-radius: 4px;
+  }
+  #ds-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+  .ds-history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: rgba(30, 41, 59, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    font-size: 12px;
+  }
+  .ds-history-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    flex: 1;
+  }
+  .ds-history-title:hover {
+    color: #a5b4fc;
+    text-decoration: underline;
+  }
+  html.ds-light-mode #ds-addon-panel {
+    background: #ffffff;
+    color: #111827;
+    border-color: rgba(15, 23, 42, 0.14);
+  }
+  html.ds-light-mode #ds-addon-panel h4 {
+    color: #312e81;
+  }
+  html.ds-light-mode #ds-highlighted-box {
+    background: #f8fafc;
+    color: #1e293b;
+    border-color: rgba(15, 23, 42, 0.14);
+  }
+  html.ds-light-mode .ds-history-item {
+    background: #f1f5f9;
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.12);
+  }
+</style>
+
+<script id="ds-history-highlight-addon">
+(function () {
+  if (window.__dsHistoryHighlightLoaded) return;
+  window.__dsHistoryHighlightLoaded = true;
+
+  var STORAGE_KEY = "ds_scan_history_v1";
+  var RISK_PATTERNS = [
+    /third[- ]party/gi,
+    /share\s+(?:your\s+)?(?:data|information)/gi,
+    /sell\s+(?:your\s+)?(?:personal\s+)?(?:data|information)/gi,
+    /(?:exact\s+)?location\s+(?:data|tracking)/gi,
+    /biometric/gi,
+    /arbitration/gi,
+    /auto(?:matically)?[- ]renew/gi,
+    /advertising\s+(?:id|identifiers|partners)/gi,
+    /cross[- ]context\s+behavioral/gi,
+    /retain\s+(?:your\s+)?data\s+indefinitely/gi
+  ];
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function findPolicyInput() {
+    var candidates = document.querySelectorAll("textarea");
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (!el.disabled && el.offsetParent !== null) return el;
+    }
+    return candidates[0] || null;
+  }
+
+  function highlightText(rawText) {
+    var safe = escapeHtml(rawText);
+    for (var i = 0; i < RISK_PATTERNS.length; i++) {
+      safe = safe.replace(RISK_PATTERNS[i], function (match) {
+        return '<mark class="ds-risk-hit">' + match + "</mark>";
+      });
+    }
+    return safe;
+  }
+
+  function readHistory() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeHistory(items) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 15)));
+    } catch (e) {}
+  }
+
+  function saveScanEntry(text) {
+    var cleaned = (text || "").trim();
+    if (cleaned.length < 25) return;
+    var list = readHistory().filter(function (item) {
+      return item.text !== cleaned;
+    });
+    var firstLine = cleaned.split(/\r?\n/)[0].slice(0, 60) || "Scanned Policy";
+    list.unshift({
+      id: Date.now(),
+      label: firstLine,
+      date: new Date().toLocaleDateString(),
+      text: cleaned.slice(0, 15000)
+    });
+    writeHistory(list);
+    renderHistory();
+  }
+
+  function mountPanel() {
+    if (document.getElementById("ds-addon-panel")) return;
+    var anchor =
+      document.getElementById("ds-existing-scanner-slot") ||
+      document.getElementById("scanner") ||
+      document.body;
+
+    var panel = document.createElement("div");
+    panel.id = "ds-addon-panel";
+    panel.innerHTML =
+      '<h4><span>Highlighted Risk Clauses</span><span id="ds-hit-count" class="text-xs text-amber-300">0 matches</span></h4>' +
+      '<div id="ds-highlighted-box">Paste policy text and scan to see highlighted risk clauses here.</div>' +
+      '<h4><span>Recent Scan History</span><button type="button" id="ds-clear-history-btn" class="ds-addon-btn">Clear</button></h4>' +
+      '<div id="ds-history-list"></div>';
+
+    anchor.appendChild(panel);
+
+    var clearBtn = document.getElementById("ds-clear-history-btn");
+    if (clearBtn) {
+      clearBtn.addEventListener("click", function () {
+        writeHistory([]);
+        renderHistory();
+      });
+    }
+    renderHistory();
+  }
+
+  function renderHighlights(text) {
+    var box = document.getElementById("ds-highlighted-box");
+    var counter = document.getElementById("ds-hit-count");
+    if (!box) return;
+    var trimmed = (text || "").trim();
+    if (!trimmed) {
+      box.textContent = "Paste policy text and scan to see highlighted risk clauses here.";
+      if (counter) counter.textContent = "0 matches";
+      return;
+    }
+    var highlighted = highlightText(trimmed);
+    box.innerHTML = highlighted;
+    var matches = box.querySelectorAll("mark.ds-risk-hit").length;
+    if (counter) counter.textContent = matches + (matches === 1 ? " match" : " matches");
+  }
+
+  function renderHistory() {
+    var listEl = document.getElementById("ds-history-list");
+    if (!listEl) return;
+    var items = readHistory();
+    if (!items.length) {
+      listEl.innerHTML = '<div class="text-xs opacity-70">No recent scans saved yet.</div>';
+      return;
+    }
+    listEl.innerHTML = "";
+    items.forEach(function (entry) {
+      var row = document.createElement("div");
+      row.className = "ds-history-item";
+
+      var title = document.createElement("span");
+      title.className = "ds-history-title";
+      title.title = entry.label;
+      title.textContent = entry.label + " (" + entry.date + ")";
+      title.addEventListener("click", function () {
+        var input = findPolicyInput();
+        if (input) {
+          input.value = entry.text;
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        renderHighlights(entry.text);
+      });
+
+      row.appendChild(title);
+      listEl.appendChild(row);
+    });
+  }
+
+  function hookScanTriggers() {
+    document.addEventListener(
+      "click",
+      function (e) {
+        var target = e.target && e.target.closest ? e.target.closest("button, [role='button']") : null;
+        if (!target) return;
+        var label = (target.innerText || target.textContent || "").toLowerCase();
+        if (label.indexOf("scan") !== -1 || label.indexOf("analyze") !== -1 || label.indexOf("check") !== -1) {
+          var input = findPolicyInput();
+          var val = input ? input.value : "";
+          if (val && val.trim().length >= 25) {
+            renderHighlights(val);
+            saveScanEntry(val);
+          }
+        }
+      },
+      true
+    );
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      mountPanel();
+      hookScanTriggers();
+    });
+  } else {
+    mountPanel();
+    hookScanTriggers();
+  }
+})();
+</script>
 </body>
 </html>
