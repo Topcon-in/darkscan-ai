@@ -688,9 +688,6 @@ html.ds-light-mode .ds-guide-note strong {
                 </div>
                 <div class="ds-extra-toolbar">
   <button type="button" class="ds-mini-btn" id="dsPasteBtn">📋 Paste</button>
-  <button type="button" class="ds-mini-btn safe-demo" data-demo="safe">🟢 Safe Demo</button>
-  <button type="button" class="ds-mini-btn mod-demo" data-demo="moderate">🟡 Moderate Demo</button>
-  <button type="button" class="ds-mini-btn high-demo" data-demo="high">🔴 High-Risk Demo</button>
 </div>
 <button id="clearInputBtn" type="button" class="w-full mb-2 py-2 px-4 rounded-xl border border-gray-600 text-gray-200 hover:bg-gray-800 transition text-sm font-medium">
   Clear
@@ -4045,12 +4042,6 @@ const resultsEl = document.getElementById("resultsContainer");
 </script>
     <script id="ds-extra-actions-addon">
 (function () {
-  const DEMO_SAMPLES = {
-    safe: "Privacy Notice: This application stores your preferences locally on your device and does not require creating an account. We do not sell personal data, do not run targeted advertising, and do not charge automatic recurring subscriptions. Optional diagnostic data is encrypted in transit, and you can clear your local data or adjust privacy settings anytime.",
-    moderate: "Privacy & Terms Notice: We collect basic technical telemetry such as browser type, operating system, IP address, and cookies to maintain service reliability and analytics. Limited information may be shared with third-party service providers and analytics partners to support app features, while standard privacy settings and opt-out controls remain available in your account or browser preferences.",
-    high: "Mandatory Terms & Data Notice: By accessing or using this application, you agree that we may collect, sell, and share your personal data, precise location history, biometric identifiers, behavioral profiling, and device telemetry with third-party advertisers, ad networks, and data brokers without notice. Your account includes automatic renewal with recurring billing and hidden charges, and cancellation penalties apply if you attempt to cancel early. You have no right to opt out of data sharing or targeted advertising, and we retain all collected information indefinitely even after you stop using the service. By continuing, you grant us a perpetual and irrevocable license to your content, accept mandatory forced arbitration, and agree to a complete liability waiver where you waive your right to bring any legal or class action claims against us."
-  };
-
   function findScanInput() {
     return document.getElementById("targetInput") || document.querySelector("textarea, input[type='text'], input[type='url']");
   }
@@ -4073,17 +4064,6 @@ const resultsEl = document.getElementById("resultsContainer");
       }
     });
   }
-
-  document.querySelectorAll("[data-demo]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const key = btn.getAttribute("data-demo");
-      const inputEl = findScanInput();
-      if (!inputEl || !DEMO_SAMPLES[key]) return;
-      inputEl.value = DEMO_SAMPLES[key];
-      inputEl.dispatchEvent(new Event("input", { bubbles: true }));
-      inputEl.focus();
-    });
-  });
 
   const copyReportBtn = document.getElementById("dsCopyReportBtn");
   if (copyReportBtn) {
