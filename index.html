@@ -4086,23 +4086,82 @@ const resultsEl = document.getElementById("resultsContainer");
   const copyEmailBtn = document.getElementById("dsCopyEmailBtn");
 
   if (optOutBtn && optOutBox && optOutText) {
-    optOutBtn.addEventListener("click", () => {
+    function getDetectedFindings() {
+      const trapCards = Array.from(document.querySelectorAll("#trapsList > div"));
+      return trapCards
+        .map((card) => {
+          const titleEl = card.querySelector("h5");
+          return titleEl ? titleEl.textContent.trim() : "";
+        })
+        .filter(Boolean);
+    }
+
+    function getCurrentRiskScore() {
+      const scoreEl = document.getElementById("scoreValue");
+      const match = (scoreEl ? scoreEl.textContent : "").match(/(\d+)\s*\/\s*100/);
+      return match ? parseInt(match[1], 10) : null;
+    }
+
+    function getCleanTargetLabel() {
       const inputEl = findScanInput();
-      const targetRef = (inputEl && inputEl.value.trim()) ? inputEl.value.trim().slice(0, 120) : "this service/website";
-      optOutText.value =
-`Subject: Request to Opt Out of Data Sharing/Sale & Delete Personal Data
+      const raw = (inputEl && inputEl.value ? inputEl.value : "").trim();
+      if (!raw || /<script|function\s*\(|document\.getElementById/i.test(raw)) {
+        return "this website / app";
+      }
+      const urlMatch = raw.match(/https?:\/\/[^\s]+/i);
+      if (urlMatch) return urlMatch[0].slice(0, 120);
+      const domainMatch = raw.match(/\b([a-z0-9-]+(?:\.[a-z0-9-]+)+)\b/i);
+      if (domainMatch && raw.length < 120) return domainMatch[1];
+      return raw.replace(/\s+/g, " ").slice(0, 90) + (raw.length > 90 ? "..." : "");
+    }
+
+    optOutBtn.addEventListener("click", () => {
+      const targetRef = getCleanTargetLabel();
+      const score = getCurrentRiskScore();
+      const findings = getDetectedFindings();
+      const findingsText = findings.length ? findings.join(", ") : "standard data and privacy terms";
+
+      if (typeof score === "number" && score >= 60) {
+        optOutText.value =
+`Subject: Urgent Privacy & Data Deletion Request — ${targetRef}
 
 Hello Privacy / Support Team,
 
-I am writing regarding my data privacy rights associated with: ${targetRef}
+I recently reviewed the privacy and terms details associated with ${targetRef} (Risk Score: ${score}/100) and noted concerns regarding: ${findingsText}.
 
 Please:
 1. Opt me out of any sale, sharing, cross-context behavioral advertising, or third-party data broker transfers.
-2. Delete personal data and telemetry associated with my usage where permitted by applicable law.
+2. Delete or restrict personal data and usage records associated with my account/activity where applicable.
 3. Confirm once this request has been processed.
 
 Regards,
 [Your Name]`;
+      } else if (typeof score === "number" && score >= 25) {
+        optOutText.value =
+`Subject: Privacy Preferences & Data Request — ${targetRef}
+
+Hello Privacy / Support Team,
+
+Regarding ${targetRef} (Risk Score: ${score}/100), I noticed points around: ${findingsText}.
+
+Please let me know how I can:
+1. Opt out of optional analytics, tracking, or third-party sharing where applicable.
+2. Request deletion or export of my personal data if needed.
+
+Regards,
+[Your Name]`;
+      } else {
+        optOutText.value =
+`Subject: Data & Privacy Inquiry — ${targetRef}
+
+Hello Privacy / Support Team,
+
+I am reaching out regarding ${targetRef} to confirm how user data and privacy preferences are handled, and how to request data removal if ever needed.
+
+Regards,
+[Your Name]`;
+      }
+
       optOutBox.style.display = optOutBox.style.display === "block" ? "none" : "block";
     });
   }
