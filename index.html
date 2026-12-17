@@ -3431,7 +3431,127 @@ const resultsEl = document.getElementById("resultsContainer");
   window.setDarkScanTheme = applyThemeMode;
 })();
 </script>
-   <script id="ds-history-highlight-addon">
+  <style id="ds-history-highlight-styles">
+  #ds-addon-panel {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 18px 0 12px 0 !important;
+    padding: 14px 16px !important;
+    border-radius: 14px !important;
+    background: rgba(15, 23, 42, 0.92) !important;
+    border: 1px solid rgba(129, 140, 248, 0.35) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25) !important;
+    color: #e5e7eb !important;
+    font-size: 13px !important;
+    box-sizing: border-box !important;
+  }
+  #ds-addon-panel h4 {
+    margin: 0 0 10px 0 !important;
+    padding: 0 !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #c7d2fe !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+  }
+  #ds-hit-count {
+    flex-shrink: 0 !important;
+    padding: 2px 9px !important;
+    border-radius: 999px !important;
+    background: rgba(245, 158, 11, 0.16) !important;
+    border: 1px solid rgba(245, 158, 11, 0.45) !important;
+    color: #fcd34d !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    line-height: 1.4 !important;
+  }
+  .ds-addon-btn {
+    background: rgba(99, 102, 241, 0.25) !important;
+    color: #e0e7ff !important;
+    border: 1px solid rgba(129, 140, 248, 0.5) !important;
+    border-radius: 8px !important;
+    padding: 4px 10px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+  }
+  .ds-addon-btn:hover {
+    background: rgba(99, 102, 241, 0.42) !important;
+  }
+  #ds-highlighted-box {
+    max-height: 185px !important;
+    overflow-y: auto !important;
+    padding: 10px 12px !important;
+    border-radius: 10px !important;
+    background: rgba(2, 6, 23, 0.88) !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    line-height: 1.6 !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    margin-bottom: 14px !important;
+    font-size: 12px !important;
+    color: #e2e8f0 !important;
+  }
+  #ds-highlighted-box mark.ds-risk-hit {
+    background: #f59e0b !important;
+    color: #111827 !important;
+    font-weight: 700 !important;
+    padding: 1px 4px !important;
+    border-radius: 4px !important;
+  }
+  #ds-history-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 7px !important;
+    max-height: 170px !important;
+    overflow-y: auto !important;
+  }
+  .ds-history-item {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    padding: 8px 11px !important;
+    border-radius: 9px !important;
+    background: rgba(30, 41, 59, 0.82) !important;
+    border: 1px solid rgba(148, 163, 184, 0.16) !important;
+    font-size: 12px !important;
+  }
+  .ds-history-title {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    flex: 1 !important;
+  }
+  .ds-history-title:hover {
+    color: #a5b4fc !important;
+    text-decoration: underline !important;
+  }
+  html.ds-light-mode #ds-addon-panel {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border-color: rgba(15, 23, 42, 0.16) !important;
+  }
+  html.ds-light-mode #ds-addon-panel h4 {
+    color: #312e81 !important;
+  }
+  html.ds-light-mode #ds-highlighted-box {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    border-color: rgba(15, 23, 42, 0.15) !important;
+  }
+  html.ds-light-mode .ds-history-item {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+    border-color: rgba(15, 23, 42, 0.14) !important;
+  }
+</style>
+
+<script id="ds-history-highlight-addon">
 (function () {
   window.__dsHistoryHighlightLoaded = true;
 
