@@ -1394,36 +1394,77 @@ function analyzePolicyInDetail(rawText) {
   }
 
   protectionCredits = Math.min(12, protectionCredits);
- let finalScore = Math.max(8, Math.min(85, riskPoints - protectionCredits));
-    if (deceptiveSignals >= 2) {
-        const computedHighRisk =
-            58 +
-            (deceptiveSignals * 4) +
-            Math.round(riskPoints * 0.25) -
-            Math.round(protectionCredits * 0.35);
-        finalScore = Math.max(62, Math.min(85, computedHighRisk));
-    } else if (deceptiveSignals === 1) {
-        const computedSingleTrap =
-            34 +
-            (findings.length * 3) +
-            Math.round(riskPoints * 0.2) -
-            Math.round(protectionCredits * 0.4);
-        finalScore = Math.min(48, Math.max(36, computedSingleTrap));
-} else {
-        // Real policy-driven score across the full 26–59 Moderate range
-        // Uses actual riskPoints, number of detected findings, and protectionCredits
-        if (findings.length >= 1) {
-            const rawModerateScore =
-                24 +
-                (findings.length * 7) +
-                Math.round(riskPoints * 0.4) -
-                Math.round(protectionCredits * 0.5);
 
-            finalScore = Math.max(26, Math.min(59, rawModerateScore));
-        } else if (finalScore >= 60) {
-            finalScore = 45;
-        }
+  // Strengthen high-risk policy detection (80+) when multiple severe traps/clauses combine
+  const hasExplicitNoSale = /\b(do not sell|don't sell|no data sale|never sell)\b/i.test(lower);
+  const severePolicyChecks = [
+    {
+      test: /\b(sell|selling|sold)\b[^.?!]{0,60}\b(personal\s+(?:data|information)|user\s+data)\b/i.test(lower) && !hasExplicitNoSale,
+      points: 18
+    },
+    {
+      test: /\b(share|sharing|shared|transfer|disclose)\b[^.?!]{0,60}\b(third[- ]party|advertisers?|ad\s*networks?|data\s+brokers?)\b/i.test(lower),
+      points: 14
+    },
+    {
+      test: /\b(track|tracking|biometric|location|profiling|behavioral)\b/i.test(lower),
+      points: 12
+    },
+    {
+      test: /\b(auto(?:matic(?:ally)?)?[ -]?renew(?:al)?|recurring\s+billing|hidden\s+charges?|cancellation\s+penalt(?:y|ies))\b/i.test(lower),
+      points: 14
+    },
+    {
+      test: /\b(retain|retention)\b[^.?!]{0,50}\b(indefinitely|permanently|forever)\b/i.test(lower),
+      points: 12
+    },
+    {
+      test: /\b(mandatory\s+arbitration|forced\s+arbitration|waive|waiver)\b/i.test(lower) && /\b(arbitration|class\s+action|liability|rights?|claims?)\b/i.test(lower),
+      points: 14
+    },
+    {
+      test: /\b(liability\s+waiver|no\s+liability|zero\s+warranty|without\s+warranty)\b/i.test(lower),
+      points: 10
     }
+  ];
+
+  const severeHitCount = severePolicyChecks.filter((item) => item.test).length;
+  const severeBonusPoints = severePolicyChecks.reduce((sum, item) => (item.test ? sum + item.points : sum), 0);
+  const effectiveDeceptiveSignals = deceptiveSignals + (severeHitCount >= 3 ? Math.max(1, severeHitCount - 1) : 0);
+  const effectiveRiskPoints = riskPoints + severeBonusPoints;
+
+  let finalScore = Math.max(8, Math.min(96, effectiveRiskPoints - protectionCredits));
+  if (severeHitCount >= 4 && protectionCredits <= 3) {
+    finalScore = Math.max(80, Math.min(96, 68 + severeHitCount * 4 + Math.round(severeBonusPoints * 0.15) - protectionCredits));
+  } else if (effectiveDeceptiveSignals >= 2) {
+    const computedHighRisk =
+      60 +
+      (effectiveDeceptiveSignals * 4) +
+      Math.round(effectiveRiskPoints * 0.22) -
+      Math.round(protectionCredits * 0.35);
+    finalScore = Math.max(64, Math.min(96, computedHighRisk));
+  } else if (effectiveDeceptiveSignals === 1) {
+    const computedSingleTrap =
+      34 +
+      (findings.length * 3) +
+      Math.round(effectiveRiskPoints * 0.2) -
+      Math.round(protectionCredits * 0.4);
+    finalScore = Math.min(48, Math.max(36, computedSingleTrap));
+  } else {
+    // Real policy-driven score across the full 26–59 Moderate range
+    // Uses actual riskPoints, number of detected findings, and protectionCredits
+    if (findings.length >= 1) {
+      const rawModerateScore =
+        24 +
+        (findings.length * 7) +
+        Math.round(riskPoints * 0.4) -
+        Math.round(protectionCredits * 0.5);
+
+      finalScore = Math.max(26, Math.min(59, rawModerateScore));
+    } else if (finalScore >= 60) {
+      finalScore = 45;
+    }
+  }
   if (findings.length === 0) {
   const positiveSignals = [];
   if (/\b(do not sell|don't sell|no data sale|never sell)\b/i.test(lower)) positiveSignals.push("No data sale");
