@@ -4103,17 +4103,20 @@ const resultsEl = document.getElementById("resultsContainer");
     }
 
     function getCleanTargetLabel() {
-      const inputEl = findScanInput();
-      const raw = (inputEl && inputEl.value ? inputEl.value : "").trim();
-      if (!raw || /<script|function\s*\(|document\.getElementById/i.test(raw)) {
-        return "this website / app";
-      }
-      const urlMatch = raw.match(/https?:\/\/[^\s]+/i);
-      if (urlMatch) return urlMatch[0].slice(0, 120);
-      const domainMatch = raw.match(/\b([a-z0-9-]+(?:\.[a-z0-9-]+)+)\b/i);
-      if (domainMatch && raw.length < 120) return domainMatch[1];
-      return raw.replace(/\s+/g, " ").slice(0, 90) + (raw.length > 90 ? "..." : "");
-    }
+  const inputEl = findScanInput();
+  const raw = (inputEl && inputEl.value ? inputEl.value : "").trim();
+  if (!raw || /<script|function\s*\(|document\.getElementById/i.test(raw)) {
+    return "this website / app";
+  }
+
+  const urlMatch = raw.match(/https?:\/\/[^\s]+/i);
+  if (urlMatch) return urlMatch[0].slice(0, 120);
+
+  const domainMatch = raw.match(/\b([a-z0-9-]+(?:\.[a-z0-9-]+)+)\b/i);
+  if (domainMatch && raw.length < 120) return domainMatch[1];
+
+  return "the submitted policy / terms text";
+}
 
     optOutBtn.addEventListener("click", () => {
       const targetRef = getCleanTargetLabel();
