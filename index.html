@@ -686,6 +686,12 @@ html.ds-light-mode .ds-guide-note strong {
                         placeholder="e.g., https://play.google.com/store/apps/details?id=... or https://example.com/checkout"
                     ></textarea>
                 </div>
+                <div class="ds-extra-toolbar">
+  <button type="button" class="ds-mini-btn" id="dsPasteBtn">📋 Paste</button>
+  <button type="button" class="ds-mini-btn safe-demo" data-demo="safe">🟢 Safe Demo</button>
+  <button type="button" class="ds-mini-btn mod-demo" data-demo="moderate">🟡 Moderate Demo</button>
+  <button type="button" class="ds-mini-btn high-demo" data-demo="high">🔴 High-Risk Demo</button>
+</div>
 <button id="clearInputBtn" type="button" class="w-full mb-2 py-2 px-4 rounded-xl border border-gray-600 text-gray-200 hover:bg-gray-800 transition text-sm font-medium">
   Clear
 </button>
@@ -736,6 +742,17 @@ html.ds-light-mode .ds-guide-note strong {
           <h4 class="text-lg font-bold text-indigo-300">💡 Plain-English Summary (TL;DR)</h4>
           <ul id="tldrList" class="list-disc list-inside space-y-2 text-sm text-gray-300 leading-relaxed"></ul>
         </div>
+            <div class="ds-result-actions" id="dsResultActions">
+  <button type="button" class="ds-mini-btn" id="dsCopyReportBtn">📋 Copy Report</button>
+  <button type="button" class="ds-mini-btn" id="dsOptOutBtn">✉️ Generate Opt-Out Email</button>
+</div>
+
+<div class="ds-email-box" id="dsOptOutBox">
+  <textarea id="dsOptOutText" readonly></textarea>
+  <div class="ds-extra-toolbar">
+    <button type="button" class="ds-mini-btn" id="dsCopyEmailBtn">Copy Email Draft</button>
+  </div>
+</div>
       </div>
       
 </section>
@@ -3590,6 +3607,67 @@ const resultsEl = document.getElementById("resultsContainer");
     color: #0f172a !important;
     border-color: rgba(15, 23, 42, 0.14) !important;
   }
+      .ds-extra-toolbar,
+.ds-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ds-mini-btn {
+  background: rgba(139, 92, 246, 0.14);
+  color: #e9d5ff;
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.ds-mini-btn:hover {
+  background: rgba(139, 92, 246, 0.28);
+  transform: translateY(-1px);
+}
+
+.ds-mini-btn.safe-demo {
+  border-color: rgba(34, 197, 94, 0.45);
+  color: #bbf7d0;
+}
+
+.ds-mini-btn.mod-demo {
+  border-color: rgba(250, 204, 21, 0.45);
+  color: #fef08a;
+}
+
+.ds-mini-btn.high-demo {
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fecaca;
+}
+
+.ds-email-box {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(15, 15, 25, 0.75);
+  border: 1px solid rgba(167, 139, 250, 0.25);
+  display: none;
+}
+
+.ds-email-box textarea {
+  width: 100%;
+  min-height: 150px;
+  background: transparent;
+  color: #f3f4f6;
+  border: none;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.5;
+  outline: none;
+}
 </style>
 
 <script id="ds-history-highlight-addon">
@@ -3962,6 +4040,102 @@ const resultsEl = document.getElementById("resultsContainer");
   } else {
     mountPanel();
     hookLanguageAndScanEvents();
+  }
+})();
+</script>
+    <script id="ds-extra-actions-addon">
+(function () {
+  const DEMO_SAMPLES = {
+    safe: "Privacy Notice: This application stores your preferences locally on your device and does not require creating an account. We do not sell personal data, do not run targeted advertising, and do not charge automatic recurring subscriptions. Optional diagnostic data is encrypted in transit, and you can clear your local data or adjust privacy settings anytime.",
+    moderate: "Privacy & Terms Notice: We collect basic technical telemetry such as browser type, operating system, IP address, and cookies to maintain service reliability and analytics. Limited information may be shared with third-party service providers and analytics partners to support app features, while standard privacy settings and opt-out controls remain available in your account or browser preferences.",
+    high: "Mandatory Terms & Data Notice: By accessing or using this application, you agree that we may collect, sell, and share your personal data, precise location history, biometric identifiers, behavioral profiling, and device telemetry with third-party advertisers, ad networks, and data brokers without notice. Your account includes automatic renewal with recurring billing and hidden charges, and cancellation penalties apply if you attempt to cancel early. You have no right to opt out of data sharing or targeted advertising, and we retain all collected information indefinitely even after you stop using the service. By continuing, you grant us a perpetual and irrevocable license to your content, accept mandatory forced arbitration, and agree to a complete liability waiver where you waive your right to bring any legal or class action claims against us."
+  };
+
+  function findScanInput() {
+    return document.getElementById("targetInput") || document.querySelector("textarea, input[type='text'], input[type='url']");
+  }
+
+  function findResultContainer() {
+    return document.getElementById("resultsContainer") || document.querySelector("#result, #scanResult, .result-card, .results") || document.body;
+  }
+
+  const pasteBtn = document.getElementById("dsPasteBtn");
+  if (pasteBtn) {
+    pasteBtn.addEventListener("click", async () => {
+      const inputEl = findScanInput();
+      if (!inputEl) return;
+      try {
+        const text = await navigator.clipboard.readText();
+        inputEl.value = text;
+        inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+      } catch (err) {
+        inputEl.focus();
+      }
+    });
+  }
+
+  document.querySelectorAll("[data-demo]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-demo");
+      const inputEl = findScanInput();
+      if (!inputEl || !DEMO_SAMPLES[key]) return;
+      inputEl.value = DEMO_SAMPLES[key];
+      inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+      inputEl.focus();
+    });
+  });
+
+  const copyReportBtn = document.getElementById("dsCopyReportBtn");
+  if (copyReportBtn) {
+    copyReportBtn.addEventListener("click", async () => {
+      const resEl = findResultContainer();
+      const rawText = (resEl ? resEl.innerText : "").trim();
+      const report = `DarkScan.ai Audit Report\nPage: ${window.location.href}\n\n${rawText || "Run a scan first to copy results."}`;
+      try {
+        await navigator.clipboard.writeText(report);
+        const oldText = copyReportBtn.textContent;
+        copyReportBtn.textContent = "✅ Copied!";
+        setTimeout(() => (copyReportBtn.textContent = oldText), 1500);
+      } catch (e) {}
+    });
+  }
+
+  const optOutBtn = document.getElementById("dsOptOutBtn");
+  const optOutBox = document.getElementById("dsOptOutBox");
+  const optOutText = document.getElementById("dsOptOutText");
+  const copyEmailBtn = document.getElementById("dsCopyEmailBtn");
+
+  if (optOutBtn && optOutBox && optOutText) {
+    optOutBtn.addEventListener("click", () => {
+      const inputEl = findScanInput();
+      const targetRef = (inputEl && inputEl.value.trim()) ? inputEl.value.trim().slice(0, 120) : "this service/website";
+      optOutText.value =
+`Subject: Request to Opt Out of Data Sharing/Sale & Delete Personal Data
+
+Hello Privacy / Support Team,
+
+I am writing regarding my data privacy rights associated with: ${targetRef}
+
+Please:
+1. Opt me out of any sale, sharing, cross-context behavioral advertising, or third-party data broker transfers.
+2. Delete personal data and telemetry associated with my usage where permitted by applicable law.
+3. Confirm once this request has been processed.
+
+Regards,
+[Your Name]`;
+      optOutBox.style.display = optOutBox.style.display === "block" ? "none" : "block";
+    });
+  }
+
+  if (copyEmailBtn && optOutText) {
+    copyEmailBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(optOutText.value);
+        const oldText = copyEmailBtn.textContent;
+        copyEmailBtn.textContent = "✅ Draft Copied!";
+        setTimeout(() => (copyEmailBtn.textContent = oldText), 1500);
+      } catch (e) {}
+    });
   }
 })();
 </script>
