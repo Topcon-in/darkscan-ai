@@ -133,9 +133,10 @@ html.ds-hide-splash-today #ds-splash-screen *,
     transform: translate3d(0, 0, 0);
   }
 }
-        /* Fix faded/invisible button text on DarkScan.ai */
-button,
-[class*="btn"],
+        /* Specific contrast fix only for result/history action buttons */
+#dsCopyReportBtn,
+#dsOptOutBtn,
+#dsCopyEmailBtn,
 #copyReportBtn,
 #copy-report,
 #optOutBtn,
@@ -148,43 +149,17 @@ button,
   border: 1px solid #7c3aed !important;
 }
 
-button:disabled,
-button[disabled],
-.is-disabled {
+#dsCopyReportBtn:disabled,
+#dsOptOutBtn:disabled,
+#dsCopyEmailBtn:disabled,
+#copyReportBtn:disabled,
+#optOutBtn:disabled,
+#clearHistoryBtn:disabled,
+.clear-history-btn:disabled {
   opacity: 1 !important;
   color: #4c1d95 !important;
   background: #f3e8ff !important;
   border: 1px solid #c4b5fd !important;
-  cursor: not-allowed;
-}
-        /* Fix Clear history button & 1 match badge on DarkScan.ai */
-#clearHistoryBtn,
-.clear-history-btn,
-button[id*="clear" i],
-button[class*="clear" i] {
-  opacity: 1 !important;
-  color: #1e1b4b !important;
-  background: #ddd6fe !important;
-  border: 1px solid #7c3aed !important;
-}
-
-#clearHistoryBtn:disabled,
-#clearHistoryBtn[disabled],
-.clear-history-btn:disabled,
-button[id*="clear" i]:disabled {
-  opacity: 1 !important;
-  color: #312e81 !important;
-  background: #ede9fe !important;
-  border: 1px solid #a78bfa !important;
-}
-
-[id*="match" i],
-[class*="match" i],
-.ds-match-badge {
-  opacity: 1 !important;
-  color: #ffffff !important;
-  background: #6d28d9 !important;
-  border: 1px solid #4c1d95 !important;
 }
     </style>
     <style id="ds-screen-styles">
