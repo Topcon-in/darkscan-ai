@@ -183,6 +183,41 @@ button[title*="clear" i] {
   background: #ede9fe !important;
   border: 1px solid #a78bfa !important;
 }
+        /* Fix Recent Scan History Clear button & match badge contrast */
+#clearHistoryBtn,
+#dsClearHistoryBtn,
+.clear-history-btn,
+.ds-history-clear,
+button[id*="history" i][id*="clear" i],
+button[class*="history" i][class*="clear" i],
+[id*="recent" i] button[class*="clear" i],
+[class*="recent" i] button[class*="clear" i] {
+  opacity: 1 !important;
+  color: #ffffff !important;
+  background: #4f46e5 !important;
+  border: 1px solid #3730a3 !important;
+}
+
+#clearHistoryBtn:disabled,
+#dsClearHistoryBtn:disabled,
+.clear-history-btn:disabled,
+.ds-history-clear:disabled {
+  opacity: 1 !important;
+  color: #1e1b4b !important;
+  background: #ddd6fe !important;
+  border: 1px solid #7c3aed !important;
+}
+
+.ds-match-badge,
+[class*="match-badge" i],
+[id*="matchCount" i],
+[class*="match-count" i],
+span[class*="match" i] {
+  opacity: 1 !important;
+  color: #ffffff !important;
+  background: #5b21b6 !important;
+  border: 1px solid #4c1d95 !important;
+}
     </style>
     <style id="ds-screen-styles">
   #ds-home-screen {
