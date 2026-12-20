@@ -157,6 +157,35 @@ button[disabled],
   border: 1px solid #c4b5fd !important;
   cursor: not-allowed;
 }
+        /* Fix Clear history button & 1 match badge on DarkScan.ai */
+#clearHistoryBtn,
+.clear-history-btn,
+button[id*="clear" i],
+button[class*="clear" i] {
+  opacity: 1 !important;
+  color: #1e1b4b !important;
+  background: #ddd6fe !important;
+  border: 1px solid #7c3aed !important;
+}
+
+#clearHistoryBtn:disabled,
+#clearHistoryBtn[disabled],
+.clear-history-btn:disabled,
+button[id*="clear" i]:disabled {
+  opacity: 1 !important;
+  color: #312e81 !important;
+  background: #ede9fe !important;
+  border: 1px solid #a78bfa !important;
+}
+
+[id*="match" i],
+[class*="match" i],
+.ds-match-badge {
+  opacity: 1 !important;
+  color: #ffffff !important;
+  background: #6d28d9 !important;
+  border: 1px solid #4c1d95 !important;
+}
     </style>
     <style id="ds-screen-styles">
   #ds-home-screen {
