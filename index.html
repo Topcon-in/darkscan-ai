@@ -133,6 +133,30 @@ html.ds-hide-splash-today #ds-splash-screen *,
     transform: translate3d(0, 0, 0);
   }
 }
+        /* Fix faded/invisible button text on DarkScan.ai */
+button,
+[class*="btn"],
+#copyReportBtn,
+#copy-report,
+#optOutBtn,
+#generate-opt-out,
+#clearHistoryBtn,
+.clear-history-btn {
+  opacity: 1 !important;
+  color: #1e1b4b !important;
+  background: #e9d5ff !important;
+  border: 1px solid #7c3aed !important;
+}
+
+button:disabled,
+button[disabled],
+.is-disabled {
+  opacity: 1 !important;
+  color: #4c1d95 !important;
+  background: #f3e8ff !important;
+  border: 1px solid #c4b5fd !important;
+  cursor: not-allowed;
+}
     </style>
     <style id="ds-screen-styles">
   #ds-home-screen {
