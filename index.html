@@ -161,6 +161,28 @@ html.ds-hide-splash-today #ds-splash-screen *,
   background: #f3e8ff !important;
   border: 1px solid #c4b5fd !important;
 }
+        /* Fix Paste & Recent Scan History Clear buttons */
+#dsPasteBtn,
+#clearInputBtn,
+#clearHistoryBtn,
+.clear-history-btn,
+button[aria-label*="clear" i],
+button[title*="clear" i] {
+  opacity: 1 !important;
+  color: #1e1b4b !important;
+  background: #ddd6fe !important;
+  border: 1px solid #7c3aed !important;
+}
+
+#dsPasteBtn:disabled,
+#clearInputBtn:disabled,
+#clearHistoryBtn:disabled,
+.clear-history-btn:disabled {
+  opacity: 1 !important;
+  color: #312e81 !important;
+  background: #ede9fe !important;
+  border: 1px solid #a78bfa !important;
+}
     </style>
     <style id="ds-screen-styles">
   #ds-home-screen {
