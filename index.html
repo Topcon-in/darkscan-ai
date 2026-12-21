@@ -218,6 +218,34 @@ span[class*="match" i] {
   background: #5b21b6 !important;
   border: 1px solid #4c1d95 !important;
 }
+        /* Offline fallback so modals & dark sections never break */
+html, body {
+  background: #0f1117;
+  color: #e5e7eb;
+}
+
+.ds-modal,
+[id*="settingsModal" i],
+[id*="disclaimerModal" i] {
+  display: none;
+}
+
+.ds-modal.is-open,
+[id*="settingsModal" i].is-open,
+[id*="disclaimerModal" i].is-open {
+  display: block;
+}
+
+header img,
+.ds-logo img {
+  max-height: 40px;
+  width: auto;
+}
+
+footer,
+footer * {
+  color: #e5e7eb;
+}
     </style>
     <style id="ds-screen-styles">
   #ds-home-screen {
