@@ -44,6 +44,21 @@
             }
         }
     </script>
+    <style id="offline-modal-guard">
+  .modal,
+  .modal-backdrop,
+  #settingsModal,
+  #disclaimerModal {
+    display: none;
+  }
+  .modal.is-open,
+  .modal.open,
+  .modal.active,
+  #settingsModal.is-open,
+  #disclaimerModal.is-open {
+    display: flex;
+  }
+</style>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -666,6 +681,15 @@ html.ds-light-mode .ds-guide-note strong {
 </style>
 </head>
 <body class="bg-darkbg text-gray-100 min-h-screen flex flex-col justify-between selection:bg-indigo-600 selection:text-white">
+    <script id="offline-modal-guard-script">
+  (function () {
+    document.querySelectorAll('.modal, #settingsModal, #disclaimerModal').forEach((el) => {
+      if (!el.classList.contains('is-open') && !el.classList.contains('open')) {
+        el.style.display = 'none';
+      }
+    });
+  })();
+</script>
     <div id="ds-splash-screen" aria-hidden="true">
   <div class="ds-splash-logo">
     <img src="/icon-193.png" alt="DarkScan.ai" class="w-12 h-12 rounded-xl object-contain" />
